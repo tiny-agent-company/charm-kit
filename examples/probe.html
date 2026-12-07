@@ -1,0 +1,106 @@
+<!-- charm-kit -->
+<!-- The probe measures the screen it is drawn on, so the kit's numbers come from the device and not from a photo. Open it once on the phone and once on the Charm, tap the button ten times, then ask Muse: "What is the widget's state?" Each screen saves its readings under its own name, so the two never overwrite each other. -->
+<div class="ck" id="app"></div>
+<script>
+var S = ck.state({ turn: 1, runs: {} });
+
+function has(name) { return typeof window[name] === 'function' ? 'yes' : 'no'; }
+function inset(side) {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:absolute;visibility:hidden;padding-top:env(safe-area-inset-' + side + ')';
+  document.body.appendChild(d);
+  var v = parseFloat(getComputedStyle(d).paddingTop) || 0;
+  d.remove();
+  return v;
+}
+function media(q) { return window.matchMedia && matchMedia(q).matches ? 'yes' : 'no'; }
+
+/* Everything the probe can read without a tap. */
+function read() {
+  var ua = navigator.userAgent;
+  var chrome = (ua.match(/Chrome\/(\d+)/) || [])[1] || '?';
+  return {
+    screen: screen.width + 'x' + screen.height,
+    view: innerWidth + 'x' + innerHeight,
+    dpr: Math.round(devicePixelRatio * 100) / 100,
+    framed: window.self !== window.top ? 'yes' : 'no',
+    safe: [inset('top'), inset('right'), inset('bottom'), inset('left')].join(' '),
+    dark: media('(prefers-color-scheme: dark)'),
+    coarse: media('(pointer: coarse)'),
+    fingers: navigator.maxTouchPoints || 0,
+    webview: (/; wv\)/.test(ua) ? 'wv ' : '') + chrome,
+    sensors: ['Accelerometer', 'Gyroscope', 'AbsoluteOrientationSensor'].map(has).join(' '),
+    motion: has('DeviceMotionEvent'),
+    vibrate: typeof navigator.vibrate === 'function' ? 'yes' : 'no',
+    audio: has('AudioContext'),
+    battery: typeof navigator.getBattery === 'function' ? 'yes' : 'no',
+    downs: 0, clicks: 0, readings: 0
+  };
+}
+
+var me = screen.width + 'x' + screen.height + '@' + (Math.round(devicePixelRatio * 100) / 100);
+var mine = Object.assign(read(), (S.runs || {})[me] ? { downs: S.runs[me].downs, clicks: S.runs[me].clicks, readings: S.runs[me].readings } : {});
+var acc = null;
+
+function save() {
+  var runs = Object.assign({}, S.runs || {});
+  runs[me] = mine;
+  ck.set({ runs: runs });
+}
+
+/* After the first touch, count accelerometer readings for two seconds. */
+function listen() {
+  if (acc || has('Accelerometer') === 'no') { return; }
+  try {
+    acc = new Accelerometer({ frequency: 30 });
+    acc.addEventListener('reading', function () { mine.readings++; });
+    acc.addEventListener('error', function (e) { mine.sensorError = e.error ? e.error.name : 'error'; });
+    acc.start();
+    setTimeout(save, 2000);
+  } catch (e) { mine.sensorError = e.name; }
+}
+
+/* Tick marks every 10 px, numbered every 50, so a photo shows where the screen cuts the widget off. */
+/* Each mark is numbered by its distance from the widget's left edge, wherever the ruler itself starts. */
+var left = 0;
+function ruler() {
+  var w = innerWidth, marks = '';
+  for (var x = Math.ceil(left / 10) * 10; x <= left + w; x += 10) {
+    var at = x - left, long = x % 50 === 0;
+    marks += '<line x1="' + at + '" y1="0" x2="' + at + '" y2="' + (long ? 12 : 6) + '" stroke="currentColor"/>';
+    if (long && at > 10 && at < w - 10) { marks += '<text x="' + at + '" y="26" font-size="13" text-anchor="middle" fill="currentColor">' + x + '</text>'; }
+  }
+  return '<svg class="probe-ruler" width="' + w + '" height="30" viewBox="0 0 ' + w + ' 30" aria-hidden="true">' + marks + '</svg>';
+}
+
+var ROWS = [['Screen', 'screen'], ['Widget', 'view'], ['Pixel ratio', 'dpr'], ['In a frame', 'framed'], ['Safe area', 'safe'], ['Dark', 'dark'],
+  ['Touch', 'coarse'], ['Fingers at once', 'fingers'], ['WebView', 'webview'], ['Sensors', 'sensors'], ['Motion event', 'motion'],
+  ['Vibrate', 'vibrate'], ['Audio', 'audio'], ['Battery', 'battery']];
+
+function draw() {
+  var others = Object.keys(S.runs || {}).filter(function (k) { return k !== me; });
+  document.getElementById('app').innerHTML =
+    ruler() +
+    '<p class="ck-cue">' + ck.esc(me) + (others.length ? ' (also saved: ' + ck.esc(others.join(', ')) + ')' : '') + '</p>' +
+    '<div class="ck-values">' +
+      '<div><b>' + mine.downs + '</b><span class="ck-cue">touches</span></div>' +
+      '<div><b>' + mine.clicks + '</b><span class="ck-cue">taps</span></div>' +
+      '<div><b>' + mine.readings + '</b><span class="ck-cue">tilt reads</span></div>' +
+    '</div>' +
+    '<div class="ck-bar"><button class="ck-btn" id="tap">Tap 10 times</button></div>' +
+    '<div class="ck-rows">' + ROWS.map(function (r) {
+      return '<div class="ck-row"><span class="ck-grow ck-muted">' + r[0] + '</span><span class="ck-price">' + ck.esc(mine[r[1]]) + '</span></div>';
+    }).join('') + '</div>';
+  var b = document.getElementById('tap');
+  b.onpointerdown = function () { mine.downs++; listen(); };
+  b.onclick = function () { mine.clicks++; save(); };
+  var start = Math.round(document.querySelector('.probe-ruler').getBoundingClientRect().left);
+  if (start !== left) { left = start; draw(); }
+}
+
+ck.on(draw);
+save();
+</script>
+<style>
+.probe-ruler{display:block;margin:0 calc(-1 * var(--ck-pad));color:var(--ck-muted)}
+</style>
