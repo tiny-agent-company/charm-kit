@@ -36,7 +36,7 @@ A widget is done when every screen it can show passes all of these. Say which sc
 ## Rules for every task
 
 1. **Only what Muse accepts.** No network, no storage, no `<form>`, no `$` in code. [skills/build-widget](skills/build-widget/SKILL.md) has the list, and `check` enforces it.
-2. **State is the truth.** Every screen is drawn from one state object, saved through `ck.set`. A tap changes the widget and nothing else, and on the Charm the change lasts only while the widget is open. Anything that has to happen or last goes through Muse, as an options row under the widget or in the person's words ([state](skills/state/SKILL.md), "On the Charm").
+2. **State is the truth.** Every screen is drawn from one state object, saved through `ck.set`. A tap changes the widget and nothing else, and on the Charm the change lasts only while the widget is open. Anything that has to happen or last goes through Muse, in the person's words: number the rows they act on and let them say "add 2" ([state](skills/state/SKILL.md), "On the Charm").
 3. **Show by the codebook.** The kind of information picks the component. A new kind is added to the codebook before any widget shows it.
 4. **Shape first, color second.** Every status reads by its shape alone. Color repeats it and never carries it.
 5. **Each widget stands alone.** Muse renders a new widget every turn. Seeded with any state, a widget draws the right screen at once.

@@ -30,7 +30,7 @@ On the Charm a tap redraws the widget, but what it saves is gone once the widget
 So:
 
 - A tap that only changes what is on screen right now is fine: scrolling a list, flipping a card, starting a timer that shows its own end time.
-- A tap that has to last, such as adding to a cart, picking a size or marking something done, goes through Muse. Muse shows an options row under the widget, one choice per action, worded the way the person would say it ("Add the paper filters, $7.50"), or the person says it. Muse remembers the choice and draws the next widget with it. `examples/product-list.html` works this way: it has no Add button, and its header comment says why.
+- A tap that has to last, such as adding to a cart, picking a size or marking something done, goes through Muse, in the person's words. Number the rows they act on, end the widget with one line saying what to say ("Say “add” and a number."), and hand the agent each number's id, so "add 2" or "the second one" picks the right row. Muse remembers the choice and draws the next widget with it. `examples/product-list.html` works this way: it has no Add button, and its header comment says why. Muse's options row also sends a choice, but in Muse's style and, on the Charm, in type large enough to push the widget off the screen ([contract](../build-widget/references/contract.md), "Taps and Muse").
 - Never ask the person to tap in the widget and then tell Muse what they tapped.
 
 ## Turns
