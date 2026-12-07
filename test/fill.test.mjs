@@ -84,3 +84,8 @@ test('a box that runs edge to edge keeps its first and last lines clear of the C
   assert.match(kept, /\.ck-on-charm \.ck-edge>:first-child/);
   assert.doesNotMatch(leanKit('<div class="ck"><div>a</div></div>'), /ck-edge/);
 });
+
+test('on the Charm every widget keeps its last line clear of the bottom corners, after the trim', async () => {
+  const { leanKit } = await import('../lib/lean.mjs');
+  assert.match(leanKit('<div class="ck"><p>last line</p></div>'), /\.ck-on-charm \.ck\{padding-bottom:24px\}/);
+});
