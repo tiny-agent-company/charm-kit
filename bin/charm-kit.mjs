@@ -106,7 +106,7 @@ async function main() {
     const b = build(load(file));
     print(b.errors, 'error');
     const plan = shotPlan(file, { state: f.state ? JSON.parse(f.state) : null, states: statesFor(file), out: f.out, phone: f.phone });
-    for (const p of plan) console.log((p.name ? p.name + ': ' : '') + shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm' }));
+    for (const p of plan) console.log((p.name ? p.name + ': ' : '') + shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm' }).join('\n  then the bottom: '));
   } else if (cmd === 'gallery') {
     const { gallery } = await import('../lib/gallery.mjs');
     for (const p of gallery(f.out || 'gallery')) console.log(p);

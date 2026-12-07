@@ -8,11 +8,14 @@
   :root { color-scheme: dark; --ui: #9a9a9a; }
   body { margin: 0; background: #111; color: #eee; font: 14px/1.4 -apple-system, system-ui, Roboto, sans-serif; }
   main { display: flex; gap: 32px; padding: 28px; align-items: flex-start; flex-wrap: wrap; }
-  .device { flex: none; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
-  .device::-webkit-scrollbar { display: none; }
+    /* The chat scrolls inside the screen. The screen itself stays put, so its edge and the notch never scroll away. */
+  .device { flex: none; overflow: hidden; }
+  .device.charm { height: 300px; }
   .device.phone { height: 640px; }
   .device.charm .chat { padding-top: 32px; }
-  .chat { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 16px; }
+  .chat { box-sizing: border-box; height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column; gap: 12px; padding: 12px 0 16px; }
+  .chat::-webkit-scrollbar { display: none; }
+  .chat > * { flex: none; }
   .chat iframe { display: block; width: 100%; border: 0; height: 40px; background: transparent; }
   aside { flex: 1; min-width: 260px; max-width: 520px; display: flex; flex-direction: column; gap: 12px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -68,7 +71,7 @@ function render(seed) {
   f.srcdoc = '<!doctype html><meta charset="utf-8"><style>' + THEME + '</style>' + on + bridge(w) + seedTag + widget.html;
   f.onload = function () {
     var doc = f.contentDocument;
-    var fit = function () { f.style.height = Math.ceil(doc.documentElement.scrollHeight) + 'px'; };
+    var fit = function () { f.style.height = Math.ceil(doc.documentElement.scrollHeight) + 'px'; place(); };
     fit();
     new ResizeObserver(fit).observe(doc.body);
     f.contentWindow.addEventListener('error', function (e) { report([{ msg: 'In the widget: ' + e.message }], [], true); });
@@ -77,7 +80,15 @@ function render(seed) {
   w.frame = f;
   widgets.push(w);
   chat.appendChild(f);
-  setTimeout(function () { var d = document.getElementById('device'); d.scrollTop = d.scrollHeight; }, 120);
+  setTimeout(place, 120);
+}
+
+/* Like a chat, show the newest widget. A shot can ask for the top or the bottom of a widget taller than the screen,
+   and the page says whether it is taller, so shot knows to take a second picture. */
+function place() {
+  var at = widget && widget.scroll;
+  chat.scrollTop = at === 'top' ? 0 : chat.scrollHeight;
+  document.body.dataset.tall = chat.scrollHeight > chat.clientHeight + 1 ? '1' : '0';
 }
 
 function reset() {
