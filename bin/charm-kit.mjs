@@ -22,6 +22,7 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
   charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone (adb)
   charm-kit flow FILE.flow.json      play a conversation: each widget, its taps and the state
         [-o DIR] [--phone]           it should save, with a picture of every step
+  charm-kit serve                    the kit as an MCP tool server over stdio: guide, codebook, check, build
   charm-kit phone say|read|shot|doctor
 
 Agents: read AGENTS.md first.`;
@@ -109,6 +110,9 @@ async function main() {
     print(b.errors, 'error');
     const plan = shotPlan(file, { state: f.state ? JSON.parse(f.state) : null, states: statesFor(file), out: f.out, phone: f.phone });
     for (const p of plan) console.log((p.name ? p.name + ': ' : '') + shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm' }).join('\n  then the bottom: '));
+  } else if (cmd === 'serve') {
+    const { serve } = await import('../lib/serve.mjs');
+    return serve();
   } else if (cmd === 'flow') {
     const { playFlow } = await import('../lib/flow.mjs');
     const r = playFlow(file, { out: f.out, phone: f.phone });
