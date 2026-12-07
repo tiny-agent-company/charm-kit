@@ -142,14 +142,6 @@ Every step passed.
 
 Each step names a widget, the data your agent would fill it with, the state it starts from, the controls to tap (CSS selectors, in order), and the state it should have saved. `carry` copies keys from the last widget's state into the next one, the way your agent seeds a new turn. A step fails on a wrong state, on a tap that finds nothing to press, or on an error in the widget, and `flow` exits with 1, so it runs in CI. Look at the pictures too: a passing state doesn't prove the screen fits.
 
-## Who uses it
-
-| Project | By | What it uses |
-|---|---|---|
-| [opencommerce](https://opencommerce.sh) | Agentcard | `examples/product-list.html`, shipped as built here |
-
-Using Charm Kit? Open a pull request and add your row.
-
 ## The components
 
 These are the building blocks. `examples/components.html` draws every kind in the codebook, so you can see each one before you use it:
@@ -223,6 +215,14 @@ charm-kit phone show FILE          optional: share a built widget into Muse on a
 ```
 
 There are no dependencies. `shot`, `flow` and `gallery` use Chrome or Chromium; set `CHROME` to pick one. The GIFs in the gallery need ffmpeg.
+
+## Who uses it
+
+| Project | By | What it uses |
+|---|---|---|
+| [opencommerce](https://opencommerce.sh) | Agentcard | `examples/product-list.html`, shipped as built here |
+
+Using `charm-kit`? Open a PR to add your product to the index.
 
 ## Contributing
 
