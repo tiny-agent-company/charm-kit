@@ -10,8 +10,6 @@ The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. 
 
 ![The codebook: each kind of information and its component on the Charm](gallery/codebook.png)
 
-Nothing leaves your computer until you hand the finished widget to your own Muse.
-
 **You need:** a Charm, a Muse account, Node 18 or later, and Chrome or Chromium for screenshots. No server, no phone.
 
 ## Install
