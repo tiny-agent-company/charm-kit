@@ -28,6 +28,23 @@ The Charm's screen is OLED and Muse's chat is dark, so black is the canvas. Use 
 
 Product photos often have a white background. Don't add a white plate behind them: Muse drops it (measured). Let the photo sit on `--ck-tile`.
 
+## Fields
+
+A field puts color behind the whole widget: `class="ck ck-field ck-sea"`. Use one when the color carries meaning or mood, never as decoration on a list of products.
+
+| Field | Mood | Good for |
+|---|---|---|
+| `ck-sea` | calm, cool | weather, breathing, travel |
+| `ck-moss` | growth | health, progress, savings |
+| `ck-ember` | energy, urgency | focus, a deadline, a live event |
+| `ck-night` | quiet | sleep, late hours, a clock |
+| `ck-dusk` | an agent at work | steps, questions, plans |
+| `ck-sun` | bright, light; its text is dark | timers, a good-news moment |
+
+Over a field the kit swaps the tokens: words go white (dark on sun), rows and keys turn to frosted glass, and the main button turns white with the field's ink. Use the same components; don't hand-pick colors on top. Fill the field with one idea: `ck-fill` centers it, `ck-eyebrow` labels it, `ck-display` (56 px) carries the number.
+
+Motion on a field is slow and ambient: `ck-drift` turns the glow once in 28 s, `ck-breathe` swells it every 8 s. Both stop under `prefers-reduced-motion`. Never animate text, and never more than one motion per widget.
+
 ## Type
 
 The chat's own font, in four sizes and nothing else:
@@ -38,6 +55,8 @@ The chat's own font, in four sizes and nothing else:
 | `ck-amount` | 30 px, 700 | the one number that matters, such as a total |
 | body | 15 px | rows, store names, prices |
 | `ck-cue` | 13 px | hints, counts, "Preview only" |
+
+On a field only: `ck-display` (56 px, 700) for the one big value, and `ck-eyebrow` (12 px caps) to name it.
 
 ## Touch
 

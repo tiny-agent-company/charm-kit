@@ -1,0 +1,41 @@
+<!-- charm-kit -->
+<!-- An agent at work: the steps it is taking, and a question only you can answer. Your tap is saved; Muse reads it next turn. -->
+<div class="ck ck-field ck-dusk ck-drift" id="app"><p class="ck-banner">A newer screen is below.</p><div id="screen"></div></div>
+<script>
+var S = ck.state({
+  turn: 1, listId: 'agent-demo', task: 'Planning Saturday',
+  steps: [
+    { t: 'Read the forecast', s: 'done' },
+    { t: 'Find a trail under two hours', s: 'done' },
+    { t: 'Pick a start time', s: 'held' }
+  ],
+  ask: 'Sunny all day. When should you start?', choices: ['8 am', '10 am', '4 pm'], answer: ''
+});
+ck.turns(S.listId);
+
+function draw(S) {
+  var steps = S.steps.map(function (x) {
+    return '<div class="ck-status">' + ck.mark(x.s) + '<span class="' + (x.s === 'waiting' ? 'ck-muted' : '') + '">' + ck.esc(x.t) + '</span></div>';
+  }).join('');
+  var ask = '';
+  if (S.ask) {
+    ask = S.answer
+      ? '<div class="ck-status">' + ck.mark('done') + '<span>' + ck.esc(S.answer) + '. Your agent takes it from here.</span></div>'
+      : '<p>' + ck.esc(S.ask) + '</p><div class="ck-bar">' + S.choices.map(function (c, i) {
+          return '<button class="ck-btn' + (i ? ' ck-quiet' : '') + '" data-c="' + ck.esc(c) + '">' + ck.esc(c) + '</button>';
+        }).join('') + '</div>';
+  }
+  document.getElementById('screen').innerHTML =
+    '<div style="display:flex;flex-direction:column;gap:12px"><p class="ck-eyebrow">' + ck.esc(S.task) + '</p>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' + steps + '</div>' + ask + '</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-c]'), function (b) {
+    b.onclick = function () {
+      ck.buzz(10);
+      var steps = S.steps.map(function (x) { return x.s === 'held' ? { t: x.t, s: 'done' } : x; });
+      ck.set({ answer: b.getAttribute('data-c'), steps: steps });
+    };
+  });
+}
+
+ck.on(draw);
+</script>

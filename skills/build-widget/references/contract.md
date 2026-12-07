@@ -38,3 +38,7 @@ Muse renders an inline HTML widget: a fragment it places in an iframe inside a c
 - To make something happen, the user speaks, or taps an **options widget** Muse shows; that tap sends its text as the user's next message.
 - Muse can create a widget and read its state. It cannot write the state of a widget already in the chat. So each turn Muse renders a **new** widget, seeded with the state it read (`docs/state.md`, "Turns").
 - During a live voice call on the Charm, a widget may not show at all. The words Muse says carry everything that matters. The widget supports them.
+
+## Time
+
+There is no network, but the device has a clock. `ck.now()` is the time; a seed with `at` (an ISO time) freezes it, so a preview, a test or a gallery frame shows the same moment every time. `ck.tick(fn, ms)` calls `fn(now)` on every whole step of the clock, pauses while the widget is off screen, and returns `stop()`. Time zones work offline through `Intl.DateTimeFormat`. Save an end time, never a count, so a reload or a new turn keeps counting (see `examples/timer.html`).

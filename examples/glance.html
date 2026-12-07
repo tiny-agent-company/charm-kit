@@ -1,0 +1,12 @@
+<!-- charm-kit -->
+<!-- One glance: a label, a big value, a line of context, and a sparkline if there is a trend. Muse picks the field color to match the meaning. -->
+<div class="ck ck-field" id="app"></div>
+<script>
+var S = ck.state({ field: 'sea', motion: 'drift', eyebrow: 'Outside now', big: '18°', cue: 'Clear, light wind from the west', trend: [] });
+var app = document.getElementById('app');
+app.className = 'ck ck-field ck-' + S.field + (S.motion ? ' ck-' + S.motion : '');
+app.innerHTML = '<div class="ck-fill"><p class="ck-eyebrow">' + ck.esc(S.eyebrow) + '</p>' +
+  '<p class="ck-display">' + ck.esc(S.big) + '</p>' +
+  (S.trend.length > 1 ? '<span style="transform:scale(1.6);margin:6px 0">' + ck.spark(S.trend) + '</span>' : '') +
+  '<p class="ck-cue">' + ck.esc(S.cue) + '</p></div>';
+</script>

@@ -108,4 +108,39 @@
 .ck-banner{font-size:13px;color:var(--ck-muted);text-align:center}
 .ck:not(.ck-stale) .ck-banner{display:none}
 
-@media (prefers-reduced-motion:reduce){.ck *{transition:none!important;animation:none!important}}
+/* Fields: a color behind the whole widget. Put ck-field and one color on .ck. Text and tiles turn to glass over it. */
+.ck.ck-field{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:16px;min-height:256px;
+  --ck-text:#fff;--ck-muted:rgba(255,255,255,.74);--ck-surface:rgba(255,255,255,.14);--ck-tile:rgba(0,0,0,.16);
+  --ck-line:rgba(255,255,255,.24);--ck-accent:#fff;--ck-on-accent:var(--ck-ink,#111);--ck-focus:#fff}
+.ck.ck-field::before,.ck.ck-field::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.ck.ck-field::before{inset:0;background:var(--ck-bg)}
+.ck.ck-field::after{inset:-35%;background:var(--ck-glow,none);opacity:.85}
+.ck-field .ck-rows,.ck-field .ck-key{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ck-field .ck-btn.ck-quiet{background:var(--ck-surface);color:var(--ck-text)}
+.ck-dusk{--ck-ink:#3b1a4a;--ck-bg:linear-gradient(160deg,#5b2a86,#b23a7a 55%,#f06a4a);--ck-glow:radial-gradient(circle at 70% 30%,rgba(255,190,120,.55),transparent 40%),radial-gradient(circle at 25% 75%,rgba(120,90,255,.5),transparent 45%)}
+.ck-sea{--ck-ink:#06324a;--ck-bg:linear-gradient(160deg,#04395e,#0a7aa6 55%,#3ec6c0);--ck-glow:radial-gradient(circle at 30% 30%,rgba(120,240,255,.45),transparent 40%),radial-gradient(circle at 75% 80%,rgba(40,90,255,.45),transparent 45%)}
+.ck-ember{--ck-ink:#4a1400;--ck-bg:linear-gradient(160deg,#7a1d0c,#d9461c 55%,#ffa23a);--ck-glow:radial-gradient(circle at 70% 25%,rgba(255,220,120,.55),transparent 40%),radial-gradient(circle at 20% 80%,rgba(255,60,90,.4),transparent 45%)}
+.ck-moss{--ck-ink:#0f2f12;--ck-bg:linear-gradient(160deg,#123b24,#2f7d46 55%,#9ccf5a);--ck-glow:radial-gradient(circle at 70% 30%,rgba(230,255,150,.4),transparent 40%),radial-gradient(circle at 25% 80%,rgba(20,160,140,.4),transparent 45%)}
+.ck-night{--ck-ink:#0b1030;--ck-bg:linear-gradient(170deg,#05061a,#12193f 60%,#25306b);--ck-glow:radial-gradient(circle at 75% 20%,rgba(140,160,255,.35),transparent 35%),radial-gradient(circle at 20% 85%,rgba(90,60,200,.3),transparent 40%)}
+/* Sun is light, so its text is dark. */
+.ck.ck-sun{--ck-text:#211a00;--ck-muted:rgba(33,26,0,.68);--ck-surface:rgba(255,255,255,.36);--ck-tile:rgba(255,255,255,.3);--ck-line:rgba(33,26,0,.18);
+  --ck-accent:#211a00;--ck-on-accent:#ffe14d;--ck-focus:#211a00;--ck-bg:linear-gradient(160deg,#ffe14d,#ffd02b 60%,#ffb81f);--ck-glow:radial-gradient(circle at 75% 20%,rgba(255,255,255,.55),transparent 40%)}
+
+/* Motion for a field: drift slowly turns the glow, breathe swells it. Both stop for reduced motion. */
+.ck-drift::after{animation:ck-drift 28s linear infinite}
+.ck-breathe::after{animation:ck-breathe 8s ease-in-out infinite}
+@keyframes ck-drift{to{transform:rotate(1turn)}}
+@keyframes ck-breathe{50%{transform:scale(1.25);opacity:1}}
+
+/* Ring: progress around a number */
+.ck-ring{display:block}
+.ck-ring circle{transition:stroke-dashoffset .6s ease}
+.ck-stack{display:grid;place-items:center}.ck-stack>*{grid-area:1/1}
+
+/* Big type for a field: a clock, a count, a word. */
+.ck-display{font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.ck-eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ck-muted)}
+.ck-center{align-items:center;justify-content:center;text-align:center}
+.ck-fill{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+
+@media (prefers-reduced-motion:reduce){.ck *,.ck::before,.ck::after{transition:none!important;animation:none!important}}

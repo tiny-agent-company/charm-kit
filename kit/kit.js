@@ -147,5 +147,38 @@ var ck = (function () {
     return '<svg class="ck-mark ' + esc(status) + '" viewBox="0 0 16 16" role="img" aria-label="' + esc(status) + '">' + inner + '</svg>';
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, carousel: carousel, check: check, esc: esc, spark: spark, mark: mark };
+  /* The time now. A seed with "at" (an ISO time) freezes it, so a preview or a gallery frame always shows the same moment. */
+  function now() {
+    var at = window.CK_SEED && window.CK_SEED.at;
+    return at ? new Date(at) : new Date();
+  }
+
+  /* Call fn(now) right away, then on every whole step of ms (default a second), in time with the clock.
+     It pauses while the widget is off screen and stops by itself when time is frozen. Returns stop(). */
+  function tick(fn, ms) {
+    ms = ms || 1000;
+    var t = null, live = true;
+    function run() {
+      if (!live) { return; }
+      fn(now());
+      if (window.CK_SEED && window.CK_SEED.at) { return; }
+      t = setTimeout(run, ms - (Date.now() % ms) + 5);
+    }
+    function vis() { clearTimeout(t); if (!document.hidden) { run(); } }
+    document.addEventListener('visibilitychange', vis);
+    run();
+    return function stop() { live = false; clearTimeout(t); document.removeEventListener('visibilitychange', vis); };
+  }
+
+  /* A progress ring as an SVG string: part goes from 0 to 1. Size in px; the middle is left for a number. */
+  function ring(part, size, width) {
+    size = size || 160; width = width || 10;
+    var r = (size - width) / 2, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, part || 0));
+    return '<svg class="ck-ring" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--ck-line)" stroke-width="' + width + '"/>' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--ck-accent)" stroke-width="' + width + '" stroke-linecap="round"' +
+      ' stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - p)).toFixed(2) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/></svg>';
+  }
+
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, carousel: carousel, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring };
 })();

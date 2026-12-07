@@ -55,3 +55,16 @@ test('hard-coded white and tiny type are warned about', () => {
   assert.match(w, /white or black/);
   assert.match(w, /under 12 px/);
 });
+
+test('a seed with "at" freezes the clock, and the ring draws the part left', () => {
+  const kit = readFileSync(new URL('../kit/kit.js', import.meta.url), 'utf8');
+  const window = { CK_SEED: { at: '2026-12-07T18:10:32Z' }, addEventListener() {} };
+  const ck = new Function('window', 'document', kit + ';return ck;')(window, { addEventListener() {}, removeEventListener() {}, hidden: false });
+  assert.equal(ck.now().toISOString(), '2026-12-07T18:10:32.000Z');
+  const seen = [];
+  ck.tick((d) => seen.push(d.getTime()));
+  assert.equal(seen.length, 1);
+  const half = ck.ring(0.5, 100, 10);
+  const c = 2 * Math.PI * 45;
+  assert.ok(half.includes('stroke-dashoffset="' + (c / 2).toFixed(2) + '"'));
+});

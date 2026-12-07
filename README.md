@@ -2,6 +2,10 @@
 
 Build widgets for the Meta Muse Charm, with your coding agent, on your own computer.
 
+A widget can be anything an agent or tool wants to put on the Charm: a clock, a timer, a breathing guide, the steps an agent is taking and the one question it needs you to answer, or a cart from a shopping tool such as OpenCommerce. If your MCP server or agent can hand Muse a widget, Charm Kit is how you build it.
+
+![Fields in motion: color behind the widget, drifting and breathing](gallery/motion.gif)
+
 The Charm shows Muse's chat, and Muse can render a small HTML widget inside it. Charm Kit gives you and your agent what that takes: components sized for a 300 px screen, a codebook that says which component shows which kind of information, rules written as Agent Skills that Claude Code, Codex and other agents load on their own, and one command to check, build, preview and screenshot a widget.
 
 ![The codebook: each kind of information and its component on the Charm](gallery/codebook.png)
@@ -67,6 +71,24 @@ $ npx charm-kit shot examples/components.html --state '{"show":"approve"}'
 
 `examples/shop.html` puts them together: browse, check out, done.
 
+## Beyond shopping
+
+| Example | Shows |
+|---|---|
+| `clock.html` | a world clock that ticks with `ck.tick`; the city's time zone comes from the seed |
+| `timer.html` | a kitchen timer with `ck.ring`; the end time is saved, so a new turn keeps counting |
+| `breathe.html` | box breathing: a CSS orb, with the words kept in time by the clock |
+| `agent.html` | an agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
+| `glance.html` | one label, one big value, one line, an optional trend: weather, steps, the next meeting |
+
+![Beyond shopping: clock, timer, breathe, agent](gallery/beyond.png)
+
+## Fields
+
+Put `ck-field` and a color on the widget: `ck-sea`, `ck-moss`, `ck-ember`, `ck-night`, `ck-dusk` or `ck-sun`. Text, rows and buttons turn to glass over it. Add `ck-drift` or `ck-breathe` for slow motion, which stops for anyone who asks for reduced motion.
+
+![Fields: six colors](gallery/fields.png)
+
 ![The shop example, step by step](gallery/flow.png)
 
 ## The gallery
@@ -76,6 +98,9 @@ Every picture here is rendered from the real components, so it shows exactly wha
 | Board | Shows |
 |---|---|
 | [codebook](gallery/codebook.png) | each kind of information and its component |
+| [beyond](gallery/beyond.png) | clock, timer, breathe and agent examples |
+| [fields](gallery/fields.png) | the six field colors |
+| [motion](gallery/motion.gif) | drift and breathe, as a GIF (needs ffmpeg) |
 | [flow](gallery/flow.png) | the shop example, step by step |
 | [states](gallery/states.png) | loading, empty, an older turn beside the newer one |
 | [widths](gallery/widths.png) | one widget on the Charm and in the phone app |
@@ -97,8 +122,12 @@ charm-kit phone show FILE          optional: share a built widget into Muse on a
 
 Node 18 or later, and no dependencies. `shot` uses Chrome or Chromium; set `CHROME` to pick one.
 
+## Contributing
+
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says what you can add and what each kind needs. Teams can also keep their own components outside the kit and build on it privately.
+
 ## Why it is built this way
 
 [DECISIONS.md](DECISIONS.md) lists every choice with what was turned down. What we measured on real devices is in [skills/build-widget/references/quirks.md](skills/build-widget/references/quirks.md).
 
-Charm Kit is not made or endorsed by Meta.
+MIT licensed. Meta, Muse and Charm are Meta's names, not ours; Charm Kit is not made or endorsed by Meta.

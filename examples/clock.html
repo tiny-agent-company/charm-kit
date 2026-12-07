@@ -1,0 +1,51 @@
+<!-- charm-kit -->
+<!-- A world clock: the time in another city, on a night field that drifts. No network: the time zone comes from the seed. -->
+<div class="ck ck-field ck-night ck-drift" id="app"></div>
+<script>
+var S = ck.state({ city: 'Lisbon', tz: 'Europe/Lisbon' });
+
+function parts(d, tz) {
+  var f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: false, weekday: 'short' });
+  var p = {};
+  f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+  return { h: +p.hour % 24, m: +p.minute, s: +p.second, day: p.weekday };
+}
+
+function offset(d, tz) {
+  var there = parts(d, tz), here = { h: d.getHours(), m: d.getMinutes() };
+  var diff = Math.round(((there.h * 60 + there.m) - (here.h * 60 + here.m)) / 60);
+  if (diff > 12) { diff -= 24; } if (diff < -12) { diff += 24; }
+  return diff === 0 ? 'Same time as you' : (diff > 0 ? diff + ' h ahead of you' : -diff + ' h behind you');
+}
+
+var ticks = '';
+for (var k = 0; k < 12; k++) {
+  ticks += '<line x1="50" y1="6" x2="50" y2="' + (k % 3 ? 10 : 13) + '" stroke="currentColor" stroke-width="' + (k % 3 ? 1.2 : 2.4) + '" stroke-linecap="round" opacity="' + (k % 3 ? .5 : .9) + '" transform="rotate(' + k * 30 + ' 50 50)"/>';
+}
+
+document.getElementById('app').innerHTML =
+  '<div class="ck-fill">' +
+    '<p class="ck-eyebrow" id="city"></p>' +
+    '<svg viewBox="0 0 100 100" width="150" height="150" aria-hidden="true" style="color:var(--ck-text)">' +
+      '<circle cx="50" cy="50" r="47" fill="rgba(255,255,255,.06)" stroke="var(--ck-line)"/>' + ticks +
+      '<line id="hh" x1="50" y1="50" x2="50" y2="27" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>' +
+      '<line id="mh" x1="50" y1="50" x2="50" y2="15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<line id="sh" x1="50" y1="58" x2="50" y2="12" stroke="#ffb35c" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="50" r="2.6" fill="#ffb35c"/>' +
+    '</svg>' +
+    '<p class="ck-title" id="time" style="font-variant-numeric:tabular-nums"></p>' +
+    '<p class="ck-cue" id="off"></p>' +
+  '</div>';
+
+function hand(id, deg) { document.getElementById(id).setAttribute('transform', 'rotate(' + deg + ' 50 50)'); }
+
+ck.tick(function (d) {
+  var t = parts(d, S.tz);
+  hand('hh', (t.h % 12) * 30 + t.m / 2);
+  hand('mh', t.m * 6 + t.s / 10);
+  hand('sh', t.s * 6);
+  document.getElementById('city').textContent = S.city;
+  document.getElementById('time').textContent = t.day + ' ' + (t.h < 10 ? '0' : '') + t.h + ':' + (t.m < 10 ? '0' : '') + t.m;
+  document.getElementById('off').textContent = offset(d, S.tz);
+});
+</script>

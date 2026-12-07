@@ -1,0 +1,39 @@
+# Contributing to Charm Kit
+
+Thank you for helping. Charm Kit is young, so a maintainer reviews every change, however small. That keeps every agent that reads the kit reading something true.
+
+## What you can add
+
+Pick the smallest kind that holds your change. Each lives in one place and needs one kind of proof.
+
+| You found or made | It goes in | It needs |
+|---|---|---|
+| A **quirk or a measurement**: "Muse drops X", "the screen is Y px" | one line in `skills/build-widget/references/quirks.md` | how to see it again, the date, and the device and app version |
+| An **example widget**: a clock, a game, a tool's screen | one file in `examples/` | `charm-kit check` passes, a frame in a gallery board, and nothing personal in it |
+| A **skill**: a new job agents can do, such as "build a timer" | one folder in `skills/` | when to use it in the first lines, and an agent can follow it without asking you anything |
+| A **component**: a new piece of `kit.css` or `kit.js` | the kit, plus a codebook row and the gallery | it shows a kind of information the codebook lacks, it meets the bar in `AGENTS.md`, and the gallery shows it |
+| A **fix** to the tools or the kit | where the bug is | a test that fails before the fix and passes after |
+
+Not sure which? Open an issue first. We would rather talk for five minutes than ask you to redo a pull request.
+
+## Every pull request
+
+1. `npm test` passes, and `charm-kit check` passes on every example.
+2. If anything changes how a widget looks, run `charm-kit gallery` and commit the new pictures. The pull request shows the before and after.
+3. One change per pull request. A new component and a new example are two.
+4. Write for someone who has never seen the Charm: short sentences, exact terms, no hedging. `AGENTS.md`, "Writing", has the rules.
+5. No personal data, no real names or addresses in examples, and no keys or tokens anywhere.
+
+## What we won't take
+
+- Code that talks to the network or stores data from inside a widget. Muse doesn't allow either.
+- A component that only restyles an existing one. Change the existing one instead.
+- Anything that copies Meta's own apps or art.
+
+## Building on the kit privately
+
+You don't have to give your screens back. A team can keep its own components beside the kit, in a `kit-extra.css` and `kit-extra.js` of its own, and build any experience on top. When one of them would help everyone, open a pull request for it. We do the same: our own Charm work depends on Charm Kit and never forks it.
+
+## Code of conduct
+
+Be kind, assume good intent, and keep reviews about the work.

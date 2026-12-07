@@ -4,6 +4,12 @@ Every choice that shapes Charm Kit, dated, with what was turned down and why. Ne
 
 | Date | Chosen | Turned down | Why |
 |---|---|---|---|
+| 2026-12-07 | A general kit for any agent or tool that draws on the Charm; shopping is one set of examples | A kit for agentic commerce only | Clocks, timers, agent questions and glances need the same screen, state and rules; OpenCommerce's Charm work becomes one user of the kit |
+| 2026-12-07 | Private teams keep their own components outside the kit and depend on it, never fork it; a component moves upstream once it has proven itself | Everything in the kit; forks per team | Teams move fast on their own screens, and the shared kit stays small and reviewed. OpenCommerce for the Charm lives this way |
+| 2026-12-07 | Every contribution gets a maintainer's review, components and one-line quirks alike | Landing examples, skills and quirks on a passing check alone | The kit is young, and a wrong quirk or a sloppy example misleads every agent that reads it |
+| 2026-12-07 | MIT, with a note that Meta, Muse and Charm are Meta's names | Apache 2.0; no license yet | MIT is the shortest license people already trust; the names are not ours to license |
+| 2026-12-07 | Color fields with slow ambient motion, as tokens the components already read | Black only; free-form gradients per widget | Color carries mood and meaning on a small screen, and tokens keep text readable on every field |
+| 2026-12-07 | Time from the device (`ck.now`, `ck.tick`), frozen by a seed's `at` | Time passed in by Muse each turn | The clock is the one live source a widget has offline; freezing it keeps previews and the gallery the same on every run |
 | 2026-12-07 | Agent-facing rules as Agent Skills: a short `AGENTS.md` and one `skills/<job>/SKILL.md` per job | One long docs folder | Claude Code, Codex and other agents already load skills by name and description, so the rules reach the agent without a developer pointing at them |
 | 2026-12-07 | A codebook picks the component from the kind of information, with a column for voice, the Charm and the phone | A plain list of components | A list lets each agent invent its own screens; a codebook makes every widget read the same way, adapted from openagent's `show` skill |
 | 2026-12-07 | Status read by shape first, color second | Color-coded status | A dim OLED in daylight and a colorblind person both lose color |

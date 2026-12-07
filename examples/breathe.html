@@ -1,0 +1,38 @@
+<!-- charm-kit -->
+<!-- Box breathing on a sea field: in, hold, out, hold, four seconds each. The circle moves with CSS; the words follow the clock. -->
+<div class="ck ck-field ck-sea ck-breathe" id="app"></div>
+<style>
+.orb{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,.12) 60%);
+  box-shadow:0 0 40px rgba(160,240,255,.35),inset 0 0 0 1px rgba(255,255,255,.35);transform:scale(.6);transition:transform 4s cubic-bezier(.45,0,.55,1)}
+.orb.big{transform:scale(1)}
+</style>
+<script>
+var S = ck.state({ on: false, rounds: 4, startedAt: 0, phase: -1 });
+var PHASES = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];
+var stop = null;
+
+function draw(S) {
+  if (stop) { stop(); stop = null; }
+  var app = document.getElementById('app');
+  app.innerHTML =
+    '<div class="ck-fill"><div class="ck-stack"><div class="orb" id="orb"></div><div style="text-align:center"><p class="ck-title" id="word"></p><p class="ck-display" id="sec" style="font-size:34px"></p></div></div>' +
+    '<p class="ck-cue" id="count"></p></div>' +
+    '<div class="ck-bar"><button class="ck-btn' + (S.on ? ' ck-quiet' : '') + '" id="go">' + (S.on ? 'Stop' : 'Start') + '</button></div>';
+  document.getElementById('go').onclick = function () { ck.buzz(10); ck.set({ on: !S.on, startedAt: ck.now().getTime() }); };
+
+  var sec = document.getElementById('sec'), orb = document.getElementById('orb'), word = document.getElementById('word'), count = document.getElementById('count');
+  if (!S.on && S.phase < 0) { word.textContent = 'Ready'; count.textContent = S.rounds + ' rounds, about a minute'; return; }
+
+  stop = ck.tick(function (d) {
+    var n = S.phase >= 0 ? S.phase * 4 : Math.floor((d.getTime() - S.startedAt) / 1000);
+    var p = Math.floor(n / 4) % 4, round = Math.floor(n / 16) + 1;
+    if (round > S.rounds) { ck.buzz(30); ck.set({ on: false }); return; }
+    orb.classList.toggle('big', p === 0 || p === 1);
+    word.textContent = PHASES[p];
+    count.textContent = 'Round ' + round + ' of ' + S.rounds;
+    sec.textContent = 4 - n % 4;
+  });
+}
+
+ck.on(draw);
+</script>
