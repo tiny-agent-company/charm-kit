@@ -4,7 +4,7 @@ Charm Kit helps you build widgets for the Meta Muse Charm. The Charm shows Muse'
 
 ## The bar
 
-"Simplify, then add lightness." Colin Chapman. The Charm is a 300 px screen in someone's hand. Every element earns its place, and when two can be one, they are one.
+"Simplify, then add lightness." Colin Chapman. The Charm is a 233 px screen in someone's hand. Every element earns its place, and when two can be one, they are one.
 
 - **Beauty and use are one test.** "Things that are good to look at, and bad to be used, should not exist" (Munari), and the reverse holds too.
 - **Playful by design.** "Play is the highest form of research." A widget answers the hand at once: it moves under the thumb, settles, and can always be undone. The fun is in how it answers, never in decoration.
@@ -27,7 +27,7 @@ Sources: [.maintainers/sources/quotes.md](.maintainers/sources/quotes.md).
 
 A widget is done when every screen it can show passes all of these. Say which screens you looked at.
 
-- **Fits.** Nothing is cut off on the Charm's 300 px screen, and nothing sits in the corners or under the camera notch. The main action shows without scrolling. A widget that scrolls does so on purpose, and its buttons stay reachable. `shot` takes such a widget from the top, then again from the bottom, so look at both.
+- **Fits.** Nothing is cut off on the Charm's 225 px widget, and nothing sits in the corners or under the camera notch. The main action shows without scrolling. A widget that scrolls does so on purpose, and its buttons stay reachable. `shot` takes such a widget from the top, then again from the bottom, so look at both.
 - **Reads.** Text uses the kit's four sizes, never smaller than `ck-cue`'s 13 px, and no line runs past the edge or into the next.
 - **Complete.** Every state the widget can be in is drawn, not just the first: empty, chosen, waiting on the person, done. List them in `widget.states.json` next to the widget, and `shot` takes one picture of each.
 - **Honest.** Photos load. Every status reads by its shape with the color off. A screen that waits on the person says so in one line, with the one thing to do.

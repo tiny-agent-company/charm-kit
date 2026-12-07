@@ -82,13 +82,13 @@ test('a kit class glued together at runtime gets a warning, since the build cann
 test('a box that runs edge to edge keeps its first and last lines clear of the Charm corners', async () => {
   const { leanKit } = await import('../lib/lean.mjs');
   const kept = leanKit('<div class="ck ck-edge"><div>a</div><div>b</div></div>');
-  assert.match(kept, /\.ck-on-charm \.ck-edge>:first-child/);
+  assert.match(kept, /@media \(max-width:260px\)\{[^@]*\.ck-edge>:first-child/);
   assert.doesNotMatch(leanKit('<div class="ck"><div>a</div></div>'), /ck-edge/);
 });
 
 test('on the Charm every widget keeps its last line clear of the bottom corners, after the trim', async () => {
   const { leanKit } = await import('../lib/lean.mjs');
-  assert.match(leanKit('<div class="ck"><p>last line</p></div>'), /\.ck-on-charm \.ck\{padding-bottom:24px\}/);
+  assert.match(leanKit('<div class="ck"><p>last line</p></div>'), /@media \(max-width:260px\)\{\.ck\{padding-top:22px;padding-bottom:19px;/);
 });
 
 test('a widget is filled with the data given, not the sample', () => {
@@ -100,4 +100,18 @@ test('a widget is filled with the data given, not the sample', () => {
   assert.match(out, /given/);
   const res = execFileSync(process.execPath, [cli, 'check', join(dir, 'w.html'), '--data', '{"word":"$"}'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   assert.equal(typeof res, 'string');
+});
+
+test('the Charm spacing switches on at the Charm widget width of 225 px and stays off at the phone width of 349 px', () => {
+  const css = readFileSync(new URL('../kit/kit.css', import.meta.url), 'utf8');
+  const m = /@media \(max-width:(\d+)px\)\{\s*\.ck\{padding-top:22px/.exec(css);
+  assert.ok(m, 'the Charm rules sit under a max-width media query');
+  const at = Number(m[1]);
+  assert.ok(at >= 225 && at < 349, 'switches at ' + at + ' px');
+  assert.doesNotMatch(css, /ck-on-charm/);
+});
+
+test('a widget with a button bar keeps its main action on screen on the Charm, after the trim', async () => {
+  const { leanKit } = await import('../lib/lean.mjs');
+  assert.match(leanKit('<div class="ck"><div class="ck-bar"><button class="ck-btn">Buy</button></div></div>'), /\.ck:not\(\.ck-field\) \.ck-bar\{position:sticky/);
 });

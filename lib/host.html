@@ -10,13 +10,15 @@
   main { display: flex; gap: 32px; padding: 28px; align-items: flex-start; flex-wrap: wrap; }
     /* The chat scrolls inside the screen. The screen itself stays put, so its edge and the notch never scroll away. */
   .device { flex: none; overflow: hidden; }
-  .device.charm { height: 300px; }
+  .device.charm { height: 233px; }
   .device.phone { height: 640px; }
-  .device.charm .chat { padding-top: 32px; }
+  .device.charm .chat { padding: 4px; gap: 4px; }
   .chat { box-sizing: border-box; height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: flex; flex-direction: column; gap: 12px; padding: 12px 0 16px; }
   .chat::-webkit-scrollbar { display: none; }
   .chat > * { flex: none; }
   .chat iframe { display: block; width: 100%; border: 0; height: 40px; background: transparent; }
+  /* On the Charm a widget gets a 225 px box and scrolls inside it (measured with examples/probe.html, 2026-12-07). */
+  .device.charm .chat iframe { height: 225px !important; }
   aside { flex: 1; min-width: 260px; max-width: 520px; display: flex; flex-direction: column; gap: 12px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   button { font: inherit; color: #eee; background: #262626; border: 1px solid #3a3a3a; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
@@ -66,9 +68,8 @@ function render(seed) {
   var seedTag = seed ? '<script>var CK_SEED=' + JSON.stringify(seed).replace(/</g, '\\u003c') + ';<\/script>' : '';
   var f = document.createElement('iframe');
   f.setAttribute('title', 'widget ' + (w.id + 1));
-  var charm = /\bcharm\b/.test(document.getElementById('device').className);
-  var on = charm ? '<script>document.documentElement.classList.add("ck-on-charm");<\/script>' : '';
-  f.srcdoc = '<!doctype html><meta charset="utf-8"><style>' + THEME + '</style>' + on + bridge(w) + seedTag + widget.html;
+  var onCharm = /\bcharm\b/.test(document.getElementById('device').className);
+  f.srcdoc = '<!doctype html><meta charset="utf-8"><style>' + THEME + (onCharm ? 'html{overflow-y:auto;scrollbar-width:none}html::-webkit-scrollbar{display:none}body{overflow:visible}' : '') + '</style>' + bridge(w) + seedTag + widget.html;
   f.onload = function () {
     var doc = f.contentDocument;
     var fit = function () { f.style.height = Math.ceil(doc.documentElement.scrollHeight) + 'px'; place(); };
@@ -87,8 +88,12 @@ function render(seed) {
    and the page says whether it is taller, so shot knows to take a second picture. */
 function place() {
   var at = widget && widget.scroll;
+  var last = widgets.length && widgets[widgets.length - 1].frame, inner = last && last.contentDocument && last.contentDocument.scrollingElement;
   chat.scrollTop = at === 'top' ? 0 : chat.scrollHeight;
-  document.body.dataset.tall = chat.scrollHeight > chat.clientHeight + 1 ? '1' : '0';
+  if (/\bcharm\b/.test(document.getElementById('device').className) && inner) {
+    inner.scrollTop = at === 'top' ? 0 : inner.scrollHeight;
+    document.body.dataset.tall = inner.scrollHeight > inner.clientHeight + 1 ? '1' : '0';
+  } else document.body.dataset.tall = chat.scrollHeight > chat.clientHeight + 1 ? '1' : '0';
 }
 
 /* A flow step taps the widget the way a thumb would, one control at a time, then writes down the state it saved. */
@@ -151,7 +156,6 @@ window.charmKit = {
     document.getElementById('device').className = 'device ' + name;
     /* A field fills the Charm's screen behind the notch; on the phone it is a rounded card in the chat. */
     chat.classList.toggle('bleed', name === 'charm' && !!widget && widget.html.replace(/<style[\s\S]*?<\/style>/g, '').indexOf('ck-field') >= 0);
-    widgets.forEach(function (w) { var d = w.frame.contentDocument; if (d) d.documentElement.classList.toggle('ck-on-charm', name === 'charm'); });
     document.querySelectorAll('[data-frame]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.frame === name)); });
   }
 };

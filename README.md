@@ -6,7 +6,7 @@ A widget here is a small interactive element Muse can show on the Charm — a cl
 
 ![Fields in motion: color behind the widget, drifting and breathing](gallery/motion.gif)
 
-The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. Charm Kit gives you what you need to build one: components sized for a 300 px screen, a codebook that shows which component to use and when, rules your coding agent picks up on its own, and one command to check, build, preview, and screenshot a widget.
+The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. Charm Kit gives you what you need to build one: components sized for the Charm's 233 px screen, a codebook that shows which component to use and when, rules your coding agent picks up on its own, and one command to check, build, preview, and screenshot a widget.
 
 ![The codebook: each kind of information and its component on the Charm](gallery/codebook.png)
 

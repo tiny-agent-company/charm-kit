@@ -5,7 +5,7 @@ description: Charm Kit's codebook. Picks how each kind of information is said or
 
 # show: the codebook
 
-The code every widget shares, written down so no agent draws from memory and a person learns it once. It follows Bruno Munari's *Design and Visual Communication*: information and its support are two things, and each kind of information has one ideal support. Adapted from openagent's `show` skill for a 300 px screen.
+The code every widget shares, written down so no agent draws from memory and a person learns it once. It follows Bruno Munari's *Design and Visual Communication*: information and its support are two things, and each kind of information has one ideal support. Adapted from openagent's `show` skill for the Charm's 233 px screen.
 
 ## 1. Name the information, not the picture
 
