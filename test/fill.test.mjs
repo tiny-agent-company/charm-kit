@@ -17,6 +17,7 @@ function run(html) {
   const ctx = { window: { addEventListener() {}, hatchWidget: null }, document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => ({}), addEventListener() {} }, navigator: {} };
   ctx.window.window = ctx.window;
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
+  if (!m) return {};
   new Script(m[1] + ';this.ck=ck;').runInNewContext(ctx);
   return ctx.ck;
 }
@@ -42,11 +43,11 @@ test('slots fill with escaped values, repeat per item and drop what is missing',
 test('the template keeps one row with its comments and puts the slots in capitals', () => {
   const t = template(readFileSync(EX('product-list.html'), 'utf8'));
   assert.match(t, /^<style>/);
-  assert.match(t, /<!-- One row per product[^>]*-->\n<div class="w" data-row data-id="PRODUCT_ID" data-cents="CENTS">/);
+  assert.match(t, /<!-- One row per product[^>]*-->\n<div class="w" data-row data-id="PRODUCT_ID">/);
   assert.match(t, /<!-- End of the row\. -->/);
-  assert.match(t, /var symbol="SYMBOL"/);
   assert.doesNotMatch(t, /\{\{|ck-each|ck-if|charm-kit/);
-  assert.equal(t.match(/data-row/g).length, 2, 'one row, plus the script that finds rows');
+  assert.equal(t.match(/data-row/g).length, 1, 'one row to copy');
+  assert.doesNotMatch(t, /<button|<script/, 'the list has no button: an options row under it does the adding');
 });
 
 test('a photo made by a script is refused, since Muse shows it broken', () => {
@@ -63,7 +64,7 @@ test('template --into fills a doc between markers, and --check catches a hand ed
   assert.match(text, /sha256:[0-9a-f]{16}/);
   assert.match(text, /```html\n<style>/);
   execFileSync('node', [CLI, 'template', EX('product-list.html'), '--into', doc, '--check'], { stdio: 'pipe' });
-  writeFileSync(doc, text.replace('Add to cart', 'Buy now'));
+  writeFileSync(doc, text.replace('View &#8599;', 'Open'));
   assert.throws(() => execFileSync('node', [CLI, 'template', EX('product-list.html'), '--into', doc, '--check'], { stdio: 'pipe' }));
 });
 

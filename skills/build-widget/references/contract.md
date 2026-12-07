@@ -36,6 +36,7 @@ Muse renders an inline HTML widget: a fragment it places in an iframe inside a c
 
 - A button in a widget does not call a tool and does not send a message. It changes the widget's state, and nothing else.
 - To make something happen, the user speaks, or taps an **options widget** Muse shows; that tap sends its text as the user's next message.
+- So when a tap should act right away (add to cart, book it, pick this one), don't put that button in your widget. A button there only marks something, and the person then has to tell Muse they tapped it. Have the agent show an options widget under yours instead, one choice per action, worded the way the person would say it ("Add the paper filters, $7.50"). Keep buttons in the widget for choices that stay on screen, such as a size or a quantity.
 - Muse can create a widget and read its state. It cannot write the state of a widget already in the chat. So each turn Muse renders a **new** widget, seeded with the state it read (`docs/state.md`, "Turns").
 - During a live voice call on the Charm, a widget may not show at all. The words Muse says carry everything that matters. The widget supports them.
 

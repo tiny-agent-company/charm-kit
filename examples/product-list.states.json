@@ -1,5 +1,0 @@
-{
-  "nothing-added": { "added": [] },
-  "one-added": { "added": ["p2"] },
-  "all-added": { "added": ["p1", "p2", "p3"] }
-}
