@@ -5,7 +5,7 @@ description: How a widget keeps its state through taps, reloads and Muse turns, 
 
 # state
 
-A widget keeps everything it needs in one plain JSON object. Muse stores it with the chat, so the widget looks the same when the user scrolls back or opens the chat on another device.
+A widget keeps everything it needs in one plain JSON object. In the phone app Muse stores it with the chat, so the widget looks the same when the user scrolls back. On the Charm it lasts only while the widget is open (see "On the Charm" below).
 
 ## The kit's helper
 
@@ -22,6 +22,16 @@ ck.set({ i: S.i + 1 });                  // merge a change, save it, redraw
 - **Draw from state, always.** Every screen is a function of the state object. Never keep something that matters only in the page, a variable or the DOM.
 - **Small and plain.** Numbers, strings, arrays and objects. No functions, no dates as objects, no images.
 - **Save on every tap that matters.** A selection, a removal, a step change. Not on every animation frame.
+
+## On the Charm
+
+On the Charm a tap redraws the widget, but what it saves is gone once the widget closes: open it again and it starts from the state the phone or Muse last saved. Measured with `examples/probe.html`: 10 of 10 taps counted on a Charm and none saved, 10 of 10 saved on a Pixel 9 (2026-12-07, one run each).
+
+So:
+
+- A tap that only changes what is on screen right now is fine: scrolling a list, flipping a card, starting a timer that shows its own end time.
+- A tap that has to last, such as adding to a cart, picking a size or marking something done, goes through Muse. Muse shows an options row under the widget, one choice per action, worded the way the person would say it ("Add the paper filters, $7.50"), or the person says it. Muse remembers the choice and draws the next widget with it. `examples/product-list.html` works this way: it has no Add button, and its header comment says why.
+- Never ask the person to tap in the widget and then tell Muse what they tapped.
 
 ## Turns
 
