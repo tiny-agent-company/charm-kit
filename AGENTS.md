@@ -11,16 +11,16 @@ Charm Kit helps you build widgets for the Meta Muse Charm. The Charm shows Muse'
 - **Keep talking.** Voice is the first way in and the first way out. The screen supports what Muse says; it never repeats it.
 - **Never go quiet.** When something waits on the person, the widget says so in one line, with the one thing to do.
 
-Sources: [sources/quotes.md](sources/quotes.md).
+Sources: [.maintainers/sources/quotes.md](.maintainers/sources/quotes.md).
 
 ## The loop
 
 1. Start from `examples/hello.html`. Put `<!-- charm-kit -->` where the kit goes.
 2. Decide what kind of information the screen carries, and pick its component from [skills/show](skills/show/SKILL.md). Never draw from memory.
-3. `npx charm-kit check widget.html` until it reports no errors.
-4. `npx charm-kit shot widget.html` and look at the picture. `npx charm-kit preview widget.html` to tap through it.
-5. `npx charm-kit build widget.html > widget.txt`, then follow [skills/deliver-to-muse](skills/deliver-to-muse/SKILL.md).
-6. If your agent fills the widget in every turn, give it slots and hand your MCP server `npx charm-kit template widget.html` instead. [skills/build-widget](skills/build-widget/SKILL.md) has the how.
+3. `charm-kit check widget.html` until it reports no errors.
+4. `charm-kit shot widget.html` and look at the picture. `charm-kit preview widget.html` to tap through it.
+5. `charm-kit build widget.html > widget.txt`, then follow [skills/deliver-to-muse](skills/deliver-to-muse/SKILL.md).
+6. If your agent fills the widget in every turn, give it slots and hand your MCP server `charm-kit template widget.html` instead. [skills/build-widget](skills/build-widget/SKILL.md) has the how.
 
 ## Rules for every task
 
@@ -44,7 +44,7 @@ Sources: [sources/quotes.md](sources/quotes.md).
 ## Measuring and deciding
 
 - A claim about the Charm says what it was measured on and how many times.
-- A design turned down is written down with why, beside the one chosen, in [DECISIONS.md](DECISIONS.md), dated, in the same change that makes it.
+- A design turned down is written down with why, beside the one chosen, in [.maintainers/DECISIONS.md](.maintainers/DECISIONS.md), dated, in the same change that makes it.
 - A new quirk of Muse or the Charm goes into [skills/build-widget/references/quirks.md](skills/build-widget/references/quirks.md) with what you saw and the way around it.
 
 ## Writing

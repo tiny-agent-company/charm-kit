@@ -42,7 +42,7 @@ test('slots fill with escaped values, repeat per item and drop what is missing',
 test('the template keeps one row with its comments and puts the slots in capitals', () => {
   const t = template(readFileSync(EX('product-list.html'), 'utf8'));
   assert.match(t, /^<style>/);
-  assert.match(t, /<!-- One row per product[^>]*-->\n<div class="w" data-row data-id="PRODUCT_ID" data-cents="PRICE_AMOUNT_CENTS">/);
+  assert.match(t, /<!-- One row per product[^>]*-->\n<div class="w" data-row data-id="PRODUCT_ID" data-cents="CENTS">/);
   assert.match(t, /<!-- End of the row\. -->/);
   assert.match(t, /var symbol="SYMBOL"/);
   assert.doesNotMatch(t, /\{\{|ck-each|ck-if|charm-kit/);

@@ -9,7 +9,7 @@ Everything before this step runs on the developer's computer. Nothing leaves it 
 
 ## Hand it over
 
-1. `npx charm-kit build widget.html > widget.txt`. The file is one line of ASCII.
+1. `charm-kit build widget.html > widget.txt`. The file is one line of ASCII.
 2. The developer gives Muse the file, or pastes the line, with this message:
 
    > Render this as an inline HTML widget, exactly as written. Change nothing.
@@ -33,4 +33,4 @@ Tell Muse this once, in the same message as the first widget, so it knows how to
 
 ## With an Android phone
 
-A developer with Muse on an Android phone and `adb` can skip the hand-over: `npx charm-kit phone show widget.txt` shares the file into Muse and prints the reply, and `npx charm-kit phone shot` saves the phone's screen. This is a shortcut for testing. Nothing in a widget may depend on it.
+A developer with Muse on an Android phone and `adb` can skip the hand-over: `charm-kit phone show widget.txt` shares the file into Muse and prints the reply, and `charm-kit phone shot` saves the phone's screen. This is a shortcut for testing. Nothing in a widget may depend on it.
