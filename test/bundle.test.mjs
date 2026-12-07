@@ -42,3 +42,14 @@ test('bundle --check tells a server its copy is out of date', async () => {
   writeFileSync(out, readFileSync(out, 'utf8').replace('View', 'Open'));
   assert.throws(() => execFileSync('node', [CLI, 'bundle', EX('product-list.html'), '--out', out, '--check'], { stdio: 'pipe' }));
 });
+
+test('a space inside an optional bit survives the bundle', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ck-space-'));
+  const file = join(dir, 'w.html');
+  writeFileSync(file, '<div class="ck"><p>{{store}}<!-- ck-if detail --> &middot; {{detail}}<!-- /ck-if --></p></div>');
+  const out = join(dir, 'w.mjs');
+  execFileSync('node', [CLI, 'bundle', file, '--out', out], { stdio: 'pipe' });
+  const mod = await import(pathToFileURL(out).href);
+  assert.match(mod.fill({ store: 'Brew Supply', detail: 'Natural' }), /Brew Supply &middot; Natural/);
+  assert.match(mod.fill({ store: 'Brew Supply' }), /<p>Brew Supply<\/p>/);
+});
