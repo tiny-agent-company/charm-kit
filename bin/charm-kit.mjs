@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { build, template, bundleModule } from '../lib/build.mjs';
 import { readWidget, fill, sampleFor, hasSlots, statesFor } from '../lib/slots.mjs';
 import { createHash } from 'node:crypto';
+
+const BUNDLE_TYPES = '// Made by charm-kit bundle.\nexport declare const source: string;\nexport declare function render(source: string, data: unknown): string;\nexport declare function fill(data: unknown): string;\n';
 import { preview, shot, shotPlan } from '../lib/preview.mjs';
 
 const HELP = `charm-kit: build widgets for the Meta Muse Charm
@@ -115,6 +117,8 @@ async function main() {
     const old = existsSync(f.out) ? readFileSync(f.out, 'utf8') : null;
     if (f.check) { console.error(old === body ? f.out + ' is up to date.' : f.out + ' is out of date. Run this again without --check.'); process.exitCode = old === body ? 0 : 1; return; }
     writeFileSync(f.out, body);
+    // Types beside it, so a TypeScript server imports it with no allowJs.
+    if (/\.mjs$/.test(f.out)) writeFileSync(f.out.replace(/\.mjs$/, '.d.mts'), BUNDLE_TYPES);
     console.error('Wrote ' + f.out + ', ' + (Buffer.byteLength(body) / 1024).toFixed(1) + ' KB.');
   } else if (cmd === 'preview') {
     load(file);

@@ -22,6 +22,11 @@ test('a server fills a bundled widget into exactly what the build makes from the
   assert.equal(mod.fill(sampleFor(EX('product-list.html'))), build(readWidget(EX('product-list.html'))).html);
 });
 
+test('a bundle written as .mjs gets types beside it for a TypeScript server', async () => {
+  const { out } = await bundled(EX('product-list.html'));
+  assert.match(readFileSync(out.replace(/\.mjs$/, '.d.mts'), 'utf8'), /export declare function fill\(data: unknown\): string;/);
+});
+
 test('a server-filled widget stays ASCII with no dollar sign, whatever the data holds', async () => {
   const { mod } = await bundled(EX('product-list.html'));
   const html = mod.fill({ title: 'Café <mugs>', products: [{ product_id: 'p1', name: 'Mug "large" ☕', store: 'A & B', price_text: '$12.00', url: 'https://example.com/m' }] });
