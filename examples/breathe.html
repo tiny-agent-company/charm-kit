@@ -2,7 +2,7 @@
 <!-- Box breathing on a sea field: in, hold, out, hold, four seconds each. The circle moves with CSS; the words follow the clock. -->
 <div class="ck ck-field ck-sea ck-breathe" id="app"></div>
 <style>
-.orb{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,.12) 60%);
+.orb{width:min(140px,42vw);height:min(140px,42vw);border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,.12) 60%);
   box-shadow:0 0 40px rgba(160,240,255,.35),inset 0 0 0 1px rgba(255,255,255,.35);transform:scale(.6);transition:transform 4s cubic-bezier(.45,0,.55,1)}
 .orb.big{transform:scale(1)}
 </style>

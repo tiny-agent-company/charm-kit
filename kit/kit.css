@@ -123,15 +123,28 @@
 .ck-ember{--ck-ink:#4a1400;--ck-bg:linear-gradient(160deg,#7a1d0c,#d9461c 55%,#ffa23a);--ck-glow:radial-gradient(circle at 70% 25%,rgba(255,220,120,.55),transparent 40%),radial-gradient(circle at 20% 80%,rgba(255,60,90,.4),transparent 45%)}
 .ck-moss{--ck-ink:#0f2f12;--ck-bg:linear-gradient(160deg,#123b24,#2f7d46 55%,#9ccf5a);--ck-glow:radial-gradient(circle at 70% 30%,rgba(230,255,150,.4),transparent 40%),radial-gradient(circle at 25% 80%,rgba(20,160,140,.4),transparent 45%)}
 .ck-night{--ck-ink:#0b1030;--ck-bg:linear-gradient(170deg,#05061a,#12193f 60%,#25306b);--ck-glow:radial-gradient(circle at 75% 20%,rgba(140,160,255,.35),transparent 35%),radial-gradient(circle at 20% 85%,rgba(90,60,200,.3),transparent 40%)}
-/* On the Charm a field fills the screen edge to edge, behind the notch. Content stays clear of the notch and the corners. */
-.ck-on-charm body{margin:0}
-.ck-on-charm .ck.ck-field{border-radius:0;min-height:300px;padding:40px 24px 34px}
-/* The bottom corners curve in as far as the top ones, so the last line of a widget sits clear of them. */
-.ck-on-charm .ck{padding-bottom:24px}
-/* ck-edge: a box that runs edge to edge, such as a list in a card. On the Charm its first and last lines meet the curved
-   corners, so they move in. !important because the corner is the screen's shape, not a style a widget can win against. */
-.ck-on-charm .ck-edge>:first-child,.ck-on-charm .ck-edge>:last-child{padding-left:24px!important;padding-right:24px!important}
-.ck-on-charm .ck-edge>:last-child{padding-bottom:16px!important}
+/* On the Charm a widget gets 225 by 225 CSS px of a 233 px screen (measured with examples/probe.html, 2026-12-07); the phone
+   gives 349 px. So the Charm's rules key on the widget's own width, with no class or script, and switch on by themselves.
+   The camera notch cuts 21 px into the top centre and the corners curve in about 19 px, so content keeps clear of both. */
+@media (max-width:260px){
+.ck{padding-top:22px;padding-bottom:19px;gap:8px}
+.ck-display{font-size:44px}
+.ck-row-flex:has(>.ck-amount){flex-wrap:wrap;row-gap:0}
+.ck-row-flex>.ck-amount.ck-grow{flex-basis:auto}
+.ck-values{grid-auto-columns:auto;justify-content:space-between}
+.ck-values b{font-size:18px}
+.ck-row .ck-sub>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The main action stays on screen while the rest scrolls under it. */
+.ck:not(.ck-field) .ck-bar{position:sticky;bottom:0;z-index:1;padding:12px 0 19px;margin:-10px 0 -19px;background:linear-gradient(to bottom,transparent,var(--hatch-widget-background,#000) 12px)}
+body{margin:0}
+.ck.ck-field{border-radius:0;min-height:225px;padding:31px 19px 26px}
+/* ck-edge: a box that runs edge to edge, such as a list in a card. Its first and last lines meet the curved corners, so
+   they move in. !important because the corner is the screen's shape, not a style a widget can win against. */
+.ck-edge>:first-child,.ck-edge>:last-child{padding-left:19px!important;padding-right:19px!important}
+.ck-edge>:last-child{padding-bottom:12px!important}
+.ck-edge>:first-child{padding-top:22px!important}
+.ck.ck-edge{padding-top:0;padding-bottom:0}
+}
 
 /* Sun is light, so its text is dark. */
 .ck.ck-sun{--ck-text:#211a00;--ck-muted:rgba(33,26,0,.68);--ck-surface:rgba(255,255,255,.36);--ck-tile:rgba(255,255,255,.3);--ck-line:rgba(33,26,0,.18);

@@ -7,11 +7,11 @@ description: Sizes, colors, type, touch, motion and marks for the Charm screen. 
 
 ## The screen
 
-- A superellipse about 300 by 300 CSS px, measured from a straight-down photo of a lit Charm: exponent 3.5, drawn as `corner-shape: superellipse(1.8)` at a 50% radius, or a 31.5% round radius. The corners are big: 30 px down, the screen starts 25 px in from the side. The camera notch cuts into the top centre, 65 px wide with its shoulders and 27 px deep. Muse keeps content below it, so plan on 32 px clear at the top and 14 px on the other sides: about 272 by 254 px is yours. Keep text out of the corners.
+- 233 by 233 CSS px at a pixel ratio of 2, a 466 px panel, read on the device with `examples/probe.html` (2026-12-07). Muse gives a widget 225 by 225 of it, 4 px in from each edge, and the widget scrolls inside that box. The phone app gives the same widget 349 px. The screen is a superellipse: exponent 3.5, drawn as `corner-shape: superellipse(1.8)` at a 50% radius, or a 31.5% round radius. The camera notch cuts into the top centre, 51 px wide and 21 px deep, and the corners curve in about 19 px. The kit keeps content clear of both on its own: `kit.css` adds 22 px at the top and 19 px at the sides and bottom when the widget is 260 px wide or less, which is only ever the Charm. That leaves about 187 by 184 px for content. Keep text out of the corners.
 - Muse shows the widget inside its chat, so the widget gets a little less than the full width. In the Muse phone app the same widget gets about 350 px.
 - Keep everything 14 px or more from the left and right edges so nothing sits under the corner's curve.
 - On the Charm the kit adds 24 px below a widget's last line, so a line at the bottom of a scrolled widget clears the bottom corners. Don't take it back with your own padding.
-- A box that runs edge to edge, such as a card holding a list, takes `ck-edge`. On the Charm the kit moves its first and last lines 24 px in from the sides, where the corners curve; in the phone app it changes nothing.
+- A box that runs edge to edge, such as a card holding a list, takes `ck-edge`. On the Charm the kit moves its first and last lines 19 px in from the sides, where the corners curve, and its first line 22 px down, below the notch; in the phone app it changes nothing.
 - The widget's height follows its content. Aim for one screen, about 280 px tall. Nothing should need scrolling to find the main action.
 
 ## Measure a screen

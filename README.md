@@ -6,9 +6,25 @@ A widget here is a small interactive element Muse can show on the Charm — a cl
 
 ![Fields in motion: color behind the widget, drifting and breathing](gallery/motion.gif)
 
-The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. Charm Kit gives you what you need to build one: components sized for a 300 px screen, a codebook that shows which component to use and when, rules your coding agent picks up on its own, and one command to check, build, preview, and screenshot a widget.
+The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. Charm Kit gives you what you need to build one: components sized for the Charm's 233 px screen, a codebook that shows which component to use and when, rules your coding agent picks up on its own, and one command to check, build, preview, and screenshot a widget.
 
 ![The codebook: each kind of information and its component on the Charm](gallery/codebook.png)
+
+## The screen
+
+![The Charm's screen: a 233 px screen, Muse's 225 px widget box, and where content stays clear of the notch and corners](gallery/screen.png)
+
+| | |
+|---|---|
+| **Screen** | 233 × 233 CSS px at a pixel ratio of 2 (a 466 px panel) |
+| **Widget** | 225 × 225, 4 px in from each edge. It scrolls inside that box. |
+| **Phone app** | The same widget gets 349 px |
+| **Notch** | 51 px wide, 21 px deep, top centre |
+| **Clear space** | 22 px at the top, 19 px at the sides and bottom. The kit adds it on the Charm by itself. |
+| **Touch** | Every target at least 44 px tall. One main action, pinned at the bottom. |
+| **Type** | 30 for an amount, 18 for a title, 15 for body text, 13 for a cue |
+
+Measured on a Charm with [`examples/probe.html`](examples/probe.html) on 2026-12-07. Run it on yours to check.
 
 **You need:** a Charm, a Muse account, Node 18 or later, and Chrome or Chromium for screenshots. No server, no phone.
 
@@ -211,9 +227,9 @@ Every picture here is made from the real components, so it shows you exactly wha
 | [flow](gallery/flow.png) | One flow across turns, step by step |
 | [states](gallery/states.png) | Loading, empty, an older turn beside the newer one |
 | [widths](gallery/widths.png) | One widget on the Charm and in the phone app |
+| [screen](gallery/screen.png) | One Charm, large: the screen, the widget box and the clear space |
 | [spec](gallery/spec.png) | The screen, touch targets, color tokens, type and marks |
 
-![Spec: screen, touch, color, type and marks](gallery/spec.png)
 
 ## Commands
 
