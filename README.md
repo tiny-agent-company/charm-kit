@@ -228,10 +228,6 @@ Using `charm-kit`? Open a PR to add your product to the index.
 
 Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains what you can add and what each kind needs. Teams can also keep their own components outside the kit and build on it privately.
 
-## Things we learned the hard way
-
-Muse has some quirks: dollar signs are read as math, photos added by a script show up broken, and there are others. Everything we've seen on real devices, and how to work around it, is in [quirks.md](skills/build-widget/references/quirks.md). The good news is that `check` catches most of it for you.
-
 Thanks for trying Charm Kit. We hope you enjoy building with it.
 
-MIT licensed. Meta, Muse and Charm are Meta's names, not ours; Charm Kit is not made or endorsed by Meta.
+MIT licensed.
