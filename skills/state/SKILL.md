@@ -46,4 +46,4 @@ To start a widget at a given state, put the state in the source:
 <script>var CK_SEED = { turn: 3, step: 'checkout', added: [0, 2] };</script>
 ```
 
-`ck.state(defaults)` uses `CK_SEED` before `defaults` when Muse has saved nothing yet. Muse does this when it renders the next turn. `charm-kit shot --state '{...}'` and the preview do the same for you.
+`ck.state(defaults)` uses `CK_SEED` before `defaults` when Muse has saved nothing yet. Muse does this when it renders the next turn. `charm-kit shot --state '{...}'` and the preview do the same for you. Put every state the widget can be in into `widget.states.json`, `{ "name": { ...state } }`, and `charm-kit shot widget.html` takes one picture per state. Names go into file names: lowercase, digits and dashes. A test fails when a state sets a key the widget's `ck.state` defaults never name.

@@ -2,9 +2,9 @@
 // charm-kit: build, check, preview and screenshot widgets for the Muse Charm. Node 18 or later, no dependencies.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { build, template } from '../lib/build.mjs';
-import { readWidget, fill, sampleFor, hasSlots } from '../lib/slots.mjs';
+import { readWidget, fill, sampleFor, hasSlots, statesFor } from '../lib/slots.mjs';
 import { createHash } from 'node:crypto';
-import { preview, shot } from '../lib/preview.mjs';
+import { preview, shot, shotPlan } from '../lib/preview.mjs';
 
 const HELP = `charm-kit: build widgets for the Meta Muse Charm
 
@@ -15,7 +15,8 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
         [--into DOC.md --name NAME]  write it into a doc between charm-kit markers
         [--check]                    fail if the doc's copy is out of date
   charm-kit preview FILE [--port N]  open a live preview that reloads when you save
-  charm-kit shot FILE [-o OUT.png]   screenshot the widget on the Charm's screen
+  charm-kit shot FILE [-o OUT.png]   screenshot the widget on the Charm's screen,
+                                     once per state in FILE.states.json if there is one
         [--state JSON] [--phone]   start from a state, or use the phone's width
   charm-kit gallery [-o DIR]         render the component gallery as PNGs (default: gallery/)
   charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone (adb)
@@ -104,8 +105,8 @@ async function main() {
   } else if (cmd === 'shot') {
     const b = build(load(file));
     print(b.errors, 'error');
-    const out = f.out || file.replace(/\.[^.]+$/, '') + (f.phone ? '-phone' : '-charm') + '.png';
-    console.log(shot(b.html, out, { seed: f.state ? JSON.parse(f.state) : null, frame: f.phone ? 'phone' : 'charm' }));
+    const plan = shotPlan(file, { state: f.state ? JSON.parse(f.state) : null, states: statesFor(file), out: f.out, phone: f.phone });
+    for (const p of plan) console.log((p.name ? p.name + ': ' : '') + shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm' }));
   } else if (cmd === 'gallery') {
     const { gallery } = await import('../lib/gallery.mjs');
     for (const p of gallery(f.out || 'gallery')) console.log(p);

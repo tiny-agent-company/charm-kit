@@ -28,7 +28,7 @@ A widget is done when every screen it can show passes all of these. Say which sc
 
 - **Fits.** Nothing is cut off on the Charm's 300 px screen, and nothing sits in the corners or under the camera notch. The main action shows without scrolling. A widget that scrolls does so on purpose, and its buttons stay reachable.
 - **Reads.** Text uses the kit's four sizes, never smaller than `ck-cue`'s 13 px, and no line runs past the edge or into the next.
-- **Complete.** Every state the widget can be in is drawn, not just the first: empty, chosen, waiting on the person, done. Seed each one with `--state` and look at each picture.
+- **Complete.** Every state the widget can be in is drawn, not just the first: empty, chosen, waiting on the person, done. List them in `widget.states.json` next to the widget, and `shot` takes one picture of each.
 - **Honest.** Photos load. Every status reads by its shape with the color off. A screen that waits on the person says so in one line, with the one thing to do.
 - **Asked for.** It shows what the person asked for, and nothing they didn't.
 

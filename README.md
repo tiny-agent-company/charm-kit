@@ -108,6 +108,14 @@ Most widgets are built once. Some need new data every turn — search results, a
 
 To try it, put sample data next to the widget (`product-list.sample.json`). `preview`, `shot`, and `build` will use it, so you can see the widget with real-looking data.
 
+A widget can be in more than one state: nothing added, one added, waiting on you. List them in a states file next to it, and `shot` takes a picture of each one, so you see every screen and not just the first:
+
+```json
+{ "nothing-added": { "added": [] }, "one-added": { "added": ["p2"] } }
+```
+
+`charm-kit shot product-list.html` then writes `product-list-charm-nothing-added.png` and `product-list-charm-one-added.png`. `--state` still takes one picture of the state you give it.
+
 When it looks right, `charm-kit template product-list.html` prints what your MCP server hands its agent: the slots in capitals, one row to copy, and the rest on one line. `--into SKILL.md --name product-list` puts it into your skill between two marker lines and adds a hash, so a test on your side can tell if someone edits the copy by hand. `--check` tells you when the copy is out of date.
 
 

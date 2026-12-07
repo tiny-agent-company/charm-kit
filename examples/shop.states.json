@@ -1,0 +1,6 @@
+{
+  "browse": { "step": "browse", "added": [] },
+  "browse-one-added": { "step": "browse", "added": ["mug"], "i": 2 },
+  "checkout": { "step": "checkout", "added": ["cone", "mug"] },
+  "done": { "step": "done", "added": ["cone", "mug"] }
+}
