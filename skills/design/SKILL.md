@@ -14,6 +14,15 @@ description: Sizes, colors, type, touch, motion and marks for the Charm screen. 
 - A box that runs edge to edge, such as a card holding a list, takes `ck-edge`. On the Charm the kit moves its first and last lines 24 px in from the sides, where the corners curve; in the phone app it changes nothing.
 - The widget's height follows its content. Aim for one screen, about 280 px tall. Nothing should need scrolling to find the main action.
 
+## Measure a screen
+
+The numbers above came from a photo. `examples/probe.html` reads them from the device that draws it: the screen and widget size, pixel ratio, safe area, dark mode, touch, the WebView's version, which sensors exist, and whether taps register. Its ruler is numbered in CSS px from the widget's left edge, so a photo of the screen shows where the corners cut in.
+
+1. `charm-kit build examples/probe.html > probe.txt` and hand it to Muse ([deliver-to-muse](../deliver-to-muse/SKILL.md)).
+2. On each screen, the phone and the Charm, tap the button ten times. Ten taps should read 10 touches and 10 taps; a lower count means taps get lost.
+3. Ask Muse: "What is the widget's state?" Each screen saves its readings under its own name (`width x height @ ratio`), so the answer holds every screen.
+4. Change the numbers in this skill to the measured ones, and say what they were measured on and how many times.
+
 ## Color
 
 The Charm's screen is OLED and Muse's chat is dark, so black is the canvas. Use the kit's variables; each one reads Muse's theme first and falls back to the dark values we measured.
