@@ -17,7 +17,7 @@ The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. 
 Charm Kit isn't on npm yet, so please grab it from here:
 
 ```console
-$ git clone <this repo> charm-kit
+$ git clone https://github.com/tiny-agent-company/charm-kit.git
 $ cd charm-kit
 $ npm link        # puts the charm-kit command on your PATH
 ```
@@ -243,7 +243,7 @@ There are no dependencies. `shot`, `flow` and `gallery` use Chrome or Chromium; 
 
 | Project | By | What it uses |
 |---|---|---|
-| [opencommerce](https://opencommerce.sh) | Agentcard | `examples/product-list.html`, shipped as built here |
+| [opencommerce](https://opencommerce.sh) | Agentcard | its shopping list, cart and order widgets, built and checked with the kit and drawn with live data by its MCP server through `charm-kit bundle` |
 
 Using `charm-kit`? Open a PR to add your product to the index.
 
