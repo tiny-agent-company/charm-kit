@@ -1,0 +1,111 @@
+/* Charm Kit components. Every color reads Muse's theme first, then the dark values measured in Muse. */
+.ck{
+  --ck-text:var(--hatch-widget-text,#f5f5f5);
+  --ck-muted:var(--hatch-widget-muted,rgba(242,247,255,.6));
+  --ck-surface:var(--hatch-widget-surface,#1f1f1f);
+  --ck-tile:var(--hatch-widget-surface-muted,#050505);
+  --ck-accent:var(--hatch-widget-accent,#0074e8);
+  --ck-on-accent:var(--hatch-widget-on-accent,#fff);
+  --ck-focus:var(--hatch-widget-focus,var(--ck-accent));
+  --ck-line:color-mix(in srgb,var(--ck-text) 15%,transparent);
+  --ck-r:14px;
+  --ck-pad:14px;
+  box-sizing:border-box;color:var(--ck-text);font:inherit;font-size:15px;line-height:1.3;
+  display:flex;flex-direction:column;gap:10px;padding:4px var(--ck-pad) 6px;
+  -webkit-tap-highlight-color:transparent;
+}
+.ck *,.ck *::before,.ck *::after{box-sizing:border-box}
+.ck p{margin:0}
+.ck-hide{display:none!important}
+.ck-row-flex{display:flex;align-items:center;gap:8px}
+.ck-grow{flex:1;min-width:0}
+
+/* Type */
+.ck-title{font-size:18px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ck-amount{font-size:30px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ck-cue{font-size:13px;color:var(--ck-muted)}
+.ck-muted{color:var(--ck-muted)}
+.ck-price{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Product card */
+.ck-card{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ck-art{aspect-ratio:4/3;max-height:150px;border-radius:var(--ck-r);background:var(--ck-tile);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ck-art img,.ck-art svg{width:100%;height:100%;object-fit:contain}
+.ck-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ck-meta>:first-child{color:var(--ck-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* Carousel */
+.ck-carousel{display:flex;flex-direction:column;gap:8px}
+.ck-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;overscroll-behavior-x:contain}
+.ck-track::-webkit-scrollbar{display:none}
+.ck-track>*{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+.ck-progress{height:3px;border-radius:3px;background:var(--ck-line);overflow:hidden}
+.ck-progress>i{display:block;height:100%;width:0;background:var(--ck-accent)}
+.ck-count{font-size:13px;color:var(--ck-muted);font-variant-numeric:tabular-nums}
+
+/* Buttons */
+.ck-btn{appearance:none;border:0;font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;
+  background:var(--ck-accent);color:var(--ck-on-accent);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  transition:transform .15s,background .2s,color .2s}
+.ck-btn:active{transform:scale(.97)}
+.ck-btn:focus-visible{outline:2px solid var(--ck-focus);outline-offset:2px}
+.ck-btn.ck-quiet,.ck-btn[aria-pressed=true]{background:var(--ck-surface);color:var(--ck-text);box-shadow:inset 0 0 0 1px var(--ck-line)}
+.ck-btn[aria-pressed=true] .ck-check{color:var(--ck-accent)}
+.ck-btn.ck-wide{width:100%}
+.ck-btn[disabled]{opacity:.45;cursor:default}
+.ck-check{width:18px;height:18px;flex:none}
+.ck-check path{stroke-dasharray:24;stroke-dashoffset:0;transition:stroke-dashoffset .3s}
+.ck-btn:not([aria-pressed=true]) .ck-check{display:none}
+.ck-x{appearance:none;border:0;background:none;color:var(--ck-muted);width:44px;height:44px;margin:-8px -12px -8px 0;font:inherit;font-size:22px;line-height:1;cursor:pointer;flex:none}
+
+/* Action bar: the one main action, at the bottom */
+.ck-bar{display:flex;gap:8px;padding-top:2px}
+.ck-bar>.ck-btn{flex:1}
+
+/* Rows */
+.ck-rows{display:flex;flex-direction:column;border-radius:var(--ck-r);background:var(--ck-surface);overflow:hidden}
+.ck-row{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px}
+.ck-row+.ck-row{border-top:1px solid var(--ck-line)}
+.ck-row .ck-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-row .ck-sub{font-size:13px;color:var(--ck-muted);display:flex;justify-content:space-between;gap:8px}
+
+/* Key word: a word the user says to approve */
+.ck-key{border-radius:var(--ck-r);box-shadow:inset 0 0 0 1px var(--ck-line);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.ck-word{font-size:24px;font-weight:700;letter-spacing:.08em;color:var(--ck-accent)}
+
+/* Loading */
+.ck-skel{border-radius:8px;background:linear-gradient(90deg,var(--ck-surface) 25%,var(--ck-line) 50%,var(--ck-surface) 75%);background-size:300% 100%;animation:ck-sweep 1.4s linear infinite;min-height:14px}
+.ck-skel.ck-art{min-height:0}
+@keyframes ck-sweep{from{background-position:100% 0}to{background-position:-200% 0}}
+
+/* Empty and done */
+.ck-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 8px;color:var(--ck-muted)}
+.ck-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0}
+.ck-done .ck-check{width:40px;height:40px;color:var(--ck-accent);display:block}
+
+/* Values: two or three numbers read together */
+.ck-values{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.ck-values>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ck-values b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.ck-values span{font-size:13px;color:var(--ck-muted)}
+
+/* Sparkline: one measure over time, word-sized */
+.ck-spark{width:64px;height:20px;vertical-align:middle;color:var(--ck-text);overflow:visible}
+.ck-spark circle{fill:var(--ck-accent)}
+
+/* Status marks: read by shape first */
+.ck-mark{--ck-held:#f0a531;--ck-red:#ff6b6b;width:16px;height:16px;flex:none;vertical-align:middle;color:var(--ck-text)}
+.ck-mark.waiting{color:var(--ck-muted)}
+.ck-mark.held{color:var(--ck-held)}
+.ck-mark.done{color:var(--ck-accent)}
+.ck-mark.failed{color:var(--ck-red)}
+.ck-mark.running .ck-dot{animation:ck-pulse 1.6s ease-in-out infinite;transform-origin:center}
+@keyframes ck-pulse{50%{opacity:.35}}
+.ck-status{display:flex;align-items:center;gap:8px}
+
+/* An older widget of the same list */
+.ck.ck-stale{opacity:.5;pointer-events:none}
+.ck-banner{font-size:13px;color:var(--ck-muted);text-align:center}
+.ck:not(.ck-stale) .ck-banner{display:none}
+
+@media (prefers-reduced-motion:reduce){.ck *{transition:none!important;animation:none!important}}

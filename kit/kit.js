@@ -1,0 +1,151 @@
+/* Charm Kit helpers. Plain ES2017, every statement ends with a semicolon, no dollar sign. */
+var ck = (function () {
+  var H = window.hatchWidget;
+  var S = {};
+  var listeners = [];
+
+  function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
+  function emit() { listeners.forEach(function (f) { f(S); }); }
+
+  /* Read the saved state, else the seed in the source (CK_SEED), else the defaults. */
+  function state(defaults) {
+    var start = Object.assign({}, defaults || {}, window.CK_SEED || {});
+    var saved = H && H.getState ? H.getState(start) : null;
+    S = Object.assign(start, saved || {});
+    return S;
+  }
+
+  /* Merge a change, save it in Muse, redraw. */
+  function set(change) {
+    Object.assign(S, change || {});
+    if (H && H.setState) { H.setState(copy(S)); }
+    emit();
+    return S;
+  }
+
+  function on(f) { listeners.push(f); f(S); }
+
+  window.addEventListener('hatch-widget-state', function (e) {
+    if (e.detail && e.detail.state) { S = Object.assign(S, e.detail.state); emit(); }
+  });
+
+  /* Mark this widget stale once a newer turn of the same list is on screen. */
+  function turns(listId, root) {
+    root = root || document.querySelector('.ck');
+    if (!window.BroadcastChannel || !root) { return; }
+    var bc = new BroadcastChannel('ck-' + listId);
+    var mine = function () { return S.turn || 0; };
+    bc.onmessage = function (e) {
+      var t = e.data && e.data.turn;
+      if (!t) { return; }
+      if (t > mine()) { root.classList.add('ck-stale'); }
+      else if (t < mine()) { bc.postMessage({ turn: mine() }); }
+    };
+    bc.postMessage({ turn: mine() });
+  }
+
+  /* Format cents as money in the item's currency. */
+  function money(cents, currency) {
+    try {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD' }).format((cents || 0) / 100);
+    } catch (e) { return ((cents || 0) / 100).toFixed(2); }
+  }
+
+  /* Ask for a vibration. Muse's iframe drops it today, so never rely on it. */
+  function buzz(pattern) {
+    try { if (navigator.vibrate) { navigator.vibrate(pattern || 10); } } catch (e) { }
+  }
+
+  /* A swipeable list. opts: { auto: ms between moves, onChange: function (i) }. Returns { go, index, stop }. */
+  function carousel(el, opts) {
+    opts = opts || {};
+    var track = el.querySelector('.ck-track');
+    var bar = el.querySelector('.ck-progress > i');
+    var count = el.querySelector('.ck-count');
+    var n = track.children.length;
+    var i = -1, timer = null, auto = opts.auto || 0, visible = true;
+
+    function index() { return Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); }
+    function show(k) {
+      if (k === i) { return; }
+      i = k;
+      if (count) { count.textContent = (i + 1) + ' / ' + n; }
+      if (opts.onChange) { opts.onChange(i); }
+    }
+    function go(k, smooth) {
+      k = Math.max(0, Math.min(n - 1, k));
+      track.scrollTo({ left: k * track.clientWidth, behavior: smooth === false ? 'auto' : 'smooth' });
+      show(k);
+      plan();
+    }
+    function stop() {
+      auto = 0;
+      clearTimeout(timer);
+      if (bar) { bar.parentNode.classList.add('ck-hide'); }
+    }
+    function plan() {
+      clearTimeout(timer);
+      if (!auto || !bar) { return; }
+      if (i >= n - 1) { stop(); return; }
+      bar.style.transition = 'none';
+      bar.style.width = '0';
+      if (!visible) { return; }
+      void bar.offsetWidth;
+      bar.style.transition = 'width ' + auto + 'ms linear';
+      bar.style.width = '100%';
+      timer = setTimeout(function () { go(i + 1); }, auto);
+    }
+
+    var scrollWait = null;
+    track.addEventListener('scroll', function () {
+      clearTimeout(scrollWait);
+      scrollWait = setTimeout(function () { show(index()); }, 80);
+    }, { passive: true });
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (t) {
+      el.addEventListener(t, function () { if (auto) { stop(); } }, { passive: true });
+    });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; plan(); }).observe(el);
+    }
+    if (!auto && bar) { bar.parentNode.classList.add('ck-hide'); }
+    go(opts.start || 0, false);
+    return { go: go, index: function () { return i; }, stop: stop };
+  }
+
+  /* The check mark used by buttons and the done screen. */
+  var check = '<svg class="ck-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  /* Escape text before putting it in HTML. */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+
+  /* A word-sized line of numbers, as an SVG string. The last point is marked. */
+  function spark(values) {
+    var v = (values || []).filter(function (x) { return typeof x === 'number'; });
+    if (v.length < 2) { return ''; }
+    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), span = (hi - lo) || 1;
+    var pts = v.map(function (x, k) { return [(k / (v.length - 1)) * 64, 18 - ((x - lo) / span) * 16]; });
+    var d = pts.map(function (p, k) { return (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var last = pts[pts.length - 1];
+    return '<svg class="ck-spark" viewBox="0 0 64 20" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.2"/></svg>';
+  }
+
+  /* A status mark, read by its shape: waiting, ready, running, held, done, failed. */
+  function mark(status) {
+    var inner = {
+      waiting: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1"/>',
+      ready: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/>',
+      running: '<circle class="ck-dot" cx="8" cy="8" r="6" fill="currentColor"/>',
+      held: '<circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="4" fill="currentColor"/>',
+      done: '<circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.3l2.2 2.2 4.2-4.6" fill="none" stroke="var(--ck-on-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+      failed: '<defs><clipPath id="ck-c"><circle cx="8" cy="8" r="7"/></clipPath></defs><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><g clip-path="url(#ck-c)" stroke="currentColor" stroke-width="1.5"><path d="M-2 6l8-8M-2 12l14-14M2 16l14-14M8 16l8-8"/></g>'
+    }[status] || '';
+    return '<svg class="ck-mark ' + esc(status) + '" viewBox="0 0 16 16" role="img" aria-label="' + esc(status) + '">' + inner + '</svg>';
+  }
+
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, carousel: carousel, check: check, esc: esc, spark: spark, mark: mark };
+})();

@@ -1,0 +1,101 @@
+<!-- charm-kit -->
+<!-- A three-step shop: browse (which), check out (approve), done. Muse moves it between turns by seeding the next state. -->
+<div class="ck" id="app"><p class="ck-banner">A newer screen is below.</p><div id="screen"></div></div>
+<script>
+var ITEMS = [
+  { id: 'cone', name: 'Ceramic pour-over cone', store: 'Example Store', cents: 2400, hue: 210 },
+  { id: 'towel', name: 'Linen tea towels, set of 2', store: 'Home Goods Co', cents: 1800, hue: 30 },
+  { id: 'mug', name: 'Stoneware mug, 12 oz', store: 'Example Store', cents: 1500, hue: 150 },
+  { id: 'kettle', name: 'Gooseneck kettle', store: 'Brew Supply', cents: 4900, hue: 280 },
+  { id: 'beans', name: 'Whole bean coffee, 12 oz', store: 'Brew Supply', cents: 1700, hue: 15 }
+];
+var WORDS = ['HARBOR', 'MAPLE', 'CEDAR', 'LANTERN', 'MEADOW', 'COMET', 'RIVER', 'ORBIT'];
+
+var S = ck.state({ turn: 1, listId: 'shop-demo', step: 'browse', i: 0, added: [], key: '', keyFor: 0 });
+ck.turns(S.listId);
+
+function item(id) { return ITEMS.filter(function (it) { return it.id === id; })[0]; }
+function total() { return S.added.reduce(function (a, id) { return a + item(id).cents; }, 0); }
+function stores() {
+  var seen = [];
+  S.added.forEach(function (id) { var s = item(id).store; if (seen.indexOf(s) < 0) { seen.push(s); } });
+  return seen;
+}
+function art(hue) {
+  return '<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="34" y="18" width="52" height="54" rx="10" fill="hsl(' + hue + ' 70% 55%)"/><rect x="46" y="30" width="28" height="30" rx="6" fill="var(--ck-tile)"/></svg>';
+}
+/* The key word is bound to the amount: a new total gets a new word. */
+function keyFor(amount) {
+  if (S.key && S.keyFor === amount) { return S.key; }
+  var w = WORDS[(amount / 100 + S.added.length * 7) % WORDS.length | 0];
+  return w;
+}
+
+var VIEWS = {
+  browse: function () {
+    var n = S.added.length;
+    return '<div class="ck-carousel" id="car"><div class="ck-track">' + ITEMS.map(function (it) {
+      return '<div class="ck-card"><div class="ck-art">' + art(it.hue) + '</div><p class="ck-title">' + ck.esc(it.name) + '</p>' +
+        '<div class="ck-meta"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div>';
+    }).join('') + '</div><div class="ck-row-flex"><div class="ck-progress ck-grow"><i></i></div><span class="ck-count"></span></div></div>' +
+      '<div class="ck-bar"><button class="ck-btn ck-quiet" id="add"></button>' +
+      (n ? '<button class="ck-btn" id="go">Check out ' + n + '</button>' : '') + '</div>';
+  },
+  checkout: function () {
+    var t = total();
+    if (!S.added.length) {
+      return '<div class="ck-empty"><p>Nothing to check out.</p></div><div class="ck-bar"><button class="ck-btn" id="back">Keep browsing</button></div>';
+    }
+    var list = S.added.slice(0, 2).map(function (id) {
+      var it = item(id);
+      return '<div class="ck-row"><div class="ck-grow"><p class="ck-name">' + ck.esc(it.name) + '</p><div class="ck-sub"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div>' +
+        '<button class="ck-x" data-rm="' + it.id + '" aria-label="Remove ' + ck.esc(it.name) + '">&times;</button></div>';
+    }).join('');
+    var more = S.added.length > 2 ? '<p class="ck-cue">and ' + (S.added.length - 2) + ' more</p>' : '';
+    return '<div class="ck-row-flex"><p class="ck-amount ck-grow">' + ck.money(t) + '</p><p class="ck-cue">' + S.added.length + (S.added.length === 1 ? ' item' : ' items') + (stores().length > 1 ? ', ' + stores().length + ' stores' : '') + '</p></div>' +
+      '<div class="ck-rows">' + list + '</div>' + more +
+      '<div class="ck-key"><span class="ck-cue">Say your passphrase, then</span><span class="ck-word">' + keyFor(t) + '</span></div>' +
+      '<div class="ck-bar"><button class="ck-btn ck-quiet" id="back">Browse</button></div>';
+  },
+  done: function () {
+    return '<div class="ck-done">' + ck.check + '<p class="ck-title">Preview only</p><p class="ck-cue">Nothing was ordered. ' + ck.money(total()) + '</p></div>' +
+      '<div class="ck-bar"><button class="ck-btn ck-quiet" id="again">Start again</button></div>';
+  }
+};
+
+function draw(S) {
+  var screen = document.getElementById('screen');
+  screen.innerHTML = (VIEWS[S.step] || VIEWS.browse)();
+  var on = function (id, f) { var el = document.getElementById(id); if (el) { el.onclick = f; } };
+
+  var car = document.getElementById('car');
+  if (car) {
+    var add = document.getElementById('add');
+    var paint = function (i) {
+      var inCart = S.added.indexOf(ITEMS[i].id) >= 0;
+      add.setAttribute('aria-pressed', String(inCart));
+      add.innerHTML = ck.check + (inCart ? 'Added' : 'Add');
+    };
+    var c = ck.carousel(car, { auto: S.added.length ? 0 : 5000, start: S.i, onChange: function (i) { S.i = i; paint(i); } });
+    add.onclick = function () {
+      var id = ITEMS[c.index()].id, list = S.added.slice(), at = list.indexOf(id);
+      if (at < 0) { list.push(id); } else { list.splice(at, 1); }
+      ck.buzz(at < 0 ? [14, 50, 28] : 32);
+      ck.set({ added: list, i: c.index() });
+    };
+  }
+  on('go', function () { var t = total(); ck.set({ step: 'checkout', key: keyFor(t), keyFor: t }); });
+  on('back', function () { ck.set({ step: 'browse' }); });
+  on('again', function () { ck.set({ step: 'browse', added: [], i: 0, key: '', keyFor: 0 }); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rm]'), function (b) {
+    b.onclick = function () {
+      var list = S.added.filter(function (id) { return id !== b.getAttribute('data-rm'); });
+      ck.set({ added: list, key: '', keyFor: 0 });
+      var t = total();
+      ck.set({ key: keyFor(t), keyFor: t });
+    };
+  });
+}
+
+ck.on(draw);
+</script>

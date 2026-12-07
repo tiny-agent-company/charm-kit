@@ -1,0 +1,51 @@
+# Charm Kit: what every agent reads first
+
+Charm Kit helps you build widgets for the Meta Muse Charm. The Charm shows Muse's chat, and a widget is an HTML fragment Muse renders inside it. Read this file before any skill. It holds the rules for every task; each job has a skill under `skills/`, loaded when the task needs it.
+
+## The bar
+
+"Simplify, then add lightness." Colin Chapman. The Charm is a 300 px screen in someone's hand. Every element earns its place, and when two can be one, they are one.
+
+- **Beauty and use are one test.** "Things that are good to look at, and bad to be used, should not exist" (Munari), and the reverse holds too.
+- **Playful by design.** "Play is the highest form of research." A widget answers the hand at once: it moves under the thumb, settles, and can always be undone. The fun is in how it answers, never in decoration.
+- **Keep talking.** Voice is the first way in and the first way out. The screen supports what Muse says; it never repeats it.
+- **Never go quiet.** When something waits on the person, the widget says so in one line, with the one thing to do.
+
+Sources: [sources/quotes.md](sources/quotes.md).
+
+## The loop
+
+1. Start from `examples/hello.html`. Put `<!-- charm-kit -->` where the kit goes.
+2. Decide what kind of information the screen carries, and pick its component from [skills/show](skills/show/SKILL.md). Never draw from memory.
+3. `npx charm-kit check widget.html` until it reports no errors.
+4. `npx charm-kit shot widget.html` and look at the picture. `npx charm-kit preview widget.html` to tap through it.
+5. `npx charm-kit build widget.html > widget.txt`, then follow [skills/deliver-to-muse](skills/deliver-to-muse/SKILL.md).
+
+## Rules for every task
+
+1. **Only what Muse accepts.** No network, no storage, no `<form>`, no `$` in code. [skills/build-widget](skills/build-widget/SKILL.md) has the list, and `check` enforces it.
+2. **State is the truth.** Every screen is drawn from one state object, saved through `ck.set`. A tap changes the widget and nothing else. Anything that has to happen goes through Muse.
+3. **Show by the codebook.** The kind of information picks the component. A new kind is added to the codebook before any widget shows it.
+4. **Shape first, color second.** Every status reads by its shape alone. Color repeats it and never carries it.
+5. **Each widget stands alone.** Muse renders a new widget every turn. Seeded with any state, a widget draws the right screen at once.
+6. **Look before you claim.** Never say a widget works until you have seen its screenshot, and say where it was seen: the preview, a phone, or the Charm.
+
+## Skills
+
+| Skill | Load when you |
+|---|---|
+| [build-widget](skills/build-widget/SKILL.md) | write or change any widget |
+| [show](skills/show/SKILL.md) | decide what a screen shows, or pick a component |
+| [design](skills/design/SKILL.md) | choose sizes, colors, type, motion or marks, or add a component |
+| [state](skills/state/SKILL.md) | keep anything across taps, turns or reloads |
+| [deliver-to-muse](skills/deliver-to-muse/SKILL.md) | hand a widget to Muse, or read back what happened |
+
+## Measuring and deciding
+
+- A claim about the Charm says what it was measured on and how many times.
+- A design turned down is written down with why, beside the one chosen, in [DECISIONS.md](DECISIONS.md), dated, in the same change that makes it.
+- A new quirk of Muse or the Charm goes into [skills/build-widget/references/quirks.md](skills/build-widget/references/quirks.md) with what you saw and the way around it.
+
+## Writing
+
+Short sentences, one idea each. No em dashes. No hedging on what always happens. Name a thing by what it is.

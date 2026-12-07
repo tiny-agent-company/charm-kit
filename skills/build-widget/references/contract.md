@@ -1,0 +1,40 @@
+# What Muse accepts
+
+Muse renders an inline HTML widget: a fragment it places in an iframe inside a chat bubble. The same widget shows on the Charm and in the Muse phone app. This page lists what Muse told us and what we measured. Where a line says "measured", we saw it ourselves on a real device.
+
+## The fragment
+
+- A fragment only. No `<!DOCTYPE>`, `<html>`, `<head>` or `<body>`.
+- Tags that work: `div`, `span`, `p`, `button`, `input`, `img`, inline `svg`, `style`, `script`, and inline text tags.
+- No `<form>`. Use buttons with click handlers.
+- No `sandbox://` URLs. In-page anchors are fine.
+- At most 1 MB. Aim for tens of KB. The kit adds about 8 KB.
+- One line, ASCII only, no `$` (measured: Muse's chat renders `$...$` as math and corrupts the widget). `charm-kit build` produces this.
+
+## Scripts
+
+- JavaScript runs in the iframe.
+- State goes through `window.hatchWidget` only (`docs/state.md`).
+- No network. `fetch` and its relatives are unsupported; Muse calls tools on the user's behalf.
+- No `localStorage`, `sessionStorage` or `indexedDB`.
+- Timers are fine for motion while the widget is on screen. Never use them for anything that has to last: Muse stores the widget with the chat and replays it later.
+
+## Styles
+
+- Inline `<style>` and `style=""` attributes.
+- Flex, grid, borders, radius, transforms, transitions and animations all work.
+- Use Muse's theme variables, which the kit maps to its own (`docs/design.md`). Don't hard-code white or black.
+- Inherit the chat's font. No web fonts.
+
+## Images
+
+- Stable public `https` URLs: product images on a CDN that won't expire.
+- No signed or expiring links.
+- Inline data URLs only for tiny icons. Never inline a real photo.
+
+## Taps and Muse
+
+- A button in a widget does not call a tool and does not send a message. It changes the widget's state, and nothing else.
+- To make something happen, the user speaks, or taps an **options widget** Muse shows; that tap sends its text as the user's next message.
+- Muse can create a widget and read its state. It cannot write the state of a widget already in the chat. So each turn Muse renders a **new** widget, seeded with the state it read (`docs/state.md`, "Turns").
+- During a live voice call on the Charm, a widget may not show at all. The words Muse says carry everything that matters. The widget supports them.

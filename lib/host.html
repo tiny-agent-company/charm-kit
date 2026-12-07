@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charm Kit preview</title>
+<style>
+  :root { color-scheme: dark; --ui: #9a9a9a; }
+  body { margin: 0; background: #111; color: #eee; font: 14px/1.4 -apple-system, system-ui, Roboto, sans-serif; }
+  main { display: flex; gap: 32px; padding: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .device { flex: none; background: #000; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .device::-webkit-scrollbar { display: none; }
+  /* The Charm's screen: a rounded square with squircle corners, about 300 CSS px. */
+  .device.charm { width: 300px; height: 300px; border-radius: 12%; box-shadow: 0 0 0 10px #262626, 0 0 0 11px #444; }
+  @supports (corner-shape: squircle) { .device.charm { border-radius: 24%; corner-shape: squircle; } }
+  .device.phone { width: 360px; height: 640px; border-radius: 28px; box-shadow: 0 0 0 10px #262626, 0 0 0 11px #444; }
+  .chat { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 16px; }
+  .chat iframe { display: block; width: 100%; border: 0; height: 40px; background: transparent; }
+  aside { flex: 1; min-width: 260px; max-width: 520px; display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; color: #eee; background: #262626; border: 1px solid #3a3a3a; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button[aria-pressed=true] { background: #0a4fae; border-color: #0a4fae; }
+  textarea { font: 12px/1.4 ui-monospace, Menlo, monospace; background: #1a1a1a; color: #ddd; border: 1px solid #333; border-radius: 8px; padding: 8px; min-height: 160px; resize: vertical; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ui); margin: 8px 0 0; font-weight: 600; }
+  ul { margin: 0; padding-left: 18px; }
+  .err { color: #ff8080; } .warn { color: #f0c060; } .ok { color: #8fd18f; }
+  .meta { color: var(--ui); font-size: 12px; }
+  body.static main { padding: 20px; }
+  body.static aside { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="device charm" id="device"><div class="chat" id="chat"></div></div>
+  <aside>
+    <div class="row">
+      <button data-frame="charm" aria-pressed="true">Charm</button>
+      <button data-frame="phone">Phone</button>
+      <button id="turn" title="Render the widget again with the current state and turn + 1, as Muse does">Next turn</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div class="meta" id="meta"></div>
+    <h2>Check</h2>
+    <ul id="report"></ul>
+    <h2>State of the newest widget</h2>
+    <textarea id="state" spellcheck="false" title="Edit and press Seed to start a new widget from this state"></textarea>
+    <div class="row"><button id="seed">Seed a new widget with this state</button></div>
+  </aside>
+</main>
+<script>
+/* The host plays Muse: it renders the widget in an iframe with Muse's dark theme and a stand-in for its state bridge. */
+var THEME = ':root{--hatch-widget-bg:transparent;--hatch-widget-surface:#1f1f1f;--hatch-widget-surface-muted:#050505;--hatch-widget-text:#f5f5f5;--hatch-widget-muted:rgba(242,247,255,.6);--hatch-widget-border:#1a1a1a;--hatch-widget-accent:#0074e8;--hatch-widget-on-accent:#fff;--hatch-widget-focus:#4c9bff;color-scheme:dark}html,body{margin:0;background:transparent;color:var(--hatch-widget-text);font-family:-apple-system,system-ui,Roboto,"Segoe UI",sans-serif;overflow:hidden}';
+var chat = document.getElementById('chat');
+var widget = window.CK_STATIC || null;
+var widgets = [];
+var stamp = 0;
+
+function bridge(w) {
+  return '<script>window.hatchWidget={getState:function(d){var s=parent.charmKit.saved(' + w.id + ');return s?JSON.parse(JSON.stringify(s)):d;},setState:function(s){parent.charmKit.save(' + w.id + ',s);}};<\/script>';
+}
+
+function render(seed) {
+  if (!widget) return;
+  var w = { id: widgets.length, state: null, seed: seed || null };
+  var seedTag = seed ? '<script>var CK_SEED=' + JSON.stringify(seed).replace(/</g, '\\u003c') + ';<\/script>' : '';
+  var f = document.createElement('iframe');
+  f.setAttribute('title', 'widget ' + (w.id + 1));
+  f.srcdoc = '<!doctype html><meta charset="utf-8"><style>' + THEME + '</style>' + bridge(w) + seedTag + widget.html;
+  f.onload = function () {
+    var doc = f.contentDocument;
+    var fit = function () { f.style.height = Math.ceil(doc.documentElement.scrollHeight) + 'px'; };
+    fit();
+    new ResizeObserver(fit).observe(doc.body);
+    f.contentWindow.addEventListener('error', function (e) { report([{ msg: 'In the widget: ' + e.message }], [], true); });
+    document.body.dataset.ready = '1';
+  };
+  w.frame = f;
+  widgets.push(w);
+  chat.appendChild(f);
+  setTimeout(function () { var d = document.getElementById('device'); d.scrollTop = d.scrollHeight; }, 120);
+}
+
+function reset() {
+  widgets = [];
+  chat.innerHTML = '';
+  render(widget && widget.seed);
+}
+
+function report(errors, warnings, add) {
+  var ul = document.getElementById('report');
+  if (!ul) return;
+  if (!add) ul.innerHTML = '';
+  errors.forEach(function (e) { ul.insertAdjacentHTML('beforeend', '<li class="err">' + esc((e.line ? 'line ' + e.line + ': ' : '') + e.msg) + '</li>'); });
+  warnings.forEach(function (e) { ul.insertAdjacentHTML('beforeend', '<li class="warn">' + esc((e.line ? 'line ' + e.line + ': ' : '') + e.msg) + '</li>'); });
+  if (!add && !errors.length && !warnings.length) ul.innerHTML = '<li class="ok">Passes every check.</li>';
+}
+function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+function showState() {
+  var w = widgets[widgets.length - 1];
+  var box = document.getElementById('state');
+  if (box && document.activeElement !== box) box.value = JSON.stringify(w ? (w.state || w.seed || {}) : {}, null, 2);
+}
+
+/* What an agent driving the page with Playwright reads and calls. */
+window.charmKit = {
+  saved: function (id) { return widgets[id] && widgets[id].state; },
+  save: function (id, s) { widgets[id].state = JSON.parse(JSON.stringify(s)); showState(); },
+  state: function () { var w = widgets[widgets.length - 1]; return w ? w.state : null; },
+  frame: function (i) { var w = widgets[i == null ? widgets.length - 1 : i]; return w && w.frame; },
+  nextTurn: function (change) {
+    var w = widgets[widgets.length - 1];
+    var s = Object.assign({}, (w && (w.state || w.seed)) || {}, change || {});
+    s.turn = (s.turn || 1) + 1;
+    render(s);
+  },
+  seed: function (s) { render(s); },
+  reset: reset,
+  setFrame: function (name) {
+    document.getElementById('device').className = 'device ' + name;
+    document.querySelectorAll('[data-frame]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.frame === name)); });
+  }
+};
+
+if (widget) {
+  document.body.classList.add('static');
+  charmKit.setFrame(widget.frame || 'charm');
+  render(widget.seed);
+} else {
+  document.querySelectorAll('[data-frame]').forEach(function (b) { b.onclick = function () { charmKit.setFrame(b.dataset.frame); }; });
+  document.getElementById('turn').onclick = function () { charmKit.nextTurn(); };
+  document.getElementById('reset').onclick = reset;
+  document.getElementById('seed').onclick = function () {
+    try { render(JSON.parse(document.getElementById('state').value)); } catch (e) { report([{ msg: 'The state is not valid JSON.' }], [], true); }
+  };
+  var poll = function () {
+    fetch('/widget.json?since=' + stamp).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.stamp !== stamp) {
+        stamp = d.stamp;
+        var seed = widget ? null : d.seed;
+        widget = { html: d.html, seed: d.seed };
+        report(d.errors, d.warnings);
+        document.getElementById('meta').textContent = d.file + ' · ' + (d.bytes / 1024).toFixed(1) + ' KB built · reloads when you save';
+        if (!widgets.length) render(seed); else reset();
+      }
+    }).catch(function () {}).then(function () { setTimeout(poll, 600); });
+  };
+  poll();
+}
+</script>
+</body>
+</html>

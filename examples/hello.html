@@ -1,0 +1,24 @@
+<!-- charm-kit -->
+<!-- The smallest useful widget: one thing to look at, and one tap that is saved. Copy this file to start. -->
+<div class="ck" id="app"></div>
+<script>
+var S = ck.state({ turn: 1, added: false });
+
+var art = '<svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="45" r="26" fill="var(--ck-accent)"/><circle cx="60" cy="45" r="12" fill="var(--ck-tile)"/></svg>';
+
+function draw(S) {
+  document.getElementById('app').innerHTML =
+    '<div class="ck-card">' +
+      '<div class="ck-art">' + art + '</div>' +
+      '<p class="ck-title">Ceramic pour-over cone</p>' +
+      '<div class="ck-meta"><span>Example Store</span><span class="ck-price">' + ck.money(2400, 'USD') + '</span></div>' +
+    '</div>' +
+    '<div class="ck-bar"><button class="ck-btn" id="add" aria-pressed="' + S.added + '">' + ck.check + (S.added ? 'Added' : 'Add') + '</button></div>';
+  document.getElementById('add').onclick = function () {
+    ck.buzz(10);
+    ck.set({ added: !S.added });
+  };
+}
+
+ck.on(draw);
+</script>

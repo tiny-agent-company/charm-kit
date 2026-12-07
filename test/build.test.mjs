@@ -1,0 +1,57 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { Script } from 'node:vm';
+import { build, minifyJs } from '../lib/build.mjs';
+
+const ok = (src) => build('<!-- charm-kit -->' + src);
+const msgs = (list) => list.map((e) => e.msg).join('\n');
+
+test('every example builds into one line of ASCII with no dollar sign', () => {
+  for (const f of readdirSync(new URL('../examples/', import.meta.url)).filter((n) => n.endsWith('.html'))) {
+    const b = build(readFileSync(new URL('../examples/' + f, import.meta.url), 'utf8'));
+    assert.deepEqual(b.errors, [], f);
+    assert.doesNotMatch(b.html, /[\n\r$]|[^\x20-\x7e]/, f);
+  }
+});
+
+test('a script still runs once joined into one line', () => {
+  const js = "// a comment\nvar a = 'x // not a comment';\nvar re = /a\\/b/g; /* gone */\nvar b = a\n  + 'y';\nvar c = 1 + +2;";
+  const one = minifyJs(js);
+  assert.doesNotMatch(one, /\n/);
+  const ctx = {};
+  new Script(one + ';this.out=[a,b,c,re.source];').runInNewContext(ctx);
+  assert.equal(JSON.stringify(ctx.out), JSON.stringify(['x // not a comment', 'x // not a commenty', 3, 'a\\/b']));
+});
+
+test('a script that leans on line breaks is refused, not broken', () => {
+  const b = ok('<script>var a = 1\nvar b = 2\n</script>');
+  assert.match(msgs(b.errors), /breaks once joined/);
+});
+
+test('network, storage, forms and full documents are refused', () => {
+  assert.match(msgs(ok('<script>fetch("/x");</script>').errors), /No network/);
+  assert.match(msgs(ok('<script>localStorage.x = 1;</script>').errors), /No storage/);
+  assert.match(msgs(ok('<form></form>').errors), /No <form>/);
+  assert.match(msgs(ok('<html><body></body></html>').errors), /fragment/);
+  assert.match(msgs(ok('<img src="/local.png">').errors), /https/);
+});
+
+test('a dollar sign in a script is refused, and in text it is escaped', () => {
+  assert.match(msgs(ok('<script>var p = "$5";</script>').errors), /No \$/);
+  const b = ok('<p>Costs $5</p>');
+  assert.deepEqual(b.errors, []);
+  assert.match(b.html, /Costs &#36;5/);
+});
+
+test('text outside ASCII is escaped in the way each part reads it', () => {
+  const b = ok('<p>caf\u00e9 \u2192</p><script>var s = "\u00e9";</script>');
+  assert.match(b.html, /caf&#xe9; &#x2192;/);
+  assert.match(b.html, /"\\u00e9"/);
+});
+
+test('hard-coded white and tiny type are warned about', () => {
+  const w = msgs(ok('<div style="background:#fff;font-size:10px"></div>').warnings);
+  assert.match(w, /white or black/);
+  assert.match(w, /under 12 px/);
+});

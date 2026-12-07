@@ -1,0 +1,55 @@
+<!-- charm-kit -->
+<!-- Every kind in the codebook (skills/show), drawn with its Charm component. Seed { "show": "which" } to open one. -->
+<div class="ck" id="app"></div>
+<script>
+var KINDS = ['value', 'values', 'thing', 'which', 'list', 'change', 'status', 'approve', 'done'];
+var S = ck.state({ turn: 1, show: 'value', added: [] });
+
+function art(hue) {
+  return '<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="34" y="18" width="52" height="54" rx="10" fill="hsl(' + hue + ' 70% 55%)"/><rect x="46" y="30" width="28" height="30" rx="6" fill="var(--ck-tile)"/></svg>';
+}
+var ITEMS = [
+  { name: 'Ceramic pour-over cone', store: 'Example Store', cents: 2400, hue: 210 },
+  { name: 'Linen tea towels, set of 2', store: 'Home Goods Co', cents: 1800, hue: 30 },
+  { name: 'Stoneware mug, 12 oz', store: 'Example Store', cents: 1500, hue: 150 }
+];
+function card(it) {
+  return '<div class="ck-card"><div class="ck-art">' + art(it.hue) + '</div><p class="ck-title">' + ck.esc(it.name) + '</p>' +
+    '<div class="ck-meta"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div>';
+}
+function rows(list) {
+  return '<div class="ck-rows">' + list.map(function (it) {
+    return '<div class="ck-row"><div class="ck-grow"><p class="ck-name">' + ck.esc(it.name) + '</p><div class="ck-sub"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div></div>';
+  }).join('') + '</div>';
+}
+var total = ITEMS.reduce(function (a, it) { return a + it.cents; }, 0);
+
+var VIEWS = {
+  value: function () { return '<p class="ck-cue">Spent this month</p><p class="ck-amount">' + ck.money(18240) + '</p><p class="ck-cue">up from ' + ck.money(12900) + ' last month</p>'; },
+  values: function () { return '<div class="ck-values"><div><b>3</b><span>orders</span></div><div><b>' + ck.money(5700) + '</b><span>total</span></div><div><b>2</b><span>arriving</span></div></div>'; },
+  thing: function () { return card(ITEMS[0]); },
+  which: function () { return '<div class="ck-carousel" id="car"><div class="ck-track">' + ITEMS.map(card).join('') + '</div><div class="ck-row-flex"><div class="ck-progress ck-grow"><i></i></div><span class="ck-count"></span></div></div>'; },
+  list: function () { return rows(ITEMS.slice(0, 2)) + '<p class="ck-cue">and 1 more</p>'; },
+  change: function () { return '<p class="ck-cue">Coffee spend, last 8 weeks</p><p class="ck-row-flex"><span class="ck-amount">' + ck.money(4200) + '</span>' + ck.spark([30, 36, 28, 40, 38, 45, 39, 42]) + '</p>'; },
+  status: function () {
+    return ['waiting', 'running', 'held', 'done', 'failed'].map(function (s) {
+      var line = { waiting: 'Waiting for the store', running: 'Placing the order', held: 'Waiting on you: say yes', done: 'Order placed', failed: 'The store did not answer' }[s];
+      return '<p class="ck-status">' + ck.mark(s) + '<span>' + line + '</span></p>';
+    }).join('');
+  },
+  approve: function () { return '<p class="ck-amount">' + ck.money(total) + '</p>' + rows(ITEMS.slice(0, 2)) + '<div class="ck-key"><span class="ck-cue">Say your passphrase, then</span><span class="ck-word">HARBOR</span></div>'; },
+  done: function () { return '<div class="ck-done">' + ck.check.replace('ck-check', 'ck-check') + '<p class="ck-title">Order placed</p><p class="ck-cue">' + ck.money(total) + ' at Example Store</p></div>'; }
+};
+
+function draw(S) {
+  var k = KINDS.indexOf(S.show) < 0 ? 0 : KINDS.indexOf(S.show);
+  document.getElementById('app').innerHTML = '<p class="ck-cue">' + KINDS[k] + '</p>' + VIEWS[KINDS[k]]() +
+    '<div class="ck-bar"><button class="ck-btn ck-quiet" id="prev" aria-label="Previous kind">Back</button><button class="ck-btn" id="next" aria-label="Next kind">Next</button></div>';
+  document.getElementById('prev').onclick = function () { ck.set({ show: KINDS[(k + KINDS.length - 1) % KINDS.length] }); };
+  document.getElementById('next').onclick = function () { ck.set({ show: KINDS[(k + 1) % KINDS.length] }); };
+  var car = document.getElementById('car');
+  if (car) { ck.carousel(car, { auto: 4000 }); }
+}
+
+ck.on(draw);
+</script>

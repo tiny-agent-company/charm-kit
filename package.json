@@ -1,0 +1,11 @@
+{
+  "name": "charm-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build widgets for the Meta Muse Charm: components, a codebook and rules for coding agents, and a CLI to check, build, preview and screenshot.",
+  "type": "module",
+  "bin": { "charm-kit": "bin/charm-kit.mjs" },
+  "files": ["bin", "lib", "kit", "skills", "examples", "AGENTS.md", "CLAUDE.md", "DECISIONS.md", "sources"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}
