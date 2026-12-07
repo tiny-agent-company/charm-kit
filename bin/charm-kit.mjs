@@ -117,7 +117,7 @@ async function main() {
       console.log((st.problems.length ? 'FAIL ' : 'ok   ') + st.name + '  ' + st.pictures.join('  '));
       for (const p of st.problems) console.log('       ' + p);
     }
-    console.log(r.ok ? 'Every step passed. Pictures are in ' + r.dir : 'Some steps failed. Pictures are in ' + r.dir);
+    console.log((r.ok ? 'Every step passed.' : 'Some steps failed.') + ' Open ' + r.review + ' to review it.');
     process.exitCode = r.ok ? 0 : 1;
   } else if (cmd === 'gallery') {
     const { gallery } = await import('../lib/gallery.mjs');

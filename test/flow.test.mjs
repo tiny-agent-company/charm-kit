@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync, mkdtempSync, copyFileSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, copyFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +23,9 @@ test('a flow taps a widget, checks what it saved, and carries it to the next wid
   ]));
   assert.equal(r.ok, true, JSON.stringify(r.steps.map((s) => s.problems)));
   assert.equal(r.steps[0].pictures.length >= 1, true);
+  const page = readFileSync(r.review, 'utf8');
+  assert.match(page, /Every step passed/);
+  assert.match(page, /<img src="01-shop\.png"/);
 });
 
 test('a flow fails on a wrong state and on a tap with nothing to press', { skip: noChrome }, () => {

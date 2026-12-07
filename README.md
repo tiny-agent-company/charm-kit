@@ -137,10 +137,10 @@ $ charm-kit flow shopping.flow.json
 ok   01-product-list  shopping-flow/01-product-list.png
   You say: "Add those to my cart."
 ok   02-cart  shopping-flow/02-cart.png
-Every step passed.
+Every step passed. Open shopping-flow/review.html to review it.
 ```
 
-Each step names a widget, the data your agent would fill it with, the state it starts from, the controls to tap (CSS selectors, in order), and the state it should have saved. `carry` copies keys from the last widget's state into the next one, the way your agent seeds a new turn. A step fails on a wrong state, on a tap that finds nothing to press, or on an error in the widget, and `flow` exits with 1, so it runs in CI. Look at the pictures too: a passing state doesn't prove the screen fits.
+Each step names a widget, the data your agent would fill it with, the state it starts from, the controls to tap (CSS selectors, in order), and the state it should have saved. `carry` copies keys from the last widget's state into the next one, the way your agent seeds a new turn. A step fails on a wrong state, on a tap that finds nothing to press, or on an error in the widget, and `flow` exits with 1, so it runs in CI. `review.html` puts it all on one page for a person to read: what was said, each widget's pictures, what it saved, and what failed. Read the pictures too: a passing state doesn't prove the screen fits. You don't need a phone for any of it.
 
 ## The components
 
