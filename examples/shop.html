@@ -51,9 +51,9 @@ var VIEWS = {
       return '<div class="ck-row"><div class="ck-grow"><p class="ck-name">' + ck.esc(it.name) + '</p><div class="ck-sub"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div>' +
         '<button class="ck-x" data-rm="' + it.id + '" aria-label="Remove ' + ck.esc(it.name) + '">&times;</button></div>';
     }).join('');
-    var more = S.added.length > 2 ? '<p class="ck-cue">and ' + (S.added.length - 2) + ' more</p>' : '';
+    /* The count beside the total names the rows that don't fit, so no "and N more" line. */
     return '<div class="ck-row-flex"><p class="ck-amount ck-grow">' + ck.money(t) + '</p><p class="ck-cue">' + S.added.length + (S.added.length === 1 ? ' item' : ' items') + (stores().length > 1 ? ', ' + stores().length + ' stores' : '') + '</p></div>' +
-      '<div class="ck-rows">' + list + '</div>' + more +
+      '<div class="ck-rows">' + list + '</div>' +
       '<div class="ck-key"><span class="ck-cue">Say your passphrase, then</span><span class="ck-word">' + keyFor(t) + '</span></div>' +
       '<div class="ck-bar"><button class="ck-btn ck-quiet" id="back">Browse</button></div>';
   },

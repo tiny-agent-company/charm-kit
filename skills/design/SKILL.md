@@ -64,4 +64,4 @@ The user mostly talks to Muse. The screen confirms what they hear and gives a th
 2. Its CSS goes in `kit/kit.css` under a `ck-` class, its JS, if any, in `kit/kit.js` as one `ck.` function.
 3. It reads only the kit's variables, works from 240 px to 360 px wide, and keeps every tap target 44 px tall.
 4. It draws from state, with no motion when seeded.
-5. It appears in `examples/components.html`, and its screenshot looks right in `charm-kit shot`.
+5. It appears in `examples/components.html` and on a board in `lib/gallery.mjs`. Run `charm-kit gallery` and look at the boards before you call it done, and commit the new PNGs with the change.

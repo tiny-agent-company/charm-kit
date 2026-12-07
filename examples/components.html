@@ -1,5 +1,5 @@
 <!-- charm-kit -->
-<!-- Every kind in the codebook (skills/show), drawn with its Charm component. Seed { "show": "which" } to open one. -->
+<!-- Every kind in the codebook (skills/show), drawn with its Charm component. Seed { "show": "which" } to open one, and "bare": true to hide the Back and Next buttons. Also: "loading", "empty". -->
 <div class="ck" id="app"></div>
 <script>
 var KINDS = ['value', 'values', 'thing', 'which', 'list', 'change', 'status', 'approve', 'done'];
@@ -38,11 +38,14 @@ var VIEWS = {
     }).join('');
   },
   approve: function () { return '<p class="ck-amount">' + ck.money(total) + '</p>' + rows(ITEMS.slice(0, 2)) + '<div class="ck-key"><span class="ck-cue">Say your passphrase, then</span><span class="ck-word">HARBOR</span></div>'; },
+  loading: function () { return '<div class="ck-card"><div class="ck-art ck-skel"></div><div class="ck-skel" style="width:80%;height:18px"></div><div class="ck-skel" style="width:45%"></div></div>'; },
+  empty: function () { return '<div class="ck-empty"><p>Nothing in your cart yet.</p><p class="ck-cue">Say what you are looking for.</p></div>'; },
   done: function () { return '<div class="ck-done">' + ck.check.replace('ck-check', 'ck-check') + '<p class="ck-title">Order placed</p><p class="ck-cue">' + ck.money(total) + ' at Example Store</p></div>'; }
 };
 
 function draw(S) {
   var k = KINDS.indexOf(S.show) < 0 ? 0 : KINDS.indexOf(S.show);
+  if (S.bare) { document.getElementById('app').innerHTML = (VIEWS[S.show] || VIEWS.value)(); var c0 = document.getElementById('car'); if (c0) { ck.carousel(c0, { auto: S.auto || 0 }); } return; }
   document.getElementById('app').innerHTML = '<p class="ck-cue">' + KINDS[k] + '</p>' + VIEWS[KINDS[k]]() +
     '<div class="ck-bar"><button class="ck-btn ck-quiet" id="prev" aria-label="Previous kind">Back</button><button class="ck-btn" id="next" aria-label="Next kind">Next</button></div>';
   document.getElementById('prev').onclick = function () { ck.set({ show: KINDS[(k + KINDS.length - 1) % KINDS.length] }); };

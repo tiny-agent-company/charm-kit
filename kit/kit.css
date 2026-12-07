@@ -64,14 +64,14 @@
 
 /* Rows */
 .ck-rows{display:flex;flex-direction:column;border-radius:var(--ck-r);background:var(--ck-surface);overflow:hidden}
-.ck-row{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px}
+.ck-row{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:44px}
 .ck-row+.ck-row{border-top:1px solid var(--ck-line)}
 .ck-row .ck-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-row .ck-sub{font-size:13px;color:var(--ck-muted);display:flex;justify-content:space-between;gap:8px}
 
 /* Key word: a word the user says to approve */
-.ck-key{border-radius:var(--ck-r);box-shadow:inset 0 0 0 1px var(--ck-line);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
-.ck-word{font-size:24px;font-weight:700;letter-spacing:.08em;color:var(--ck-accent)}
+.ck-key{border-radius:var(--ck-r);box-shadow:inset 0 0 0 1px var(--ck-line);padding:6px 12px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ck-word{font-size:22px;font-weight:700;letter-spacing:.08em;color:var(--ck-accent)}
 
 /* Loading */
 .ck-skel{border-radius:8px;background:linear-gradient(90deg,var(--ck-surface) 25%,var(--ck-line) 50%,var(--ck-surface) 75%);background-size:300% 100%;animation:ck-sweep 1.4s linear infinite;min-height:14px}

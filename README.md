@@ -4,6 +4,8 @@ Build widgets for the Meta Muse Charm, with your coding agent, on your own compu
 
 The Charm shows Muse's chat, and Muse can render a small HTML widget inside it. Charm Kit gives you and your agent what that takes: components sized for a 300 px screen, a codebook that says which component shows which kind of information, rules written as Agent Skills that Claude Code, Codex and other agents load on their own, and one command to check, build, preview and screenshot a widget.
 
+![The codebook: each kind of information and its component on the Charm](gallery/codebook.png)
+
 Nothing leaves your computer until you hand the finished widget to your own Muse. You need a Charm and a Muse account. You don't need an Android phone, a server or a public link.
 
 ## Your first five minutes
@@ -65,6 +67,22 @@ $ npx charm-kit shot examples/components.html --state '{"show":"approve"}'
 
 `examples/shop.html` puts them together: browse, check out, done.
 
+![The shop example, step by step](gallery/flow.png)
+
+## The gallery
+
+Every picture here is rendered from the real components, so it shows exactly what a widget looks like. `charm-kit gallery` draws them again after a change.
+
+| Board | Shows |
+|---|---|
+| [codebook](gallery/codebook.png) | each kind of information and its component |
+| [flow](gallery/flow.png) | the shop example, step by step |
+| [states](gallery/states.png) | loading, empty, an older turn beside the newer one |
+| [widths](gallery/widths.png) | one widget on the Charm and in the phone app |
+| [spec](gallery/spec.png) | the screen, touch targets, color tokens, type and marks |
+
+![Spec: screen, touch, color, type and marks](gallery/spec.png)
+
 ## Commands
 
 ```
@@ -73,6 +91,7 @@ charm-kit build FILE [-o OUT]      build the one-line widget Muse renders
 charm-kit preview FILE [--port N]  live preview that reloads when you save
 charm-kit shot FILE [-o OUT.png]   screenshot on the Charm's screen
       [--state JSON] [--phone]     start from a state, or use the phone's width
+charm-kit gallery [-o DIR]         render the gallery boards as PNGs
 charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone over adb
 ```
 

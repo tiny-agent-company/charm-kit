@@ -11,6 +11,7 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
   charm-kit preview FILE [--port N]  open a live preview that reloads when you save
   charm-kit shot FILE [-o OUT.png]   screenshot the widget on the Charm's screen
         [--state JSON] [--phone]   start from a state, or use the phone's width
+  charm-kit gallery [-o DIR]         render the component gallery as PNGs (default: gallery/)
   charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone (adb)
   charm-kit phone say|read|shot|doctor
 
@@ -69,6 +70,9 @@ async function main() {
     print(b.errors, 'error');
     const out = f.out || file.replace(/\.[^.]+$/, '') + (f.phone ? '-phone' : '-charm') + '.png';
     console.log(shot(b.html, out, { seed: f.state ? JSON.parse(f.state) : null, frame: f.phone ? 'phone' : 'charm' }));
+  } else if (cmd === 'gallery') {
+    const { gallery } = await import('../lib/gallery.mjs');
+    for (const p of gallery(f.out || 'gallery')) console.log(p);
   } else if (cmd === 'phone') {
     const { phone } = await import('../lib/phone.mjs');
     await phone(f._[0], f._.slice(1), f);
