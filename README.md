@@ -121,6 +121,25 @@ A widget can be in more than one state: browsing, at checkout, done. List them i
 When it looks right, `charm-kit template product-list.html` prints what your MCP server hands its agent: the slots in capitals, one row to copy, and the rest on one line. `--into SKILL.md --name product-list` puts it into your skill between two marker lines and adds a hash, so a test on your side can tell if someone edits the copy by hand. `--check` tells you when the copy is out of date.
 
 
+## Serve your widget from your server
+
+A template in your skill reaches Muse only as fast as Muse refreshes its copy of the skill, and the agent still copies it by hand. If your MCP server already has the data, let the server fill the widget instead. Every result then carries the finished widget, and a change to it is live the moment you deploy.
+
+```console
+$ charm-kit bundle product-list.html --out server/product-list.widget.mjs
+Wrote server/product-list.widget.mjs, 5.4 KB.
+```
+
+The module has no imports, so your server doesn't need the kit installed:
+
+```js
+import { fill } from './product-list.widget.mjs';
+
+return { products, widget: { html: fill({ title: 'Pour-over coffee', products }) } };
+```
+
+`fill` escapes every value and turns it into the plain ASCII Muse accepts, so the result is the same as `build` makes from that data. Your skill then says one thing: pass `widget.html` to `widget.create_html_widget` as it is. Commit the module and add `charm-kit bundle product-list.html --out server/product-list.widget.mjs --check` to your tests, so a stale copy fails them.
+
 ## Test a whole conversation
 
 A real conversation is more than one widget. The person taps a few things, says something to Muse, and your agent shows the next widget, seeded from what the last one saved. A flow file plays that out on your computer, with no phone and no agent:
@@ -205,6 +224,7 @@ charm-kit check FILE               check a widget against Muse's rules
 charm-kit build FILE [-o OUT]      build the one-line widget Muse renders
       [--data JSON]                fill a widget's {{slots}} (default: FILE.sample.json)
 charm-kit template FILE            print what an agent fills in, slots in CAPITALS
+charm-kit bundle FILE --out F.mjs  write a module your server imports to fill the widget with live data
       [--into DOC.md --name NAME]  write it into a doc between charm-kit markers
       [--check]                    fail if the doc's copy is out of date
 charm-kit preview FILE [--port N]  live preview that reloads when you save

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // charm-kit: build, check, preview and screenshot widgets for the Muse Charm. Node 18 or later, no dependencies.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { build, template } from '../lib/build.mjs';
+import { build, template, bundleModule } from '../lib/build.mjs';
 import { readWidget, fill, sampleFor, hasSlots, statesFor } from '../lib/slots.mjs';
 import { createHash } from 'node:crypto';
 import { preview, shot, shotPlan } from '../lib/preview.mjs';
@@ -12,6 +12,7 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
   charm-kit build FILE [-o OUT]      build the one-line widget Muse renders (stdout by default)
         [--data JSON]               fill a widget's {{slots}} (default: FILE.sample.json)
   charm-kit template FILE            print the template an agent fills, slots in CAPITALS
+  charm-kit bundle FILE --out F.mjs  write a module your server imports to fill the widget with live data
         [--into DOC.md --name NAME]  write it into a doc between charm-kit markers
         [--check]                    fail if the doc's copy is out of date
   charm-kit preview FILE [--port N]  open a live preview that reloads when you save
@@ -102,6 +103,19 @@ async function main() {
     if (f.check) { console.error(changed ? f.into + ' is out of date. Run this again without --check.' : f.into + ' is up to date.'); process.exitCode = changed ? 1 : 0; return; }
     if (changed) writeFileSync(f.into, text);
     console.error(changed ? 'Updated ' + f.into + ', ' + (Buffer.byteLength(body) / 1024).toFixed(1) + ' KB.' : f.into + ' was already up to date.');
+  } else if (cmd === 'bundle') {
+    const src = readFileSync(file, 'utf8');
+    if (!hasSlots(src)) throw new Error(file + ' has no {{slots}}, so there is nothing for a server to fill. Use build instead.');
+    const sample = build(fill(src, sampleFor(file) || {}));
+    print(sample.errors, 'error');
+    const { body, errors } = bundleModule(src, file.split('/').pop());
+    print(errors, 'error');
+    if (sample.errors.length || errors.length) { process.exitCode = 1; return; }
+    if (!f.out) return process.stdout.write(body);
+    const old = existsSync(f.out) ? readFileSync(f.out, 'utf8') : null;
+    if (f.check) { console.error(old === body ? f.out + ' is up to date.' : f.out + ' is out of date. Run this again without --check.'); process.exitCode = old === body ? 0 : 1; return; }
+    writeFileSync(f.out, body);
+    console.error('Wrote ' + f.out + ', ' + (Buffer.byteLength(body) / 1024).toFixed(1) + ' KB.');
   } else if (cmd === 'preview') {
     load(file);
     preview(file, { port: f.port || 4567, seed: f.state ? JSON.parse(f.state) : null });
