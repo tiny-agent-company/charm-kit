@@ -60,7 +60,7 @@
 
 /* Action bar: the one main action, at the bottom */
 .ck-bar{display:flex;gap:8px;padding-top:2px}
-.ck-bar>.ck-btn{flex:1}
+.ck-bar>.ck-btn{flex:1;white-space:nowrap;padding:0 12px}
 
 /* Rows */
 .ck-rows{display:flex;flex-direction:column;border-radius:var(--ck-r);background:var(--ck-surface);overflow:hidden}
@@ -122,6 +122,10 @@
 .ck-ember{--ck-ink:#4a1400;--ck-bg:linear-gradient(160deg,#7a1d0c,#d9461c 55%,#ffa23a);--ck-glow:radial-gradient(circle at 70% 25%,rgba(255,220,120,.55),transparent 40%),radial-gradient(circle at 20% 80%,rgba(255,60,90,.4),transparent 45%)}
 .ck-moss{--ck-ink:#0f2f12;--ck-bg:linear-gradient(160deg,#123b24,#2f7d46 55%,#9ccf5a);--ck-glow:radial-gradient(circle at 70% 30%,rgba(230,255,150,.4),transparent 40%),radial-gradient(circle at 25% 80%,rgba(20,160,140,.4),transparent 45%)}
 .ck-night{--ck-ink:#0b1030;--ck-bg:linear-gradient(170deg,#05061a,#12193f 60%,#25306b);--ck-glow:radial-gradient(circle at 75% 20%,rgba(140,160,255,.35),transparent 35%),radial-gradient(circle at 20% 85%,rgba(90,60,200,.3),transparent 40%)}
+/* On the Charm a field fills the screen edge to edge, behind the notch. Content stays clear of the notch and the corners. */
+.ck-on-charm body{margin:0}
+.ck-on-charm .ck.ck-field{border-radius:0;min-height:300px;padding:40px 24px 30px}
+
 /* Sun is light, so its text is dark. */
 .ck.ck-sun{--ck-text:#211a00;--ck-muted:rgba(33,26,0,.68);--ck-surface:rgba(255,255,255,.36);--ck-tile:rgba(255,255,255,.3);--ck-line:rgba(33,26,0,.18);
   --ck-accent:#211a00;--ck-on-accent:#ffe14d;--ck-focus:#211a00;--ck-bg:linear-gradient(160deg,#ffe14d,#ffd02b 60%,#ffb81f);--ck-glow:radial-gradient(circle at 75% 20%,rgba(255,255,255,.55),transparent 40%)}

@@ -63,7 +63,9 @@ function render(seed) {
   var seedTag = seed ? '<script>var CK_SEED=' + JSON.stringify(seed).replace(/</g, '\\u003c') + ';<\/script>' : '';
   var f = document.createElement('iframe');
   f.setAttribute('title', 'widget ' + (w.id + 1));
-  f.srcdoc = '<!doctype html><meta charset="utf-8"><style>' + THEME + '</style>' + bridge(w) + seedTag + widget.html;
+  var charm = /\bcharm\b/.test(document.getElementById('device').className);
+  var on = charm ? '<script>document.documentElement.classList.add("ck-on-charm");<\/script>' : '';
+  f.srcdoc = '<!doctype html><meta charset="utf-8"><style>' + THEME + '</style>' + on + bridge(w) + seedTag + widget.html;
   f.onload = function () {
     var doc = f.contentDocument;
     var fit = function () { f.style.height = Math.ceil(doc.documentElement.scrollHeight) + 'px'; };
@@ -116,6 +118,9 @@ window.charmKit = {
   reset: reset,
   setFrame: function (name) {
     document.getElementById('device').className = 'device ' + name;
+    /* A field fills the Charm's screen behind the notch; on the phone it is a rounded card in the chat. */
+    chat.classList.toggle('bleed', name === 'charm' && !!widget && widget.html.replace(/<style[\s\S]*?<\/style>/g, '').indexOf('ck-field') >= 0);
+    widgets.forEach(function (w) { var d = w.frame.contentDocument; if (d) d.documentElement.classList.toggle('ck-on-charm', name === 'charm'); });
     document.querySelectorAll('[data-frame]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.frame === name)); });
   }
 };
@@ -137,6 +142,7 @@ if (widget) {
         stamp = d.stamp;
         var seed = widget ? null : d.seed;
         widget = { html: d.html, seed: d.seed };
+        charmKit.setFrame(/\bphone\b/.test(document.getElementById('device').className) ? 'phone' : 'charm');
         report(d.errors, d.warnings);
         document.getElementById('meta').textContent = d.file + ' · ' + (d.bytes / 1024).toFixed(1) + ' KB built · reloads when you save';
         if (!widgets.length) render(seed); else reset();

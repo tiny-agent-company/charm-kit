@@ -41,6 +41,8 @@ A field puts color behind the whole widget: `class="ck ck-field ck-sea"`. Use on
 | `ck-dusk` | an agent at work | steps, questions, plans |
 | `ck-sun` | bright, light; its text is dark | timers, a good-news moment |
 
+On the Charm a field fills the whole screen, edge to edge and behind the camera notch, as the device's own screens do; the kit keeps its content 40 px below the top and 24 px from the curved sides. In the phone app it is a rounded card in the chat. `preview`, `shot` and `gallery` draw both.
+
 Over a field the kit swaps the tokens: words go white (dark on sun), rows and keys turn to frosted glass, and the main button turns white with the field's ink. Use the same components; don't hand-pick colors on top. Fill the field with one idea: `ck-fill` centers it, `ck-eyebrow` labels it, `ck-display` (56 px) carries the number.
 
 Motion on a field is slow and ambient: `ck-drift` turns the glow once in 28 s, `ck-breathe` swells it every 8 s. Both stop under `prefers-reduced-motion`. Never animate text, and never more than one motion per widget.
