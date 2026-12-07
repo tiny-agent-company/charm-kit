@@ -51,7 +51,7 @@ The easiest way to start is to copy an example and make it your own:
 | `agent.html` | An agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
 | `glance.html` | One label, one big value, one line, and an optional trend: weather, steps, the next meeting |
 | `shop.html` | A shopping flow: browse, a cart that scrolls when it runs long, done |
-| `product-list.html` | A list your agent fills in with live results every turn; OpenCommerce's shopping skill ships it as is |
+| `product-list.html` | A list your agent fills in with live results every turn; opencommerce ships it as is |
 | `hello.html` | The smallest useful widget. Copy it to start |
 
 ## Your first widget
@@ -121,9 +121,11 @@ When it looks right, `charm-kit template product-list.html` prints what your MCP
 
 ## Who uses it
 
-[OpenCommerce](https://opencommerce.sh) shows shopping results on the Charm with `examples/product-list.html`. Its shopping skill ships that file exactly as built here: the skill's copy is written by `charm-kit template`, and a test on their side fails if the copy drifts from this file. When we find a Muse quirk while building it, we fix it in the kit, so you don't run into the same problem.
+| Project | By | What it uses |
+|---|---|---|
+| [opencommerce](https://opencommerce.sh) | Agentcard | `examples/product-list.html`, shipped as built here |
 
-OpenCommerce is made by the team at [tiny-agent-company](https://github.com/tiny-agent-company).
+Using Charm Kit? Open a pull request and add your row.
 
 ## The components
 
