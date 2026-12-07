@@ -1,22 +1,22 @@
 # Charm Kit
 
-Build widgets for the Meta Muse Charm, with your coding agent, on your own computer.
+Welcome! We made Charm Kit so you can build small widgets for the Meta Muse Charm, quickly and easily.
 
-A widget can be anything an agent or tool wants to put on the Charm: a clock, a timer, a breathing guide, the steps an agent is taking and the one question it needs you to answer, a glance at the weather, or a cart from a shopping tool. If your agent or MCP server can hand Muse a widget, Charm Kit is how you build it.
+A widget here is a small interactive element Muse can show on the Charm — a clock, a timer, a breathing guide, and more: the weather at a glance, a shopping cart, or the steps an agent is taking, and the one question it needs you to answer.
 
 ![Fields in motion: color behind the widget, drifting and breathing](gallery/motion.gif)
 
-The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. Charm Kit gives you and your agent what that takes: components sized for a 300 px screen, a codebook that says which component fits which kind of information, rules your coding agent picks up by itself, and one command to check, build, preview and screenshot a widget.
+The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. Charm Kit gives you what you need to build one: components sized for a 300 px screen, a codebook that shows which component to use and when, rules your coding agent picks up on its own, and one command to check, build, preview, and screenshot a widget.
 
 ![The codebook: each kind of information and its component on the Charm](gallery/codebook.png)
 
 Nothing leaves your computer until you hand the finished widget to your own Muse.
 
-**You need:** a Charm, a Muse account, Node 18 or later, and Chrome or Chromium for screenshots. No server, no public link, no Android phone.
+**You need:** a Charm, a Muse account, Node 18 or later, and Chrome or Chromium for screenshots. No server, no phone.
 
 ## Install
 
-Charm Kit isn't on npm yet, so grab it from here:
+Charm Kit isn't on npm yet, so please grab it from here:
 
 ```console
 $ git clone <this repo> charm-kit
@@ -24,33 +24,39 @@ $ cd charm-kit
 $ npm link        # puts the charm-kit command on your PATH
 ```
 
-Then use `charm-kit` anywhere. (Once it's on npm, `npx charm-kit` will work too.)
+You can then use `charm-kit` anywhere. Once it's on npm, `npx charm-kit` will work too.
 
 ## A few words you'll see
 
-- **Widget**: one small HTML file. Muse draws it in the chat, on your phone and on the Charm.
+We use a few terms throughout. Here they are, in plain language:
+
+- **Widget**: one small HTML file. Muse draws it in the chat, on your phone, and on the Charm.
 - **State**: what the widget remembers, like which items you tapped. Muse saves it and can read it.
 - **Turn**: each time Muse answers. A widget can't change once it's in the chat, so the next turn draws a fresh one.
 - **Seed**: the state a fresh widget starts from.
-- **Codebook**: a table that says which component to use for which kind of information, so every widget reads the same way.
-- **Field**: a full-screen color behind a widget, optionally slowly moving.
+- **Codebook**: a table that shows which component to use for which kind of information, so every widget reads the same way.
+- **Field**: a full-screen color behind a widget. It can also move, slowly.
 
 ## What you can build
 
 ![What you can build: a clock, a timer, breathing, an agent's question, a glance and a cart](gallery/examples.png)
 
+The easiest way to start is to copy an example and make it your own:
+
 | Example | Shows |
 |---|---|
-| `clock.html` | a world clock that ticks with `ck.tick`; the city's time zone comes from the seed |
-| `timer.html` | a kitchen timer with `ck.ring`; the end time is saved, so a new turn keeps counting |
-| `breathe.html` | box breathing: a CSS orb, with the words kept in time by the clock |
-| `agent.html` | an agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
-| `glance.html` | one label, one big value, one line, an optional trend: weather, steps, the next meeting |
-| `shop.html` | a shopping flow: browse, a cart that scrolls when it runs long, done |
-| `product-list.html` | a list your agent fills in with live results every turn; OpenCommerce's shopping skill ships it as is |
-| `hello.html` | the smallest useful widget; copy it to start |
+| `clock.html` | A world clock that ticks with `ck.tick`; the city's time zone comes from the seed |
+| `timer.html` | A kitchen timer with `ck.ring`; the end time is saved, so a new turn keeps counting |
+| `breathe.html` | Box breathing: a CSS orb, with the words kept in time by the clock |
+| `agent.html` | An agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
+| `glance.html` | One label, one big value, one line, and an optional trend: weather, steps, the next meeting |
+| `shop.html` | A shopping flow: browse, a cart that scrolls when it runs long, done |
+| `product-list.html` | A list your agent fills in with live results every turn; OpenCommerce's shopping skill ships it as is |
+| `hello.html` | The smallest useful widget. Copy it to start |
 
-## Your first five minutes
+## Your first widget
+
+The process:
 
 ```console
 # 1. Start from the example.
@@ -73,23 +79,27 @@ $ charm-kit preview widget.html
 $ charm-kit build widget.html > widget.txt
 ```
 
-Then send `widget.txt` to Muse with: "Render this as an inline HTML widget, exactly as written. Change nothing." It shows up on your phone and your Charm. Attach the file or paste it; don't retype it, since autocorrect mangles code.
+Then send `widget.txt` to Muse and say: "Render this as an inline HTML widget, exactly as written. Change nothing." It will show up on your phone and your Charm.
 
-## With your agent
+Please attach the file or paste it — don't retype it. Autocorrect can change the code without you noticing.
 
-Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want, like "a widget that shows my next three meetings". The agent reads [AGENTS.md](AGENTS.md), loads the skills it needs, picks components from the codebook, and keeps running `check` and `shot` until the screen looks right.
+## Working with your agent
+
+You don't need to do this on your own. Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want, in your own words — for example, "a widget that shows my next three meetings". The agent reads [AGENTS.md](AGENTS.md), loads the skills it needs, picks components from the codebook, and keeps running `check` and `shot` until the screen looks right.
+
+These are the skills it uses:
 
 | Skill | What it covers |
 |---|---|
-| [build-widget](skills/build-widget/SKILL.md) | the file, what Muse accepts, what `check` enforces |
-| [show](skills/show/SKILL.md) | the codebook: each kind of information, its support on voice, the Charm and the phone |
-| [design](skills/design/SKILL.md) | the screen, color, type, touch, motion |
-| [state](skills/state/SKILL.md) | keeping state through taps, reloads and Muse's turns |
-| [deliver-to-muse](skills/deliver-to-muse/SKILL.md) | handing a widget to Muse and hearing back |
+| [build-widget](skills/build-widget/SKILL.md) | The file, what Muse accepts, and what `check` enforces |
+| [show](skills/show/SKILL.md) | The codebook: each kind of information, and its support on voice, the Charm, and the phone |
+| [design](skills/design/SKILL.md) | The screen, color, type, touch, and motion |
+| [state](skills/state/SKILL.md) | Keeping state through taps, reloads, and Muse's turns |
+| [deliver-to-muse](skills/deliver-to-muse/SKILL.md) | Handing a widget to Muse and hearing back |
 
 ## Widgets your agent fills in
 
-Most widgets get built once. Some get new data every turn: search results, a list of orders. For those, write the widget with slots and let the agent fill them in.
+Most widgets are built once. Some need new data every turn — search results, a list of orders, and so on. For those, you write the widget with slots, and your agent fills them in each turn:
 
 ```html
 <div class="h">{{title}}</div>
@@ -98,13 +108,15 @@ Most widgets get built once. Some get new data every turn: search results, a lis
 <!-- /ck-each End of the row. -->
 ```
 
-Put sample data next to it (`product-list.sample.json`) and `preview`, `shot` and `build` use it. When it looks right, `charm-kit template product-list.html` prints what your MCP server hands its agent: the slots in capitals, one row to copy, and the rest squashed onto one line. `--into SKILL.md --name product-list` drops it into your skill between two marker lines and stamps a hash, so a test on your side can catch anyone hand-editing the copy. `--check` tells you when the copy is behind the widget.
+To try it, put sample data next to the widget (`product-list.sample.json`). `preview`, `shot`, and `build` will use it, so you can see the widget with real-looking data.
 
-`examples/product-list.html` is a real one: OpenCommerce's shopping skill ships it exactly as built here. When a Muse quirk turns up while building it, the fix goes into the kit.
+When it looks right, `charm-kit template product-list.html` prints what your MCP server hands its agent: the slots in capitals, one row to copy, and the rest on one line. `--into SKILL.md --name product-list` puts it into your skill between two marker lines and adds a hash, so a test on your side can tell if someone edits the copy by hand. `--check` tells you when the copy is out of date.
+
+`examples/product-list.html` is a real example. OpenCommerce's shopping skill ships it exactly as built here. When we find a Muse quirk while building it, we fix it in the kit, so you don't run into the same problem.
 
 ## The components
 
-`examples/components.html` draws every kind in the codebook. Seed one to see it:
+These are the building blocks. `examples/components.html` draws every kind in the codebook, so you can see each one before you use it:
 
 ```console
 $ charm-kit shot examples/components.html --state '{"show":"approve"}'
@@ -112,49 +124,51 @@ $ charm-kit shot examples/components.html --state '{"show":"approve"}'
 
 | Kind | Component | |
 |---|---|---|
-| `value` | `ck-amount` | one number, with a line of context |
-| `values` | `ck-values` | two or three numbers read together |
-| `thing` | `ck-card` | one item to look at |
-| `which` | `ck-carousel` | a set to choose from; can move by itself until touched |
-| `list` | `ck-rows` | a set to review, such as a cart |
-| `change` | `ck-spark` | one measure over time, word-sized |
-| `status` | `ck-mark` | where a task stands, read by shape |
-| `approve` | `ck-amount`, `ck-rows`, `ck-btn` | one action waiting for the user's yes |
-| `done` | `ck-done` | a finished action |
+| `value` | `ck-amount` | One number, with a line of context |
+| `values` | `ck-values` | Two or three numbers read together |
+| `thing` | `ck-card` | One item to look at |
+| `which` | `ck-carousel` | A set to choose from; can move by itself until touched |
+| `list` | `ck-rows` | A set to review, such as a cart |
+| `change` | `ck-spark` | One measure over time, word-sized |
+| `status` | `ck-mark` | Where a task stands, read by shape |
+| `approve` | `ck-amount`, `ck-rows`, `ck-btn` | One action waiting for the user's yes |
+| `done` | `ck-done` | A finished action |
 
-`examples/shop.html` puts several in one flow across Muse's turns: browse, check out, done.
+`examples/shop.html` uses several of these in one flow across Muse's turns: browse, check out, done.
 
 ![A flow across turns, step by step](gallery/flow.png)
 
-A widget taller than the screen scrolls like any message in the chat, so a long cart needs no "and N more" line. In the animation below the gray dot is a finger, drawn as Android's Show taps option draws it.
+A widget taller than the screen scrolls like any message in the chat, so a long cart doesn't need an "and N more" line. In the animation below, the gray dot is a finger, drawn as Android's Show taps option draws it.
 
 ![Scroll and touch: a finger scrolls a cart and buys, swipes a carousel and adds, and answers an agent](gallery/touch.gif)
 
 ## Fields
 
-Put `ck-field` and a color on the widget: `ck-sea`, `ck-moss`, `ck-ember`, `ck-night`, `ck-dusk` or `ck-sun`. Text, rows and buttons turn to glass over it. Add `ck-drift` or `ck-breathe` for slow motion, which stops for anyone who asks for reduced motion.
+To add color, put `ck-field` on the widget and pick one: `ck-sea`, `ck-moss`, `ck-ember`, `ck-night`, `ck-dusk`, or `ck-sun`. Text, rows, and buttons turn to glass over it. Add `ck-drift` or `ck-breathe` for slow motion. The motion stops if someone has asked for reduced motion.
 
 ![Fields: six colors](gallery/fields.png)
 
 ## The gallery
 
-Every picture here is rendered from the real components, so it shows exactly what a widget looks like. `charm-kit gallery` draws them again after a change.
+Every picture here is made from the real components, so it shows you exactly what a widget looks like. If you change something, `charm-kit gallery` draws them all again.
 
 | Board | Shows |
 |---|---|
-| [codebook](gallery/codebook.png) | each kind of information and its component |
-| [examples](gallery/examples.png) | what you can build: clock, timer, breathing, agent, glance, cart |
-| [fields](gallery/fields.png) | the six field colors |
-| [motion](gallery/motion.gif) | drift and breathe, as a GIF (needs ffmpeg) |
-| [touch](gallery/touch.gif) | a finger scrolls, swipes and taps, as a GIF (needs ffmpeg) |
-| [flow](gallery/flow.png) | one flow across turns, step by step |
-| [states](gallery/states.png) | loading, empty, an older turn beside the newer one |
-| [widths](gallery/widths.png) | one widget on the Charm and in the phone app |
-| [spec](gallery/spec.png) | the screen, touch targets, color tokens, type and marks |
+| [codebook](gallery/codebook.png) | Each kind of information and its component |
+| [examples](gallery/examples.png) | What you can build: clock, timer, breathing, agent, glance, cart |
+| [fields](gallery/fields.png) | The six field colors |
+| [motion](gallery/motion.gif) | Drift and breathe, as a GIF (needs ffmpeg) |
+| [touch](gallery/touch.gif) | A finger scrolls, swipes and taps, as a GIF (needs ffmpeg) |
+| [flow](gallery/flow.png) | One flow across turns, step by step |
+| [states](gallery/states.png) | Loading, empty, an older turn beside the newer one |
+| [widths](gallery/widths.png) | One widget on the Charm and in the phone app |
+| [spec](gallery/spec.png) | The screen, touch targets, color tokens, type and marks |
 
 ![Spec: screen, touch, color, type and marks](gallery/spec.png)
 
 ## Commands
+
+Here is everything `charm-kit` can do:
 
 ```
 charm-kit check FILE               check a widget against Muse's rules
@@ -170,14 +184,16 @@ charm-kit gallery [-o DIR]         render the gallery boards as PNGs
 charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone over adb
 ```
 
-No dependencies. `shot` and `gallery` use Chrome or Chromium; set `CHROME` to pick one. The GIFs in the gallery need ffmpeg.
+There are no dependencies. `shot` and `gallery` use Chrome or Chromium; set `CHROME` to pick one. The GIFs in the gallery need ffmpeg.
 
 ## Contributing
 
-Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says what you can add and what each kind needs. Teams can also keep their own components outside the kit and build on it privately.
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains what you can add and what each kind needs. Teams can also keep their own components outside the kit and build on it privately.
 
 ## Things we learned the hard way
 
-Muse has quirks: dollar signs read as math, photos added by a script show up broken, and more. Everything we've seen on real devices, and how to get around it, is in [quirks.md](skills/build-widget/references/quirks.md). `check` catches most of it for you.
+Muse has some quirks: dollar signs are read as math, photos added by a script show up broken, and there are others. Everything we've seen on real devices, and how to work around it, is in [quirks.md](skills/build-widget/references/quirks.md). The good news is that `check` catches most of it for you.
+
+Thanks for trying Charm Kit. We hope you enjoy building with it.
 
 MIT licensed. Meta, Muse and Charm are Meta's names, not ours; Charm Kit is not made or endorsed by Meta.
