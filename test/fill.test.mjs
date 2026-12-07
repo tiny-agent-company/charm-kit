@@ -47,7 +47,7 @@ test('the template keeps one row with its comments and puts the slots in capital
   assert.match(t, /<!-- End of the row\. -->/);
   assert.doesNotMatch(t, /\{\{|ck-each|ck-if|charm-kit/);
   assert.equal(t.match(/data-row/g).length, 1, 'one row to copy');
-  assert.doesNotMatch(t, /<button|<script/, 'the list has no button: an options row under it does the adding');
+  assert.doesNotMatch(t, /<button|<script/, 'the list has no button: the person says a number or a name to add');
 });
 
 test('a photo made by a script is refused, since Muse shows it broken', () => {
