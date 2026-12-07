@@ -11,7 +11,7 @@ description: Sizes, colors, type, touch, motion and marks for the Charm screen. 
 - Muse shows the widget inside its chat, so the widget gets a little less than the full width. In the Muse phone app the same widget gets about 350 px.
 - Keep everything 14 px or more from the left and right edges so nothing sits under the corner's curve.
 - On the Charm the kit adds 24 px below a widget's last line, so a line at the bottom of a scrolled widget clears the bottom corners. Don't take it back with your own padding.
-- A box that runs edge to edge, such as a card holding a list, takes `ck-edge`. On the Charm the kit moves its first and last lines 24 px in from the sides, where the corners curve; in the phone app it changes nothing.
+- A box that runs edge to edge, such as a card holding a list, takes `ck-edge`. On the Charm the kit moves its first and last lines 19 px in from the sides, where the corners curve, and its first line 22 px down, below the notch; in the phone app it changes nothing.
 - The widget's height follows its content. Aim for one screen, about 280 px tall. Nothing should need scrolling to find the main action.
 
 ## Measure a screen

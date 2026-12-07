@@ -115,3 +115,8 @@ test('a widget with a button bar keeps its main action on screen on the Charm, a
   const { leanKit } = await import('../lib/lean.mjs');
   assert.match(leanKit('<div class="ck"><div class="ck-bar"><button class="ck-btn">Buy</button></div></div>'), /\.ck:not\(\.ck-field\) \.ck-bar\{position:sticky/);
 });
+
+test('on the Charm the first line of an edge to edge box sits below the camera notch, after the trim', async () => {
+  const { leanKit } = await import('../lib/lean.mjs');
+  assert.match(leanKit('<div class="ck ck-edge"><div>a</div><div>b</div></div>'), /\.ck-edge>:first-child\{padding-top:22px!important\}/);
+});
