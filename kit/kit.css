@@ -1,4 +1,6 @@
 /* Charm Kit components. Every color reads Muse's theme first, then the dark values measured in Muse. */
+/* The widget says it draws its own dark look, so Android's WebView does not repaint light colors darker (measured 2026-12-07: a sun field turned olive and its dark text light). */
+:root{color-scheme:dark}
 .ck{
   --ck-text:var(--hatch-widget-text,#f5f5f5);
   --ck-muted:var(--hatch-widget-muted,rgba(242,247,255,.6));

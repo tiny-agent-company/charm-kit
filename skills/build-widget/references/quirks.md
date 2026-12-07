@@ -12,3 +12,5 @@ Seen on a real Charm and a Pixel 9 running the Muse app, December 2026. Add a li
 | Typing a widget into Muse's chat through a keyboard corrupts it: autocorrect and capitals. | Hand Muse a file, or paste the built line. |
 | Muse cannot change a widget already in the chat. Widgets stack. | One widget per turn, seeded with state (`docs/state.md`). |
 | The Charm only lights up for messages Muse sends on its own, such as a scheduled message. A reply to the user doesn't wake it. | To be told when something is ready, ask Muse to message you when it is. |
+| Android's WebView repaints a light widget darker unless the widget says it draws its own dark look: a yellow field turned olive and its dark text light (Pixel 9, 2026-12-07). | `kit.css` sets `:root{color-scheme:dark}`. Keep it in any CSS that replaces the kit's. |
+| In the phone app a widget is a rounded card about 320 px wide; a field fills it edge to edge. CSS animation runs, `setTimeout` keeps a timer counting, and a tap saves state at once (Pixel 9, 2026-12-07). | Nothing to do; `ck.tick` and fields work as designed. |

@@ -68,3 +68,8 @@ test('a seed with "at" freezes the clock, and the ring draws the part left', () 
   const c = 2 * Math.PI * 45;
   assert.ok(half.includes('stroke-dashoffset="' + (c / 2).toFixed(2) + '"'));
 });
+
+test('a built widget declares its own dark look, so the WebView keeps a light field light', () => {
+  const b = build(readFileSync(new URL('../examples/timer.html', import.meta.url), 'utf8'));
+  assert.match(b.html, /:root\{color-scheme:dark\}/);
+});

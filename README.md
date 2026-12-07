@@ -2,7 +2,7 @@
 
 Build widgets for the Meta Muse Charm, with your coding agent, on your own computer.
 
-A widget can be anything an agent or tool wants to put on the Charm: a clock, a timer, a breathing guide, the steps an agent is taking and the one question it needs you to answer, or a cart from a shopping tool such as OpenCommerce. If your MCP server or agent can hand Muse a widget, Charm Kit is how you build it.
+A widget can be anything an agent or tool wants to put on the Charm: a clock, a timer, a breathing guide, the steps an agent is taking and the one question it needs you to answer, a glance at the weather, or a cart from a shopping tool. If your agent or MCP server can hand Muse a widget, Charm Kit is how you build it.
 
 ![Fields in motion: color behind the widget, drifting and breathing](gallery/motion.gif)
 
@@ -11,6 +11,20 @@ The Charm shows Muse's chat, and Muse can render a small HTML widget inside it. 
 ![The codebook: each kind of information and its component on the Charm](gallery/codebook.png)
 
 Nothing leaves your computer until you hand the finished widget to your own Muse. You need a Charm and a Muse account. You don't need an Android phone, a server or a public link.
+
+## What you can build
+
+![What you can build: a clock, a timer, breathing, an agent's question, a glance and a cart](gallery/examples.png)
+
+| Example | Shows |
+|---|---|
+| `clock.html` | a world clock that ticks with `ck.tick`; the city's time zone comes from the seed |
+| `timer.html` | a kitchen timer with `ck.ring`; the end time is saved, so a new turn keeps counting |
+| `breathe.html` | box breathing: a CSS orb, with the words kept in time by the clock |
+| `agent.html` | an agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
+| `glance.html` | one label, one big value, one line, an optional trend: weather, steps, the next meeting |
+| `shop.html` | a shopping tool's flow: browse, a cart waiting for a spoken yes, done |
+| `hello.html` | the smallest useful widget; copy it to start |
 
 ## Your first five minutes
 
@@ -69,27 +83,15 @@ $ npx charm-kit shot examples/components.html --state '{"show":"approve"}'
 | `approve` | `ck-amount`, `ck-rows`, `ck-key` | one action waiting for a spoken yes |
 | `done` | `ck-done` | a finished action |
 
-`examples/shop.html` puts them together: browse, check out, done.
+`examples/shop.html` puts several in one flow across Muse's turns: browse, check out, done.
 
-## Beyond shopping
-
-| Example | Shows |
-|---|---|
-| `clock.html` | a world clock that ticks with `ck.tick`; the city's time zone comes from the seed |
-| `timer.html` | a kitchen timer with `ck.ring`; the end time is saved, so a new turn keeps counting |
-| `breathe.html` | box breathing: a CSS orb, with the words kept in time by the clock |
-| `agent.html` | an agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
-| `glance.html` | one label, one big value, one line, an optional trend: weather, steps, the next meeting |
-
-![Beyond shopping: clock, timer, breathe, agent](gallery/beyond.png)
+![A flow across turns, step by step](gallery/flow.png)
 
 ## Fields
 
 Put `ck-field` and a color on the widget: `ck-sea`, `ck-moss`, `ck-ember`, `ck-night`, `ck-dusk` or `ck-sun`. Text, rows and buttons turn to glass over it. Add `ck-drift` or `ck-breathe` for slow motion, which stops for anyone who asks for reduced motion.
 
 ![Fields: six colors](gallery/fields.png)
-
-![The shop example, step by step](gallery/flow.png)
 
 ## The gallery
 
@@ -98,10 +100,10 @@ Every picture here is rendered from the real components, so it shows exactly wha
 | Board | Shows |
 |---|---|
 | [codebook](gallery/codebook.png) | each kind of information and its component |
-| [beyond](gallery/beyond.png) | clock, timer, breathe and agent examples |
+| [examples](gallery/examples.png) | what you can build: clock, timer, breathe, agent, glance, cart |
 | [fields](gallery/fields.png) | the six field colors |
 | [motion](gallery/motion.gif) | drift and breathe, as a GIF (needs ffmpeg) |
-| [flow](gallery/flow.png) | the shop example, step by step |
+| [flow](gallery/flow.png) | one flow across turns, step by step |
 | [states](gallery/states.png) | loading, empty, an older turn beside the newer one |
 | [widths](gallery/widths.png) | one widget on the Charm and in the phone app |
 | [spec](gallery/spec.png) | the screen, touch targets, color tokens, type and marks |
