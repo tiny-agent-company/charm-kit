@@ -7,7 +7,7 @@ description: Sizes, colors, type, touch, motion and marks for the Charm screen. 
 
 ## The screen
 
-- A rounded square, about 300 by 300 CSS px. The corners are a squircle, not a circle. The camera sits in the bezel above the screen, so the whole square is yours.
+- A rounded square, about 300 by 300 CSS px, with continuous corners about a fifth of the width, like an app icon. A camera notch cuts into the top centre, about 52 px wide and 27 px deep. Muse keeps content below it, so plan on 30 px clear at the top and 14 px on the other sides: about 272 by 256 px is yours. Keep text away from the corners; a full-width tile there loses its own corners to the screen's curve.
 - Muse shows the widget inside its chat, so the widget gets a little less than the full width. In the Muse phone app the same widget gets about 350 px.
 - Keep everything 14 px or more from the left and right edges so nothing sits under the corner's curve.
 - The widget's height follows its content. Aim for one screen, about 280 px tall. Nothing should need scrolling to find the main action.
