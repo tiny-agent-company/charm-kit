@@ -27,7 +27,7 @@ function read() {
     safe: [inset('top'), inset('right'), inset('bottom'), inset('left')].join(' '),
     dark: media('(prefers-color-scheme: dark)'),
     coarse: media('(pointer: coarse)'),
-    touches: navigator.maxTouchPoints || 0,
+    fingers: navigator.maxTouchPoints || 0,
     webview: (/; wv\)/.test(ua) ? 'wv ' : '') + chrome,
     sensors: ['Accelerometer', 'Gyroscope', 'AbsoluteOrientationSensor'].map(has).join(' '),
     motion: has('DeviceMotionEvent'),
@@ -74,7 +74,7 @@ function ruler() {
 }
 
 var ROWS = [['Screen', 'screen'], ['Widget', 'view'], ['Pixel ratio', 'dpr'], ['In a frame', 'framed'], ['Safe area', 'safe'], ['Dark', 'dark'],
-  ['Touch', 'coarse'], ['Touch points', 'touches'], ['WebView', 'webview'], ['Sensors', 'sensors'], ['Motion event', 'motion'],
+  ['Touch', 'coarse'], ['Fingers at once', 'fingers'], ['WebView', 'webview'], ['Sensors', 'sensors'], ['Motion event', 'motion'],
   ['Vibrate', 'vibrate'], ['Audio', 'audio'], ['Battery', 'battery']];
 
 function draw() {
