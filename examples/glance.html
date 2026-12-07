@@ -4,7 +4,10 @@
 <script>
 var S = ck.state({ field: 'sea', motion: 'drift', eyebrow: 'Outside now', big: '18°', cue: 'Clear, light wind from the west', trend: [] });
 var app = document.getElementById('app');
-app.className = 'ck ck-field ck-' + S.field + (S.motion ? ' ck-' + S.motion : '');
+/* Class names written out in full, so the build knows to keep them. */
+var FIELDS = { sea: 'ck-sea', moss: 'ck-moss', ember: 'ck-ember', night: 'ck-night', dusk: 'ck-dusk', sun: 'ck-sun' };
+var MOTIONS = { drift: 'ck-drift', breathe: 'ck-breathe' };
+app.className = 'ck ck-field ' + (FIELDS[S.field] || 'ck-sea') + (MOTIONS[S.motion] ? ' ' + MOTIONS[S.motion] : '');
 app.innerHTML = '<div class="ck-fill"><p class="ck-eyebrow">' + ck.esc(S.eyebrow) + '</p>' +
   '<p class="ck-display">' + ck.esc(S.big) + '</p>' +
   (S.trend.length > 1 ? '<span style="transform:scale(1.6);margin:6px 0">' + ck.spark(S.trend) + '</span>' : '') +

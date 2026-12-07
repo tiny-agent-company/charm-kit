@@ -1,0 +1,79 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { Script } from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { build, template } from '../lib/build.mjs';
+import { fill, readWidget } from '../lib/slots.mjs';
+
+const EX = (f) => fileURLToPath(new URL('../examples/' + f, import.meta.url));
+const CLI = fileURLToPath(new URL('../bin/charm-kit.mjs', import.meta.url));
+
+// Run the kit's script (the first one in a built widget) and hand back what ck exposes.
+function run(html) {
+  const ctx = { window: { addEventListener() {}, hatchWidget: null }, document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => ({}), addEventListener() {} }, navigator: {} };
+  ctx.window.window = ctx.window;
+  const m = html.match(/<script>([\s\S]*?)<\/script>/);
+  new Script(m[1] + ';this.ck=ck;').runInNewContext(ctx);
+  return ctx.ck;
+}
+
+test('a widget only carries the bits of the kit it uses', () => {
+  for (const f of readdirSync(fileURLToPath(new URL('../examples/', import.meta.url))).filter((n) => n.endsWith('.html'))) {
+    const src = readWidget(EX(f));
+    const b = build(src);
+    const ck = run(b.html);
+    for (const [, name] of src.matchAll(/\bck\.(\w+)\(/g)) assert.equal(typeof ck[name], 'function', f + ' calls ck.' + name);
+  }
+  const glance = build(readWidget(EX('glance.html')));
+  assert.ok(glance.bytes < 6000, 'glance is ' + glance.bytes + ' bytes');
+  assert.doesNotMatch(glance.html, /ck-carousel/);
+});
+
+test('slots fill with escaped values, repeat per item and drop what is missing', () => {
+  const src = '<p>{{title}}</p><!-- ck-each items: one per item --><i>{{name}}<!-- ck-if was --><s>{{was}}</s><!-- /ck-if --></i><!-- /ck-each end --><script>var s = "{{sym}}";</script>';
+  const out = fill(src, { title: 'Tea & <cake>', sym: '$', items: [{ name: 'A', was: '2' }, { name: 'B' }] });
+  assert.equal(out, '<p>Tea &amp; &lt;cake&gt;</p><i>A<s>2</s></i><i>B</i><script>var s = "\\u0024";</script>');
+});
+
+test('the template keeps one row with its comments and puts the slots in capitals', () => {
+  const t = template(readFileSync(EX('product-list.html'), 'utf8'));
+  assert.match(t, /^<style>/);
+  assert.match(t, /<!-- One row per product[^>]*-->\n<div class="w" data-row data-id="PRODUCT_ID" data-cents="PRICE_AMOUNT_CENTS">/);
+  assert.match(t, /<!-- End of the row\. -->/);
+  assert.match(t, /var symbol="SYMBOL"/);
+  assert.doesNotMatch(t, /\{\{|ck-each|ck-if|charm-kit/);
+  assert.equal(t.match(/data-row/g).length, 2, 'one row, plus the script that finds rows');
+});
+
+test('a photo made by a script is refused, since Muse shows it broken', () => {
+  const b = build('<div id="a"></div><script>document.getElementById("a").innerHTML = "<img src=\'https://x.test/a.png\'>";</script>');
+  assert.match(b.errors.map((e) => e.msg).join(), /broken image/);
+});
+
+test('template --into fills a doc between markers, and --check catches a hand edit', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ck-doc-'));
+  const doc = join(dir, 'SKILL.md');
+  writeFileSync(doc, 'Before\n<!-- charm-kit template product-list begin -->\n<!-- charm-kit template product-list end -->\nAfter\n');
+  execFileSync('node', [CLI, 'template', EX('product-list.html'), '--into', doc], { stdio: 'pipe' });
+  const text = readFileSync(doc, 'utf8');
+  assert.match(text, /sha256:[0-9a-f]{16}/);
+  assert.match(text, /```html\n<style>/);
+  execFileSync('node', [CLI, 'template', EX('product-list.html'), '--into', doc, '--check'], { stdio: 'pipe' });
+  writeFileSync(doc, text.replace('Add to cart', 'Buy now'));
+  assert.throws(() => execFileSync('node', [CLI, 'template', EX('product-list.html'), '--into', doc, '--check'], { stdio: 'pipe' }));
+});
+
+test('a field widget keeps its color and motion after the build trims the kit', () => {
+  const b = build(readWidget(EX('glance.html')));
+  for (const c of ['ck-sea', 'ck-ember', 'ck-drift', 'ck-breathe']) assert.match(b.html, new RegExp('\\.' + c + '\\b'), c);
+  assert.match(b.html, /@keyframes ck-drift/);
+});
+
+test('a kit class glued together at runtime gets a warning, since the build cannot see it', () => {
+  const b = build('<!-- charm-kit --><div class="ck" id="a"></div><script>var S = ck.state({});document.getElementById("a").className = "ck ck-" + S.f;</script>');
+  assert.match(b.warnings.map((e) => e.msg).join(), /glued together/);
+});

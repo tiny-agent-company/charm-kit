@@ -19,7 +19,16 @@ ck.on(draw);
 </script>
 ```
 
-`<!-- charm-kit -->` is replaced by the kit's CSS and JS at build. Put it first.
+`<!-- charm-kit -->` is replaced by the kit's CSS and JS at build. Put it first. The build only brings in the bits of the kit you use, so a small widget stays small.
+
+## Widgets the agent fills in
+
+If the agent writes fresh data into the widget every turn, use slots: `{{name}}` for a value, `<!-- ck-each list: what to copy -->` ... `<!-- /ck-each -->` for a repeated row, `<!-- ck-if field -->` ... `<!-- /ck-if -->` for a line that's only there sometimes. Keep sample data in `NAME.sample.json` beside the widget. `charm-kit template NAME.html` gives you what the agent copies. See `examples/product-list.html`.
+
+Two things matter more here than anywhere:
+
+- Write every `<img>` in the markup. Muse won't show a photo a script creates.
+- Keep the script short and leave the rows in the markup. The agent writes the whole widget out every turn, so every byte costs.
 
 ## Rules `check` enforces
 
@@ -33,7 +42,8 @@ Errors stop the build:
 6. No template literal with `${`. Concatenate strings.
 7. Images are `https` URLs or `data:` URLs.
 8. The script parses.
-9. The built widget is under 1 MB.
+9. No photos made by the script (`<img` in a string, `createElement('img')`, `.src =`). Write them in the markup.
+10. The built widget is under 1 MB.
 
 Warnings, fix them unless you have a reason:
 
@@ -44,6 +54,7 @@ Warnings, fix them unless you have a reason:
 - `alert`, `confirm`, `prompt`.
 - A built size over 60 KB, or an inline image over 4 KB.
 - Buttons but no `ck.state`: taps will be lost on reload.
+- A kit class glued together in the script (`'ck-' + name`). The build only keeps the kit CSS it can see you using, so write class names out in full.
 
 ## Rules `check` can't see
 

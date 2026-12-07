@@ -6,6 +6,7 @@ Seen on a real Charm and a Pixel 9 running the Muse app, December 2026. Add a li
 |---|---|
 | Muse's chat renders `$...$` as math and breaks the widget's code. | `charm-kit build` escapes `$` in HTML text. Write `'$'` in scripts. |
 | A white plate behind a product photo disappears. | Put photos on `--ck-tile`. |
+| A photo that a script adds (`innerHTML` with `<img>`, `createElement('img')`) shows as a broken image, while the same photo written in the markup shows fine. Seen in opencommerce's product list. | Write every `<img>` in the markup. `check` refuses the script version. |
 | Some retailer image URLs show as broken in the widget. | Use the image's CDN URL, not the product page's, and check it with `charm-kit check`. |
 | `navigator.vibrate` returns `true` but nothing vibrates. | Treat haptics as a bonus; always show the change on screen. |
 | Muse's `--hatch-widget-border` is nearly black, so borders vanish. | Use `--ck-line`. |

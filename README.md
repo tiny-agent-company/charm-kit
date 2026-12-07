@@ -24,6 +24,7 @@ Nothing leaves your computer until you hand the finished widget to your own Muse
 | `agent.html` | an agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
 | `glance.html` | one label, one big value, one line, an optional trend: weather, steps, the next meeting |
 | `shop.html` | a shopping flow: browse, a cart that scrolls when it runs long, done |
+| `product-list.html` | a list the agent fills in with live results every turn; opencommerce's shopping skill uses it as is |
 | `hello.html` | the smallest useful widget; copy it to start |
 
 ## Your first five minutes
@@ -53,7 +54,7 @@ Then give `widget.txt` to Muse, with: "Render this as an inline HTML widget, exa
 
 ## With your agent
 
-Open the folder in Claude Code, Codex or any agent that reads `AGENTS.md` and ask for what you want: "a widget that shows my three next meetings". The agent reads [AGENTS.md](AGENTS.md), loads the skills it needs, picks components from the codebook, and runs `check` and `shot` until the screen is right.
+Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want: "a widget that shows my three next meetings". The agent reads [AGENTS.md](AGENTS.md), loads the skills it needs, picks components from the codebook, and runs `check` and `shot` until the screen is right.
 
 | Skill | What it covers |
 |---|---|
@@ -62,6 +63,21 @@ Open the folder in Claude Code, Codex or any agent that reads `AGENTS.md` and as
 | [design](skills/design/SKILL.md) | the screen, color, type, touch, motion |
 | [state](skills/state/SKILL.md) | keeping state through taps, reloads and Muse's turns |
 | [deliver-to-muse](skills/deliver-to-muse/SKILL.md) | handing a widget to Muse and hearing back |
+
+## Widgets your agent fills in
+
+Most widgets get built once. Some get new data every turn: search results, a list of orders. For those, write the widget with slots and let the agent fill them in.
+
+```html
+<div class="h">{{title}}</div>
+<!-- ck-each products: One row per product. Copy the whole row for each product. -->
+<div class="w" data-id="{{product_id}}">{{name}} <!-- ck-if was_price_text --><s>{{was_price_text}}</s><!-- /ck-if --></div>
+<!-- /ck-each End of the row. -->
+```
+
+Put sample data next to it (`product-list.sample.json`) and `preview`, `shot` and `build` use it. When it looks right, `charm-kit template product-list.html` prints what your MCP server hands its agent: the slots in capitals, one row to copy, and the rest squashed onto one line. `--into SKILL.md --name product-list` drops it into your skill between two marker lines and stamps a hash, so a test on your side can catch anyone hand-editing the copy. `--check` tells you when the copy is behind the widget.
+
+`examples/product-list.html` is the one opencommerce ships. It's the reference: when we hit a new Muse quirk building it, the fix goes into the kit.
 
 ## The components
 

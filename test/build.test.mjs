@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { Script } from 'node:vm';
 import { build, minifyJs } from '../lib/build.mjs';
+import { readWidget } from '../lib/slots.mjs';
+import { fileURLToPath } from 'node:url';
 
 const ok = (src) => build('<!-- charm-kit -->' + src);
 const msgs = (list) => list.map((e) => e.msg).join('\n');
 
 test('every example builds into one line of ASCII with no dollar sign', () => {
   for (const f of readdirSync(new URL('../examples/', import.meta.url)).filter((n) => n.endsWith('.html'))) {
-    const b = build(readFileSync(new URL('../examples/' + f, import.meta.url), 'utf8'));
+    const b = build(readWidget(fileURLToPath(new URL('../examples/' + f, import.meta.url))));
     assert.deepEqual(b.errors, [], f);
     assert.doesNotMatch(b.html, /[\n\r$]|[^\x20-\x7e]/, f);
   }

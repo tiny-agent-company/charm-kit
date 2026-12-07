@@ -1,13 +1,19 @@
 #!/usr/bin/env node
 // charm-kit: build, check, preview and screenshot widgets for the Muse Charm. Node 18 or later, no dependencies.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { build } from '../lib/build.mjs';
+import { build, template } from '../lib/build.mjs';
+import { readWidget, fill, sampleFor, hasSlots } from '../lib/slots.mjs';
+import { createHash } from 'node:crypto';
 import { preview, shot } from '../lib/preview.mjs';
 
 const HELP = `charm-kit: build widgets for the Meta Muse Charm
 
   charm-kit check FILE               check a widget against Muse's rules
   charm-kit build FILE [-o OUT]      build the one-line widget Muse renders (stdout by default)
+        [--data JSON]               fill a widget's {{slots}} (default: FILE.sample.json)
+  charm-kit template FILE            print the template an agent fills, slots in CAPITALS
+        [--into DOC.md --name NAME]  write it into a doc between charm-kit markers
+        [--check]                    fail if the doc's copy is out of date
   charm-kit preview FILE [--port N]  open a live preview that reloads when you save
   charm-kit shot FILE [-o OUT.png]   screenshot the widget on the Charm's screen
         [--state JSON] [--phone]   start from a state, or use the phone's width
@@ -27,16 +33,34 @@ function flags(argv) {
     else if (a === '--phone') out.phone = true;
     else if (a === '-m' || a === '--message') out.message = argv[++i];
     else if (a === '--wait') out.wait = Number(argv[++i]);
+    else if (a === '--data') out.data = argv[++i];
+    else if (a === '--into') out.into = argv[++i];
+    else if (a === '--name') out.name = argv[++i];
+    else if (a === '--check') out.check = true;
     else if (a === '-h' || a === '--help') out.help = true;
     else out._.push(a);
   }
   return out;
 }
 
-function load(file) {
+function load(file, data) {
   if (!file) throw new Error('Name a widget file, such as widget.html.');
   if (!existsSync(file)) throw new Error('No such file: ' + file);
-  return readFileSync(file, 'utf8');
+  if (data && !data.trim().startsWith('{')) data = readFileSync(data, 'utf8');
+  return readWidget(file, data ? JSON.parse(data) : null);
+}
+
+// Drop the template into a markdown doc between its markers. The marker carries a hash of the block,
+// so the doc's repo can test for hand edits.
+function intoDoc(doc, name, file, body) {
+  const hash = createHash('sha256').update(body).digest('hex').slice(0, 16);
+  const begin = '<!-- charm-kit template ' + name + ' begin';
+  const end = '<!-- charm-kit template ' + name + ' end -->';
+  const text = readFileSync(doc, 'utf8');
+  const a = text.indexOf(begin), b = text.indexOf(end);
+  if (a < 0 || b < a) throw new Error('No markers for ' + name + ' in ' + doc + '. Add these two lines where the template goes:\n' + begin + ' -->\n' + end);
+  const block = begin + ' sha256:' + hash + '. Made by charm-kit template from ' + file.split('/').pop() + '. Change the widget in Charm Kit and run it again, not this copy. -->\n```html\n' + body + '```\n' + end;
+  return { text: text.slice(0, a) + block + text.slice(b + end.length), changed: text.slice(a, b + end.length) !== block };
 }
 
 function print(list, kind) {
@@ -56,12 +80,24 @@ async function main() {
     console.error(b.errors.length ? 'Fix the errors above.' : 'Passes. ' + (b.bytes / 1024).toFixed(1) + ' KB built.');
     process.exitCode = b.errors.length ? 1 : 0;
   } else if (cmd === 'build') {
-    const b = build(load(file));
+    const b = build(load(file, f.data));
     print(b.errors, 'error');
     print(b.warnings, 'warning');
     if (b.errors.length) { process.exitCode = 1; return; }
     if (f.out) { writeFileSync(f.out, b.html); console.error('Wrote ' + f.out + ', ' + (b.bytes / 1024).toFixed(1) + ' KB.'); }
     else process.stdout.write(b.html);
+  } else if (cmd === 'template') {
+    const src = readFileSync(file, 'utf8');
+    if (!hasSlots(src)) throw new Error(file + ' has no {{slots}}, so there is nothing for an agent to fill. Use build instead.');
+    const b = build(fill(src, sampleFor(file) || {}));
+    print(b.errors, 'error');
+    if (b.errors.length) { process.exitCode = 1; return; }
+    const body = template(src);
+    if (!f.into) return process.stdout.write(body);
+    const { text, changed } = intoDoc(f.into, f.name || file.split('/').pop().replace(/\.html?$/, ''), file, body);
+    if (f.check) { console.error(changed ? f.into + ' is out of date. Run this again without --check.' : f.into + ' is up to date.'); process.exitCode = changed ? 1 : 0; return; }
+    if (changed) writeFileSync(f.into, text);
+    console.error(changed ? 'Updated ' + f.into + ', ' + (Buffer.byteLength(body) / 1024).toFixed(1) + ' KB.' : f.into + ' was already up to date.');
   } else if (cmd === 'preview') {
     load(file);
     preview(file, { port: f.port || 4567, seed: f.state ? JSON.parse(f.state) : null });

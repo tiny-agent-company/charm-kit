@@ -20,6 +20,7 @@ Sources: [sources/quotes.md](sources/quotes.md).
 3. `npx charm-kit check widget.html` until it reports no errors.
 4. `npx charm-kit shot widget.html` and look at the picture. `npx charm-kit preview widget.html` to tap through it.
 5. `npx charm-kit build widget.html > widget.txt`, then follow [skills/deliver-to-muse](skills/deliver-to-muse/SKILL.md).
+6. If your agent fills the widget in every turn, give it slots and hand your MCP server `npx charm-kit template widget.html` instead. [skills/build-widget](skills/build-widget/SKILL.md) has the how.
 
 ## Rules for every task
 
