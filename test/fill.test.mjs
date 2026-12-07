@@ -77,3 +77,10 @@ test('a kit class glued together at runtime gets a warning, since the build cann
   const b = build('<!-- charm-kit --><div class="ck" id="a"></div><script>var S = ck.state({});document.getElementById("a").className = "ck ck-" + S.f;</script>');
   assert.match(b.warnings.map((e) => e.msg).join(), /glued together/);
 });
+
+test('a box that runs edge to edge keeps its first and last lines clear of the Charm corners', async () => {
+  const { leanKit } = await import('../lib/lean.mjs');
+  const kept = leanKit('<div class="ck ck-edge"><div>a</div><div>b</div></div>');
+  assert.match(kept, /\.ck-on-charm \.ck-edge>:first-child/);
+  assert.doesNotMatch(leanKit('<div class="ck"><div>a</div></div>'), /ck-edge/);
+});

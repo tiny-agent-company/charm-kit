@@ -2,6 +2,10 @@
 
 Thank you for helping. Charm Kit is young, so a maintainer reviews every change, however small. That keeps every agent that reads the kit reading something true.
 
+## One rule first
+
+A change has to help any widget, not one project's. If you found it while building your own widget, fix the general case in the kit and show it with a generic example. Your project then uses the kit like everyone else. We hold our own projects to this too.
+
 ## What you can add
 
 Pick the smallest kind that holds your change. Each lives in one place and needs one kind of proof.
