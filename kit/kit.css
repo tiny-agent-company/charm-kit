@@ -124,7 +124,7 @@
 .ck-night{--ck-ink:#0b1030;--ck-bg:linear-gradient(170deg,#05061a,#12193f 60%,#25306b);--ck-glow:radial-gradient(circle at 75% 20%,rgba(140,160,255,.35),transparent 35%),radial-gradient(circle at 20% 85%,rgba(90,60,200,.3),transparent 40%)}
 /* On the Charm a field fills the screen edge to edge, behind the notch. Content stays clear of the notch and the corners. */
 .ck-on-charm body{margin:0}
-.ck-on-charm .ck.ck-field{border-radius:0;min-height:300px;padding:40px 24px 30px}
+.ck-on-charm .ck.ck-field{border-radius:0;min-height:300px;padding:40px 24px 34px}
 
 /* Sun is light, so its text is dark. */
 .ck.ck-sun{--ck-text:#211a00;--ck-muted:rgba(33,26,0,.68);--ck-surface:rgba(255,255,255,.36);--ck-tile:rgba(255,255,255,.3);--ck-line:rgba(33,26,0,.18);
