@@ -57,7 +57,7 @@ var widgets = [];
 var stamp = 0;
 
 function bridge(w) {
-  return '<script>window.hatchWidget={getState:function(d){var s=parent.charmKit.saved(' + w.id + ');return s?JSON.parse(JSON.stringify(s)):d;},setState:function(s){parent.charmKit.save(' + w.id + ',s);}};<\/script>';
+  return '<script>window.hatchWidget={getState:function(d){parent.charmKit.started(' + w.id + ',d);var s=parent.charmKit.saved(' + w.id + ');return s?JSON.parse(JSON.stringify(s)):d;},setState:function(s){parent.charmKit.save(' + w.id + ',s);}};<\/script>';
 }
 
 function render(seed) {
@@ -74,8 +74,8 @@ function render(seed) {
     var fit = function () { f.style.height = Math.ceil(doc.documentElement.scrollHeight) + 'px'; place(); };
     fit();
     new ResizeObserver(fit).observe(doc.body);
-    f.contentWindow.addEventListener('error', function (e) { report([{ msg: 'In the widget: ' + e.message }], [], true); });
-    document.body.dataset.ready = '1';
+    f.contentWindow.addEventListener('error', function (e) { report([{ msg: 'In the widget: ' + e.message }], [], true); document.body.dataset.errors = (document.body.dataset.errors || '') + e.message + '\n'; });
+    if (widget.taps) tapThrough(f, w, widget.taps.slice()); else document.body.dataset.ready = '1';
   };
   w.frame = f;
   widgets.push(w);
@@ -89,6 +89,24 @@ function place() {
   var at = widget && widget.scroll;
   chat.scrollTop = at === 'top' ? 0 : chat.scrollHeight;
   document.body.dataset.tall = chat.scrollHeight > chat.clientHeight + 1 ? '1' : '0';
+}
+
+/* A flow step taps the widget the way a thumb would, one control at a time, then writes down the state it saved. */
+function tapThrough(f, w, taps) {
+  var missing = [];
+  var next = function () {
+    if (!taps.length) {
+      document.body.dataset.missing = JSON.stringify(missing);
+      document.body.dataset.state = JSON.stringify(w.state || w.start || {});
+      document.body.dataset.ready = '1';
+      place();
+      return;
+    }
+    var sel = taps.shift(), el = f.contentDocument.querySelector(sel);
+    if (el) el.click(); else missing.push(sel);
+    setTimeout(next, 250);
+  };
+  setTimeout(next, 250);
 }
 
 function reset() {
@@ -116,6 +134,8 @@ function showState() {
 /* What an agent driving the page with Playwright reads and calls. */
 window.charmKit = {
   saved: function (id) { return widgets[id] && widgets[id].state; },
+  /* The state a widget starts from, defaults and seed together, as it asks Muse for its saved state. */
+  started: function (id, d) { if (widgets[id] && d) widgets[id].start = JSON.parse(JSON.stringify(d)); },
   save: function (id, s) { widgets[id].state = JSON.parse(JSON.stringify(s)); showState(); },
   state: function () { var w = widgets[widgets.length - 1]; return w ? w.state : null; },
   frame: function (i) { var w = widgets[i == null ? widgets.length - 1 : i]; return w && w.frame; },

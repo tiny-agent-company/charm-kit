@@ -119,6 +119,29 @@ A widget can be in more than one state: nothing added, one added, waiting on you
 When it looks right, `charm-kit template product-list.html` prints what your MCP server hands its agent: the slots in capitals, one row to copy, and the rest on one line. `--into SKILL.md --name product-list` puts it into your skill between two marker lines and adds a hash, so a test on your side can tell if someone edits the copy by hand. `--check` tells you when the copy is out of date.
 
 
+## Test a whole conversation
+
+A real conversation is more than one widget. The person taps a few things, says something to Muse, and your agent shows the next widget, seeded from what the last one saved. A flow file plays that out on your computer, with no phone and no agent:
+
+```json
+{
+  "steps": [
+    { "widget": "product-list.html", "tap": ["[data-id=p2] button"], "expect": { "added": ["p2"] } },
+    { "say": "Add those to my cart.", "widget": "cart.html", "data": "cart.sample.json", "expect": { "lines": 1 } }
+  ]
+}
+```
+
+```console
+$ charm-kit flow shopping.flow.json
+ok   01-product-list  shopping-flow/01-product-list.png
+  You say: "Add those to my cart."
+ok   02-cart  shopping-flow/02-cart.png
+Every step passed.
+```
+
+Each step names a widget, the data your agent would fill it with, the state it starts from, the controls to tap (CSS selectors, in order), and the state it should have saved. `carry` copies keys from the last widget's state into the next one, the way your agent seeds a new turn. A step fails on a wrong state, on a tap that finds nothing to press, or on an error in the widget, and `flow` exits with 1, so it runs in CI. Look at the pictures too: a passing state doesn't prove the screen fits.
+
 ## Who uses it
 
 | Project | By | What it uses |
@@ -193,11 +216,13 @@ charm-kit template FILE            print what an agent fills in, slots in CAPITA
 charm-kit preview FILE [--port N]  live preview that reloads when you save
 charm-kit shot FILE [-o OUT.png]   screenshot on the Charm's screen
       [--state JSON] [--phone]     start from a state, or use the phone's width
+charm-kit flow FILE.flow.json      play a conversation turn by turn: taps, saved state, a picture per step
+      [-o DIR] [--phone]
 charm-kit gallery [-o DIR]         render the gallery boards as PNGs
 charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone over adb
 ```
 
-There are no dependencies. `shot` and `gallery` use Chrome or Chromium; set `CHROME` to pick one. The GIFs in the gallery need ffmpeg.
+There are no dependencies. `shot`, `flow` and `gallery` use Chrome or Chromium; set `CHROME` to pick one. The GIFs in the gallery need ffmpeg.
 
 ## Contributing
 

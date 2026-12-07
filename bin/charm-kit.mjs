@@ -20,6 +20,8 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
         [--state JSON] [--phone]   start from a state, or use the phone's width
   charm-kit gallery [-o DIR]         render the component gallery as PNGs (default: gallery/)
   charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone (adb)
+  charm-kit flow FILE.flow.json      play a conversation: each widget, its taps and the state
+        [-o DIR] [--phone]           it should save, with a picture of every step
   charm-kit phone say|read|shot|doctor
 
 Agents: read AGENTS.md first.`;
@@ -107,6 +109,16 @@ async function main() {
     print(b.errors, 'error');
     const plan = shotPlan(file, { state: f.state ? JSON.parse(f.state) : null, states: statesFor(file), out: f.out, phone: f.phone });
     for (const p of plan) console.log((p.name ? p.name + ': ' : '') + shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm' }).join('\n  then the bottom: '));
+  } else if (cmd === 'flow') {
+    const { playFlow } = await import('../lib/flow.mjs');
+    const r = playFlow(file, { out: f.out, phone: f.phone });
+    for (const st of r.steps) {
+      if (st.say) console.log('  You say: "' + st.say + '"');
+      console.log((st.problems.length ? 'FAIL ' : 'ok   ') + st.name + '  ' + st.pictures.join('  '));
+      for (const p of st.problems) console.log('       ' + p);
+    }
+    console.log(r.ok ? 'Every step passed. Pictures are in ' + r.dir : 'Some steps failed. Pictures are in ' + r.dir);
+    process.exitCode = r.ok ? 0 : 1;
   } else if (cmd === 'gallery') {
     const { gallery } = await import('../lib/gallery.mjs');
     for (const p of gallery(f.out || 'gallery')) console.log(p);

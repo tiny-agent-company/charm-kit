@@ -30,6 +30,23 @@ Two things matter more here than anywhere:
 - Write every `<img>` in the markup. Muse won't show a photo a script creates.
 - Keep the script short and leave the rows in the markup. The agent writes the whole widget out every turn, so every byte costs.
 
+## Test a whole flow
+
+When a widget is one turn of a conversation, test the conversation, not just the widget. Write `NAME.flow.json`:
+
+| Field | What it does |
+|---|---|
+| `widget` | the widget file for this turn, relative to the flow file |
+| `data` | what your agent fills its slots with: a file name or the object itself |
+| `state` | the state the widget starts from, as `CK_SEED` |
+| `carry` | `{ "to": "from" }`: copy keys of the last widget's saved state into this one's |
+| `tap` | CSS selectors to press, in order, 250 ms apart |
+| `expect` | keys the saved state must hold afterwards, compared exactly |
+| `say` | what the person says to Muse before this turn; printed, not checked |
+| `name` | names the step's pictures |
+
+`charm-kit flow NAME.flow.json` plays every step, writes a picture of each (two for a widget taller than the screen) and exits with 1 when any step fails. It stands in for Muse and your agent: it never calls your tools. To test with them, give each step the data your tools returned in a real run.
+
 ## Rules `check` enforces
 
 Errors stop the build:

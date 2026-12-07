@@ -19,8 +19,9 @@ Sources: [.maintainers/sources/quotes.md](.maintainers/sources/quotes.md).
 2. Decide what kind of information the screen carries, and pick its component from [skills/show](skills/show/SKILL.md). Never draw from memory.
 3. `charm-kit check widget.html` until it reports no errors.
 4. `charm-kit shot widget.html` and look at the picture, using the list below. `charm-kit preview widget.html` to tap through it.
-5. `charm-kit build widget.html > widget.txt`, then follow [skills/deliver-to-muse](skills/deliver-to-muse/SKILL.md).
-6. If your agent fills the widget in every turn, give it slots and hand your MCP server `charm-kit template widget.html` instead. [skills/build-widget](skills/build-widget/SKILL.md) has the how.
+5. If the widget is one turn of a longer conversation, write a `.flow.json` that taps through it and the widgets around it, and run `charm-kit flow` until every step passes and every picture passes the list below.
+6. `charm-kit build widget.html > widget.txt`, then follow [skills/deliver-to-muse](skills/deliver-to-muse/SKILL.md).
+7. If your agent fills the widget in every turn, give it slots and hand your MCP server `charm-kit template widget.html` instead. [skills/build-widget](skills/build-widget/SKILL.md) has the how.
 
 ## What to look for in the picture
 

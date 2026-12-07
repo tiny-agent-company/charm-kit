@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "name": "browse and add the mug",
+      "widget": "shop.html",
+      "state": { "i": 2 },
+      "tap": [".ck-bar .ck-btn"],
+      "expect": { "step": "browse", "added": ["mug"] }
+    },
+    {
+      "name": "checkout",
+      "say": "That's it, let's check out.",
+      "widget": "shop.html",
+      "state": { "step": "checkout" },
+      "carry": { "added": "added" },
+      "expect": { "step": "checkout", "added": ["mug"] }
+    }
+  ]
+}
