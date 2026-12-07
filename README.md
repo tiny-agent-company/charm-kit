@@ -83,7 +83,7 @@ Then attach `widget.txt` (the file itself) to a Muse message that says: "Render 
 
 ## Working with your agent
 
-Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want, in your own words — for example, "a widget that shows my next three meetings". The agent reads [AGENTS.md](AGENTS.md), loads the skills it needs, picks components from the codebook, and keeps running `check` and `shot` until the screen looks right.
+Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want, in your own words — for example, "a widget that shows my next three meetings". The agent reads [AGENTS.md](AGENTS.md), loads the skills it needs, picks components from the codebook, and keeps running `check` and `shot` until every screen fits the Charm, reads at arm's length, and shows what you asked for. [AGENTS.md](AGENTS.md#what-to-look-for-in-the-picture) has the full list it checks.
 
 These are the skills it uses:
 
@@ -110,7 +110,12 @@ To try it, put sample data next to the widget (`product-list.sample.json`). `pre
 
 When it looks right, `charm-kit template product-list.html` prints what your MCP server hands its agent: the slots in capitals, one row to copy, and the rest on one line. `--into SKILL.md --name product-list` puts it into your skill between two marker lines and adds a hash, so a test on your side can tell if someone edits the copy by hand. `--check` tells you when the copy is out of date.
 
-`examples/product-list.html` is a real example. OpenCommerce's shopping skill ships it exactly as built here. When we find a Muse quirk while building it, we fix it in the kit, so you don't run into the same problem.
+
+## Who uses it
+
+[OpenCommerce](https://opencommerce.sh) shows shopping results on the Charm with `examples/product-list.html`. Its shopping skill ships that file exactly as built here: the skill's copy is written by `charm-kit template`, and a test on their side fails if the copy drifts from this file. When we find a Muse quirk while building it, we fix it in the kit, so you don't run into the same problem.
+
+OpenCommerce is made by the team at [tiny-agent-company](https://github.com/tiny-agent-company).
 
 ## The components
 

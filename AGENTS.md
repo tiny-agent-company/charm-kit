@@ -18,9 +18,19 @@ Sources: [.maintainers/sources/quotes.md](.maintainers/sources/quotes.md).
 1. Start from `examples/hello.html`. Put `<!-- charm-kit -->` where the kit goes.
 2. Decide what kind of information the screen carries, and pick its component from [skills/show](skills/show/SKILL.md). Never draw from memory.
 3. `charm-kit check widget.html` until it reports no errors.
-4. `charm-kit shot widget.html` and look at the picture. `charm-kit preview widget.html` to tap through it.
+4. `charm-kit shot widget.html` and look at the picture, using the list below. `charm-kit preview widget.html` to tap through it.
 5. `charm-kit build widget.html > widget.txt`, then follow [skills/deliver-to-muse](skills/deliver-to-muse/SKILL.md).
 6. If your agent fills the widget in every turn, give it slots and hand your MCP server `charm-kit template widget.html` instead. [skills/build-widget](skills/build-widget/SKILL.md) has the how.
+
+## What to look for in the picture
+
+A widget is done when every screen it can show passes all of these. Say which screens you looked at.
+
+- **Fits.** Nothing is cut off on the Charm's 300 px screen, and nothing sits in the corners or under the camera notch. The main action shows without scrolling. A widget that scrolls does so on purpose, and its buttons stay reachable.
+- **Reads.** Text uses the kit's four sizes, never smaller than `ck-cue`'s 13 px, and no line runs past the edge or into the next.
+- **Complete.** Every state the widget can be in is drawn, not just the first: empty, chosen, waiting on the person, done. Seed each one with `--state` and look at each picture.
+- **Honest.** Photos load. Every status reads by its shape with the color off. A screen that waits on the person says so in one line, with the one thing to do.
+- **Asked for.** It shows what the person asked for, and nothing they didn't.
 
 ## Rules for every task
 
