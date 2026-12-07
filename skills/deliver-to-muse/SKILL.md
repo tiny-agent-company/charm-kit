@@ -10,9 +10,11 @@ Everything before this step runs on the developer's computer. Nothing leaves it 
 ## Hand it over
 
 1. `charm-kit build widget.html > widget.txt`. The file is one line of ASCII.
-2. The developer gives Muse the file, or pastes the line, with this message:
+2. The developer attaches `widget.txt` (the file itself) to a Muse message that says:
 
    > Render this as an inline HTML widget, exactly as written. Change nothing.
+
+   When you ask the developer to do this, name the file and say to attach it: "Attach widget.txt (the file) to your Muse message." Don't write "the file or paste it" or "the widget": they read as an invitation to copy the text.
 
 3. The widget shows in the chat on the phone and on the Charm. Muse renders it as written only if nothing was retyped: never type a widget through a keyboard, since autocorrect changes code.
 

@@ -79,13 +79,11 @@ $ charm-kit preview widget.html
 $ charm-kit build widget.html > widget.txt
 ```
 
-Then send `widget.txt` to Muse and say: "Render this as an inline HTML widget, exactly as written. Change nothing." It will show up on your phone and your Charm.
-
-Please attach the file or paste it — don't retype it. Autocorrect can change the code without you noticing.
+Then attach `widget.txt` (the file itself) to a Muse message that says: "Render this as an inline HTML widget, exactly as written. Change nothing." It shows up on your phone and your Charm. Don't copy the text out of the file and type it in, since autocorrect mangles code.
 
 ## Working with your agent
 
-You don't need to do this on your own. Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want, in your own words — for example, "a widget that shows my next three meetings". The agent reads [AGENTS.md](AGENTS.md), loads the skills it needs, picks components from the codebook, and keeps running `check` and `shot` until the screen looks right.
+Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want, in your own words — for example, "a widget that shows my next three meetings". The agent reads [AGENTS.md](AGENTS.md), loads the skills it needs, picks components from the codebook, and keeps running `check` and `shot` until the screen looks right.
 
 These are the skills it uses:
 

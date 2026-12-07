@@ -10,7 +10,7 @@ Seen on a real Charm and a Pixel 9 running the Muse app, December 2026. Add a li
 | Some retailer image URLs show as broken in the widget. | Use the image's CDN URL, not the product page's, and check it with `charm-kit check`. |
 | `navigator.vibrate` returns `true` but nothing vibrates. | Treat haptics as a bonus; always show the change on screen. |
 | Muse's `--hatch-widget-border` is nearly black, so borders vanish. | Use `--ck-line`. |
-| Typing a widget into Muse's chat through a keyboard corrupts it: autocorrect and capitals. | Hand Muse a file, or paste the built line. |
+| Typing a widget into Muse's chat through a keyboard corrupts it: autocorrect and capitals. | Attach `widget.txt` itself to the Muse message. |
 | Muse cannot change a widget already in the chat. Widgets stack. | One widget per turn, seeded with state (`docs/state.md`). |
 | The Charm only lights up for messages Muse sends on its own, such as a scheduled message. A reply to the user doesn't wake it. | To be told when something is ready, ask Muse to message you when it is. |
 | Android's WebView repaints a light widget darker unless the widget says it draws its own dark look: a yellow field turned olive and its dark text light (Pixel 9, 2026-12-07). | `kit.css` sets `:root{color-scheme:dark}`. Keep it in any CSS that replaces the kit's. |
