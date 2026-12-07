@@ -101,6 +101,8 @@
 .ck-mark.running .ck-dot{animation:ck-pulse 1.6s ease-in-out infinite;transform-origin:center}
 @keyframes ck-pulse{50%{opacity:.35}}
 .ck-status{display:flex;align-items:center;gap:8px}
+/* A text link that opens a page, the second action beside a button or the one action on a status. 44 px tall to tap. */
+.ck-link{display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;font-size:13px;font-weight:600;color:var(--ck-accent);text-decoration:none}
 
 /* An older widget of the same list */
 .ck.ck-stale{opacity:.5;pointer-events:none}

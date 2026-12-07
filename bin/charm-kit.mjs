@@ -78,7 +78,7 @@ async function main() {
   const file = f._[0];
 
   if (cmd === 'check') {
-    const b = build(load(file));
+    const b = build(load(file, f.data));
     print(b.errors, 'error');
     print(b.warnings, 'warning');
     console.error(b.errors.length ? 'Fix the errors above.' : 'Passes. ' + (b.bytes / 1024).toFixed(1) + ' KB built.');
@@ -106,7 +106,7 @@ async function main() {
     load(file);
     preview(file, { port: f.port || 4567, seed: f.state ? JSON.parse(f.state) : null });
   } else if (cmd === 'shot') {
-    const b = build(load(file));
+    const b = build(load(file, f.data));
     print(b.errors, 'error');
     const plan = shotPlan(file, { state: f.state ? JSON.parse(f.state) : null, states: statesFor(file), out: f.out, phone: f.phone });
     for (const p of plan) console.log((p.name ? p.name + ': ' : '') + shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm' }).join('\n  then the bottom: '));

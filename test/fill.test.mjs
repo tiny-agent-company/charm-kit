@@ -89,3 +89,14 @@ test('on the Charm every widget keeps its last line clear of the bottom corners,
   const { leanKit } = await import('../lib/lean.mjs');
   assert.match(leanKit('<div class="ck"><p>last line</p></div>'), /\.ck-on-charm \.ck\{padding-bottom:24px\}/);
 });
+
+test('a widget is filled with the data given, not the sample', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ck-data-'));
+  writeFileSync(join(dir, 'w.html'), '<div>{{word}}</div>');
+  writeFileSync(join(dir, 'w.sample.json'), JSON.stringify({ word: 'sample' }));
+  const cli = fileURLToPath(new URL('../bin/charm-kit.mjs', import.meta.url));
+  const out = execFileSync(process.execPath, [cli, 'build', join(dir, 'w.html'), '--data', '{"word":"given"}'], { encoding: 'utf8' });
+  assert.match(out, /given/);
+  const res = execFileSync(process.execPath, [cli, 'check', join(dir, 'w.html'), '--data', '{"word":"$"}'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  assert.equal(typeof res, 'string');
+});
