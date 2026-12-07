@@ -33,11 +33,11 @@ var VIEWS = {
   change: function () { return '<p class="ck-cue">Coffee spend, last 8 weeks</p><p class="ck-row-flex"><span class="ck-amount">' + ck.money(4200) + '</span>' + ck.spark([30, 36, 28, 40, 38, 45, 39, 42]) + '</p>'; },
   status: function () {
     return ['waiting', 'running', 'held', 'done', 'failed'].map(function (s) {
-      var line = { waiting: 'Waiting for the store', running: 'Placing the order', held: 'Waiting on you: say yes', done: 'Order placed', failed: 'The store did not answer' }[s];
+      var line = { waiting: 'Waiting for the store', running: 'Placing the order', held: 'Waiting on you to approve', done: 'Order placed', failed: 'The store did not answer' }[s];
       return '<p class="ck-status">' + ck.mark(s) + '<span>' + line + '</span></p>';
     }).join('');
   },
-  approve: function () { return '<p class="ck-amount">' + ck.money(total) + '</p>' + rows(ITEMS.slice(0, 2)) + '<div class="ck-key"><span class="ck-cue">Say your passphrase, then</span><span class="ck-word">HARBOR</span></div>'; },
+  approve: function () { return '<p class="ck-amount">' + ck.money(total) + '</p>' + rows(ITEMS.slice(0, 2)) + '<div class="ck-bar"><button class="ck-btn">Approve</button></div>'; },
   loading: function () { return '<div class="ck-card"><div class="ck-art ck-skel"></div><div class="ck-skel" style="width:80%;height:18px"></div><div class="ck-skel" style="width:45%"></div></div>'; },
   empty: function () { return '<div class="ck-empty"><p>Nothing in your cart yet.</p><p class="ck-cue">Say what you are looking for.</p></div>'; },
   done: function () { return '<div class="ck-done">' + ck.check.replace('ck-check', 'ck-check') + '<p class="ck-title">Order placed</p><p class="ck-cue">' + ck.money(total) + ' at Example Store</p></div>'; }

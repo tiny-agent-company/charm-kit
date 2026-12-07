@@ -23,7 +23,7 @@ Before you write markup, say what kind of information the screen carries. The ta
 | `list` | a set to review, such as a cart | how many and the total | `ck-rows`, three rows at most | five rows at most |
 | `change` | one measure over time | the direction and the latest | `ck-spark` beside its last value | the same |
 | `status` | where a task stands | its state and the one action | `ck-mark` and one line | the same |
-| `approve` | one exact action waiting for a yes | the amount and the word to say | `ck-amount`, the `ck-rows` it covers, `ck-key` | the same |
+| `approve` | one exact action waiting for a yes | the amount and what it covers | `ck-amount`, the `ck-rows` it covers, one `ck-btn` | the same |
 | `done` | a finished action | what happened | `ck-done` | the same |
 
 When a support's limit is reached, the rest is one line, "and 4 more", and the person asks for them. Nothing is squeezed in.

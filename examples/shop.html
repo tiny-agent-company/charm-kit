@@ -1,5 +1,5 @@
 <!-- charm-kit -->
-<!-- A three-step shop: browse (which), check out (approve), done. Muse moves it between turns by seeding the next state. -->
+<!-- A three-step shop: browse (which), check out (approve), done. A cart longer than the screen scrolls. Muse moves it between turns by seeding the next state. -->
 <div class="ck" id="app"><p class="ck-banner">A newer screen is below.</p><div id="screen"></div></div>
 <script>
 var ITEMS = [
@@ -9,9 +9,7 @@ var ITEMS = [
   { id: 'kettle', name: 'Gooseneck kettle', store: 'Brew Supply', cents: 4900, hue: 280 },
   { id: 'beans', name: 'Whole bean coffee, 12 oz', store: 'Brew Supply', cents: 1700, hue: 15 }
 ];
-var WORDS = ['HARBOR', 'MAPLE', 'CEDAR', 'LANTERN', 'MEADOW', 'COMET', 'RIVER', 'ORBIT'];
-
-var S = ck.state({ turn: 1, listId: 'shop-demo', step: 'browse', i: 0, added: [], key: '', keyFor: 0 });
+var S = ck.state({ turn: 1, listId: 'shop-demo', step: 'browse', i: 0, added: [] });
 ck.turns(S.listId);
 
 function item(id) { return ITEMS.filter(function (it) { return it.id === id; })[0]; }
@@ -23,12 +21,6 @@ function stores() {
 }
 function art(hue) {
   return '<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="34" y="18" width="52" height="54" rx="10" fill="hsl(' + hue + ' 70% 55%)"/><rect x="46" y="30" width="28" height="30" rx="6" fill="var(--ck-tile)"/></svg>';
-}
-/* The key word is bound to the amount: a new total gets a new word. */
-function keyFor(amount) {
-  if (S.key && S.keyFor === amount) { return S.key; }
-  var w = WORDS[(amount / 100 + S.added.length * 7) % WORDS.length | 0];
-  return w;
 }
 
 var VIEWS = {
@@ -46,16 +38,15 @@ var VIEWS = {
     if (!S.added.length) {
       return '<div class="ck-empty"><p>Nothing to check out.</p></div><div class="ck-bar"><button class="ck-btn" id="back">Keep browsing</button></div>';
     }
-    var list = S.added.slice(0, 2).map(function (id) {
+    var list = S.added.map(function (id) {
       var it = item(id);
       return '<div class="ck-row"><div class="ck-grow"><p class="ck-name">' + ck.esc(it.name) + '</p><div class="ck-sub"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div>' +
         '<button class="ck-x" data-rm="' + it.id + '" aria-label="Remove ' + ck.esc(it.name) + '">&times;</button></div>';
     }).join('');
-    /* The count beside the total names the rows that don't fit, so no "and N more" line. */
+    /* Every row is listed; a long cart scrolls the chat like any tall message. */
     return '<div class="ck-row-flex"><p class="ck-amount ck-grow">' + ck.money(t) + '</p><p class="ck-cue">' + S.added.length + (S.added.length === 1 ? ' item' : ' items') + (stores().length > 1 ? ', ' + stores().length + ' stores' : '') + '</p></div>' +
       '<div class="ck-rows">' + list + '</div>' +
-      '<div class="ck-key"><span class="ck-cue">Say your passphrase, then</span><span class="ck-word">' + keyFor(t) + '</span></div>' +
-      '<div class="ck-bar"><button class="ck-btn ck-quiet" id="back">Browse</button></div>';
+      '<div class="ck-bar"><button class="ck-btn ck-quiet" id="back">Browse</button><button class="ck-btn" id="buy">Buy</button></div>';
   },
   done: function () {
     return '<div class="ck-done">' + ck.check + '<p class="ck-title">Preview only</p><p class="ck-cue">Nothing was ordered. ' + ck.money(total()) + '</p></div>' +
@@ -84,15 +75,14 @@ function draw(S) {
       ck.set({ added: list, i: c.index() });
     };
   }
-  on('go', function () { var t = total(); ck.set({ step: 'checkout', key: keyFor(t), keyFor: t }); });
+  on('go', function () { ck.set({ step: 'checkout' }); });
+  on('buy', function () { ck.buzz([14, 50, 28]); ck.set({ step: 'done' }); });
   on('back', function () { ck.set({ step: 'browse' }); });
-  on('again', function () { ck.set({ step: 'browse', added: [], i: 0, key: '', keyFor: 0 }); });
+  on('again', function () { ck.set({ step: 'browse', added: [], i: 0 }); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-rm]'), function (b) {
     b.onclick = function () {
       var list = S.added.filter(function (id) { return id !== b.getAttribute('data-rm'); });
-      ck.set({ added: list, key: '', keyFor: 0 });
-      var t = total();
-      ck.set({ key: keyFor(t), keyFor: t });
+      ck.set({ added: list });
     };
   });
 }

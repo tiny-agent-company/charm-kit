@@ -23,7 +23,7 @@ Nothing leaves your computer until you hand the finished widget to your own Muse
 | `breathe.html` | box breathing: a CSS orb, with the words kept in time by the clock |
 | `agent.html` | an agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
 | `glance.html` | one label, one big value, one line, an optional trend: weather, steps, the next meeting |
-| `shop.html` | a shopping tool's flow: browse, a cart waiting for a spoken yes, done |
+| `shop.html` | a shopping flow: browse, a cart that scrolls when it runs long, done |
 | `hello.html` | the smallest useful widget; copy it to start |
 
 ## Your first five minutes
@@ -80,12 +80,16 @@ $ npx charm-kit shot examples/components.html --state '{"show":"approve"}'
 | `list` | `ck-rows` | a set to review, such as a cart |
 | `change` | `ck-spark` | one measure over time, word-sized |
 | `status` | `ck-mark` | where a task stands, read by shape |
-| `approve` | `ck-amount`, `ck-rows`, `ck-key` | one action waiting for a spoken yes |
+| `approve` | `ck-amount`, `ck-rows`, `ck-btn` | one action waiting for the user's yes |
 | `done` | `ck-done` | a finished action |
 
 `examples/shop.html` puts several in one flow across Muse's turns: browse, check out, done.
 
 ![A flow across turns, step by step](gallery/flow.png)
+
+A widget taller than the screen scrolls like any message in the chat, so a long cart needs no "and N more" line. In the animation below the gray dot is a finger, drawn as Android's Show taps option draws it.
+
+![Scroll and touch: a finger scrolls a cart and buys, swipes a carousel and adds, and answers an agent](gallery/touch.gif)
 
 ## Fields
 
@@ -103,6 +107,7 @@ Every picture here is rendered from the real components, so it shows exactly wha
 | [examples](gallery/examples.png) | what you can build: clock, timer, breathe, agent, glance, cart |
 | [fields](gallery/fields.png) | the six field colors |
 | [motion](gallery/motion.gif) | drift and breathe, as a GIF (needs ffmpeg) |
+| [touch](gallery/touch.gif) | a finger scrolls, swipes and taps, as a GIF (needs ffmpeg) |
 | [flow](gallery/flow.png) | one flow across turns, step by step |
 | [states](gallery/states.png) | loading, empty, an older turn beside the newer one |
 | [widths](gallery/widths.png) | one widget on the Charm and in the phone app |

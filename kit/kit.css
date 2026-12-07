@@ -71,9 +71,6 @@
 .ck-row .ck-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-row .ck-sub{font-size:13px;color:var(--ck-muted);display:flex;justify-content:space-between;gap:8px}
 
-/* Key word: a word the user says to approve */
-.ck-key{border-radius:var(--ck-r);box-shadow:inset 0 0 0 1px var(--ck-line);padding:6px 12px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ck-word{font-size:22px;font-weight:700;letter-spacing:.08em;color:var(--ck-accent)}
 
 /* Loading */
 .ck-skel{border-radius:8px;background:linear-gradient(90deg,var(--ck-surface) 25%,var(--ck-line) 50%,var(--ck-surface) 75%);background-size:300% 100%;animation:ck-sweep 1.4s linear infinite;min-height:14px}
@@ -117,7 +114,7 @@
 .ck.ck-field::before,.ck.ck-field::after{content:"";position:absolute;z-index:-1;pointer-events:none}
 .ck.ck-field::before{inset:0;background:var(--ck-bg)}
 .ck.ck-field::after{inset:-35%;background:var(--ck-glow,none);opacity:.85}
-.ck-field .ck-rows,.ck-field .ck-key{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ck-field .ck-rows{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .ck-field .ck-btn.ck-quiet{background:var(--ck-surface);color:var(--ck-text)}
 .ck-dusk{--ck-ink:#3b1a4a;--ck-bg:linear-gradient(160deg,#5b2a86,#b23a7a 55%,#f06a4a);--ck-glow:radial-gradient(circle at 70% 30%,rgba(255,190,120,.55),transparent 40%),radial-gradient(circle at 25% 75%,rgba(120,90,255,.5),transparent 45%)}
 .ck-sea{--ck-ink:#06324a;--ck-bg:linear-gradient(160deg,#04395e,#0a7aa6 55%,#3ec6c0);--ck-glow:radial-gradient(circle at 30% 30%,rgba(120,240,255,.45),transparent 40%),radial-gradient(circle at 75% 80%,rgba(40,90,255,.45),transparent 45%)}
