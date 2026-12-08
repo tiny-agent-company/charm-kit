@@ -9,7 +9,7 @@ Build widgets for the Meta Muse Charm.
 
 > **Early alpha.** Charm Kit is young and changes often: how a widget looks or builds can change between releases.
 
-![A focus timer, the weather and a network, as Muse draws them on a Charm with the kit](gallery/motion.gif)
+![A focus timer, the weather and a network, as Muse draws them on a Charm with the kit](gallery/charm.gif)
 
 A widget is a small HTML card Muse draws in its chat: a timer, the weather at a glance, a cart, or the one question an agent needs you to answer. The Charm shows Muse's main chat, so the widget shows there too, and in the Muse app.
 
