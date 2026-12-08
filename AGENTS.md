@@ -27,7 +27,7 @@ Sources: [.maintainers/sources/quotes.md](.maintainers/sources/quotes.md).
 
 A widget is done when every screen it can show passes all of these. Say which screens you looked at.
 
-- **Fits.** Nothing is cut off on the Charm's 225 px widget, and nothing sits in the corners or under the camera notch. The main action shows without scrolling. A widget that scrolls does so on purpose, and its buttons stay reachable. `shot` takes such a widget from the top, then again from the bottom, so look at both.
+- **Fits.** Nothing is cut off on the Charm's 225 px widget, and nothing sits in the corners or under the camera notch. The main action shows without scrolling. A widget that scrolls does so on purpose, and its buttons stay reachable. `shot` takes such a widget from the top, then again from the bottom, so look at both. `shot` also warns when the Charm's rounded edge or camera notch hides text, a line or a fill: move it in or drop it until the warning is gone.
 - **Reads.** Text uses the kit's four sizes, never smaller than `ck-cue`'s 13 px, and no line runs past the edge or into the next.
 - **Complete.** Every state the widget can be in is drawn, not just the first: empty, chosen, waiting on the person, done. List them in `widget.states.json` next to the widget, and `shot` takes one picture of each.
 - **Honest.** Photos load. Every status reads by its shape with the color off. A screen that waits on the person says so in one line, with the one thing to do.
@@ -36,7 +36,7 @@ A widget is done when every screen it can show passes all of these. Say which sc
 ## Rules for every task
 
 1. **Only what Muse accepts.** No network, no storage, no `<form>`, no `$` in code. [skills/build-widget](skills/build-widget/SKILL.md) has the list, and `check` enforces it.
-2. **State is the truth.** Every screen is drawn from one state object, saved through `ck.set`. A tap changes the widget and nothing else, and on the Charm the change lasts only while the widget is open. Anything that has to happen or last goes through Muse, as an options row under the widget or in the person's words ([state](skills/state/SKILL.md), "On the Charm").
+2. **State is the truth.** Every screen is drawn from one state object, saved through `ck.set`. A tap changes the widget and nothing else, and on the Charm the change lasts only while the widget is open. Anything that has to happen or last goes through Muse, in the person's words: number the rows they act on and let them say "add 2" ([state](skills/state/SKILL.md), "On the Charm").
 3. **Show by the codebook.** The kind of information picks the component. A new kind is added to the codebook before any widget shows it.
 4. **Shape first, color second.** Every status reads by its shape alone. Color repeats it and never carries it.
 5. **Each widget stands alone.** Muse renders a new widget every turn. Seeded with any state, a widget draws the right screen at once.
