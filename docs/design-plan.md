@@ -10,7 +10,7 @@ It has three goals:
 
 ## How work lands
 
-Design work goes into the `design` branch, never straight into `main`. Each change is its own pull request into `design`, and it shows the result: the emulator before and after, and the real Charm for anything visible. `design` goes into `main` only when the maintainer has checked the whole of it and says to merge.
+Each change is its own pull request into `main`, and it shows the result: the emulator before and after, and the real Charm for anything visible. A pull request merges once the maintainer has looked at that result and says it is right.
 
 ## Stage 1: the emulator matches the Charm
 
