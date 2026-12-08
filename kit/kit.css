@@ -212,7 +212,7 @@ body{margin:0;padding:0}
 .ck-stack{display:grid;place-items:center}.ck-stack>*{grid-area:1/1}
 
 /* Big type for a field: a clock, a count, a word. */
-.ck-display{font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.ck-display{font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ck-eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ck-muted)}
 .ck-center{align-items:center;justify-content:center;text-align:center}
 .ck-fill{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}

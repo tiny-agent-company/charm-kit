@@ -299,5 +299,32 @@ var ck = (function () {
     return n;
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more };
+  /* A big number stays on one line: when its text is wider than its line, as "1:13 AM" was on a Charm (2026-12-08), its
+     type steps down until it fits, never below 24 px. It runs by itself on every change to the page. */
+  function fit() {
+    [].forEach.call(document.querySelectorAll('.ck-display'), function (el) {
+      el.style.fontSize = '';
+      /* A centred column sizes the number to its text, so the room is the parent's width, not the number's own. */
+      var box = el.parentNode, cs = getComputedStyle(box);
+      var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (!room) { return; }
+      var size = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > room + 1 && size > 24) { size -= 2; el.style.fontSize = size + 'px'; }
+    });
+  }
+  if (typeof MutationObserver === 'function') {
+    var fitting = 0;
+    var watchFit = function () {
+      new MutationObserver(function () {
+        if (fitting) { return; }
+        fitting = setTimeout(function () { fit(); fitting = 0; }, 0);
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+      fit();
+      addEventListener('load', fit);
+      addEventListener('resize', fit);
+    };
+    if (document.body) { watchFit(); } else { document.addEventListener('DOMContentLoaded', watchFit); }
+  }
+
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more, fit: fit };
 })();
