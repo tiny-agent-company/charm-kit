@@ -114,13 +114,13 @@
   --ck-text:#fff;--ck-muted:rgba(255,255,255,.74);--ck-surface:rgba(255,255,255,.14);--ck-tile:rgba(0,0,0,.16);
   --ck-line:rgba(255,255,255,.24);--ck-accent:#fff;--ck-on-accent:var(--ck-ink,#111);--ck-focus:#fff}
 .ck.ck-field::before,.ck.ck-field::after{content:"";position:absolute;z-index:-1;pointer-events:none}
-/* A domed crystal over the field, like the glass of a Junghans Max Bill: the edge darkens all the way round where the
-   dome curves away, a bright rim catches the light, a broad soft reflection lies across the upper slope and a faint glint
+/* A domed crystal over the field, like the glass of a Junghans Max Bill: a thin shade runs all the way round where the
+   dome curves away (kept light: a deep one darkened the field's corners on a Charm), a bright rim catches the light, a broad soft reflection lies across the upper slope and a faint glint
    sits low on the far side. The centre stays clear. It sits above the field's content, as a crystal sits above the dial. */
 .ck.ck-field{background:var(--ck-bg)}
 .ck.ck-field::before{inset:0;z-index:1;border-radius:inherit;
   background:radial-gradient(62% 24% at 46% 13%,#fff4,#fff0 72%),radial-gradient(34% 12% at 66% 90%,#fff2,#fff0 75%);
-  box-shadow:inset 0 0 0 1px #fff3,inset 0 3px 5px -2px #fff6,inset 0 0 9px 1px #0004,inset 0 0 30px 6px #0003}
+  box-shadow:inset 0 0 0 1px #fff3,inset 0 3px 5px -2px #fff5,inset 0 0 6px #0003}
 .ck-field .ck-btn{box-shadow:inset 0 0 0 1px #fff3}
 .ck.ck-field::after{inset:-35%;background:var(--ck-glow,none);opacity:.85}
 .ck-field .ck-rows{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -134,7 +134,7 @@
    gives 349 px. So the Charm's rules key on the widget's own width, with no class or script, and switch on by themselves.
    The camera notch cuts 21 px into the top centre and the corners curve in about 19 px, so content keeps clear of both. */
 @media (max-width:260px){
-.ck{padding-top:22px;padding-bottom:19px;gap:8px;min-height:100vh;justify-content:safe center}
+.ck{padding-top:22px;padding-bottom:19px;gap:8px;min-height:max(100vh,100vw);justify-content:safe center}
 /* Above: the widget fills its box, and what is shorter than the box sits in the middle of it, not at the top. */
 /* A product's picture leaves room for its name, store and price on one screen. */
 .ck-art{max-height:76px}
@@ -162,7 +162,9 @@ body{margin:0;padding:0}
    corner-shape where the browser has it and a 28% radius where not, so it fills the screen to its edge. examples/calibrate.html
    set it on a Charm, 2026-12-07: at exponent 4 a line along the box's edge showed all the way round, evenly through the corners. */
 /* A field that fits holds still: the page under it does not bounce when a finger drags it. */
-.ck.ck-field{border-radius:28%;min-height:100vh;padding:22px 19px 19px}
+/* Muse sizes a widget's page to its content, so 100vh alone left a short widget's field half the screen (a weather
+   glance on a Charm, 2026-12-07). The box is square, so its width sets the height too. */
+.ck.ck-field{border-radius:28%;min-height:max(100vh,100vw);padding:22px 19px 19px}
 :has(>.ck-field){overscroll-behavior:none}
 @supports (corner-shape:superellipse(2)){.ck.ck-field,.ck.ck-field::before{border-radius:50%;corner-shape:superellipse(2)}}
 /* ck-edge: a box that runs edge to edge, such as a list in a card. Its first and last lines meet the curved corners, so
