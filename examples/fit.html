@@ -1,0 +1,25 @@
+<!-- charm-kit -->
+<!-- Fit shows why a field scrolls on the screen it is drawn on. It reads the window's height, what 100vh comes to, the
+     field's height and the page's, and names the part that reaches lowest. Every number should read 225 on a Charm. -->
+<div class="ck ck-field ck-sea" id="app"></div>
+<script>
+function vh() {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:absolute;visibility:hidden;height:100vh';
+  document.body.appendChild(d);
+  var v = d.getBoundingClientRect().height;
+  d.remove();
+  return v;
+}
+
+function draw() {
+  var app = document.getElementById('app');
+  var page = document.scrollingElement.scrollHeight;
+  app.innerHTML = '<div class="ck-label">Fit</div>' +
+    '<div class="ck-values"><span><b>' + innerHeight + '</b>window</span><span><b>' + Math.round(vh() * 10) / 10 + '</b>100vh</span></div>' +
+    '<div class="ck-values"><span><b>' + Math.round(app.getBoundingClientRect().height * 10) / 10 + '</b>field</span><span><b>' + page + '</b>page</span></div>';
+}
+
+draw();
+addEventListener('resize', draw);
+</script>
