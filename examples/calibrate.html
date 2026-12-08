@@ -1,44 +1,46 @@
 <!-- charm-kit -->
-<!-- Calibrate the field's outline against the screen it is drawn on. Size pulls the color in from the edge, 1 px a tap;
-     Shape sets how square the corners are, as a superellipse exponent. Pull it in until a border shows, even the border
-     with Shape, then step Size back until it is gone. Notch sets the width of a thin line drawn round the camera notch:
-     widen it until the line just hugs the notch's edge. Ask Muse "What is the widget's state?" to read the numbers. -->
-<div id="field" class="cal-field" aria-hidden="true"></div>
-<svg id="notch" class="cal-notch" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+<!-- Calibrate the field's outline against the screen it is drawn on. A bright line runs along the outline. Shape sets how
+     square its corners are, as a superellipse exponent: too square and the screen clips the line's corners off, too round
+     and they pull away from the edge. Inset pulls the line in from the widget's edge, 1 px a tap. Notch sizes a line
+     traced round the camera notch, placed against the screen's top edge 4 px above the widget. Even the line all the way
+     round, then ask Muse "What is the widget's state?" to read the numbers. -->
+<svg id="lines" class="cal-lines" aria-hidden="true"><path id="edge" fill="rgba(217,70,28,.25)" stroke="currentColor" stroke-width="2"/><path id="notch" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
 <div class="ck" id="app"></div>
 <script>
 var S = ck.state({ shape: 3.5, inset: 0, notch: 51 });
+var NOTCH = 'M0.0 0.0L1.5 0.5L3.0 1.2L4.5 2.2L5.9 4.2L7.4 7.2L8.9 10.9L10.4 14.0L11.9 16.4L13.4 18.3L14.9 19.9L16.4 21.2L17.8 22.3L19.3 23.3L20.8 24.1L22.3 24.8L23.8 25.5L25.3 26.0L26.8 26.4L28.2 26.7L29.7 26.9L31.2 27.2L32.7 27.2L34.2 27.2L35.7 26.9L37.2 26.7L38.6 26.4L40.1 26.0L41.6 25.5L43.1 24.8L44.6 24.1L46.1 23.3L47.6 22.3L49.1 21.2L50.5 19.9L52.0 18.3L53.5 16.4L55.0 14.0L56.5 10.9L58.0 7.2L59.5 4.2L60.9 2.2L62.4 1.2L63.9 0.5L65.4 0.0Z';
 
 function outline(n, inset) {
-  var w = innerWidth - 2 * inset, h = innerHeight - 2 * inset, p = [];
-  for (var i = 0; i < 96; i++) {
-    var t = 2 * Math.PI * i / 96, c = Math.cos(t), s = Math.sin(t);
+  var w = innerWidth - 2 * inset, h = innerHeight - 2 * inset, d = '';
+  for (var i = 0; i < 120; i++) {
+    var t = 2 * Math.PI * i / 120, c = Math.cos(t), s = Math.sin(t);
     var x = Math.sign(c) * Math.pow(Math.abs(c), 2 / n), y = Math.sign(s) * Math.pow(Math.abs(s), 2 / n);
-    p.push((inset + w / 2 * (1 + x)).toFixed(1) + 'px ' + (inset + h / 2 * (1 + y)).toFixed(1) + 'px');
+    d += (i ? 'L' : 'M') + (inset + w / 2 * (1 + x)).toFixed(1) + ' ' + (inset + h / 2 * (1 + y)).toFixed(1);
   }
-  return 'polygon(' + p.join(',') + ')';
+  return d + 'Z';
 }
 
 function row(label, key, value) {
-  return '<div class="ck-row cal-row"><button class="ck-btn ck-quiet" data-k="' + key + '" data-d="-1">−</button>' +
-    '<span class="ck-grow cal-value"><b>' + value + '</b><span class="ck-cue">' + label + '</span></span>' +
-    '<button class="ck-btn ck-quiet" data-k="' + key + '" data-d="1">+</button></div>';
+  return '<div class="cal-row"><button class="cal-btn" data-k="' + key + '" data-d="-1">−</button>' +
+    '<span class="cal-value"><b>' + value + '</b> ' + label + '</span>' +
+    '<button class="cal-btn" data-k="' + key + '" data-d="1">+</button></div>';
 }
 
 function draw() {
-  document.getElementById('field').style.clipPath = outline(S.shape, S.inset);
-  /* The notch's line: a half ellipse at the top centre, as deep as the kit's notch is for its width (21.7 by 50.8). */
-  var w = S.notch, d = w * 21.7 / 50.8, svg = document.getElementById('notch');
-  svg.setAttribute('width', innerWidth); svg.setAttribute('height', Math.ceil(d) + 4);
-  var cx = innerWidth / 2;
-  svg.firstChild.setAttribute('d', 'M' + (cx - w / 2) + ' 0 A' + (w / 2) + ' ' + d + ' 0 0 0 ' + (cx + w / 2) + ' 0');
-  document.getElementById('app').innerHTML = row('shape', 'shape', S.shape.toFixed(2)) + row('inset px', 'inset', S.inset) + row('notch px', 'notch', S.notch);
+  var svg = document.getElementById('lines'), W = innerWidth, H = innerHeight;
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  document.getElementById('edge').setAttribute('d', outline(S.shape, S.inset + 1));
+  /* The traced notch is 65.4 by 28 for 50.8 px of width; the screen's top edge is 4 px above the widget's. */
+  var k = S.notch / 50.8, n = document.getElementById('notch');
+  n.setAttribute('d', NOTCH);
+  n.setAttribute('transform', 'translate(' + (W / 2 - 65.4 * k / 2) + ' -4) scale(' + k + ')');
+  n.setAttribute('stroke-width', 1.5 / k);
+  document.getElementById('app').innerHTML = row('shape', 'shape', S.shape.toFixed(2)) + row('inset', 'inset', S.inset) + row('notch', 'notch', S.notch);
   Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (b) {
     b.onclick = function () {
-      var k = b.getAttribute('data-k'), d = Number(b.getAttribute('data-d'));
-      var next = {};
-      if (k === 'shape') next.shape = Math.min(8, Math.max(2, Math.round((S.shape + d * 0.25) * 100) / 100));
-      else if (k === 'inset') next.inset = Math.min(16, Math.max(0, S.inset + d));
+      var key = b.getAttribute('data-k'), d = Number(b.getAttribute('data-d')), next = {};
+      if (key === 'shape') next.shape = Math.min(8, Math.max(2, Math.round((S.shape + d * 0.1) * 100) / 100));
+      else if (key === 'inset') next.inset = Math.min(16, Math.max(0, S.inset + d));
       else next.notch = Math.min(80, Math.max(30, S.notch + d));
       ck.set(next);
     };
@@ -48,12 +50,10 @@ function draw() {
 ck.on(draw);
 </script>
 <style>
-.cal-field{position:fixed;inset:0;z-index:0;background:linear-gradient(160deg,#7a1d0c,#d9461c 55%,#ffa23a)}
-.cal-row{gap:8px;align-items:center;padding:3px 0;border:0}
-.cal-row .ck-btn{min-width:56px;flex:none}
-.cal-value{white-space:nowrap;display:flex;flex-direction:column;align-items:center;color:var(--ck-text)}
-.cal-notch{position:fixed;left:0;top:0;z-index:2;color:var(--ck-text);pointer-events:none}
-.cal-value b{font-size:22px;line-height:1}
-.cal-row .ck-btn{min-height:44px}
-#app{gap:4px;position:relative;z-index:1}
+.cal-lines{position:fixed;left:0;top:0;color:var(--ck-text);pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;gap:6px;align-items:center}
+.cal-row{display:flex;align-items:center;gap:8px}
+.cal-btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--ck-surface);color:var(--ck-text);font-size:20px}
+.cal-value{min-width:72px;text-align:center;white-space:nowrap;color:var(--ck-muted);font-size:13px}
+.cal-value b{color:var(--ck-text);font-size:18px}
 </style>
