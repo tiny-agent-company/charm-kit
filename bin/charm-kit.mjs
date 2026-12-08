@@ -26,15 +26,6 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
   charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone (adb)
   charm-kit flow FILE.flow.json      play a conversation: each widget, its taps and the state
         [-o DIR] [--phone]           it should save, with a picture of every step
-  charm-kit serve                    the kit as an MCP tool server over stdio: guide, codebook, check, build
-  charm-kit serve DIR|REPO           your widgets as an MCP server Muse connects to: list_widgets, show_widget
-        [--ref REF]                  a branch, tag or commit of a repository (default: its HEAD)
-        [--port N] [--host H]        where to listen (default: $PORT or 8787, on 127.0.0.1)
-        [--cert F --key F]           serve HTTPS with this certificate
-        [--behind-https]             your host serves HTTPS in front of this server
-        [--public-url URL]           print the message to paste into Muse for this address
-        [--no-token]                 serve with no token (default: CHARM_KIT_TOKEN, else one kept in ~/.config/charm-kit)
-  charm-kit connect URL [--name N]   print the message to paste into Muse to add your widget server
   charm-kit phone say|read|shot|doctor
 
 Agents: read AGENTS.md first.`;
@@ -152,6 +143,8 @@ async function main() {
       console.log((p.name ? p.name + ': ' : '') + shots.join('\n  then the bottom: '));
       for (const c of shots.clipped) console.log('  warning: the Charm\'s rounded edge or camera notch hides ' + c + '. Move it in, or drop the line or fill there.');
     }
+  } else if ((cmd === 'serve' || cmd === 'connect') && process.env.CHARM_KIT_SERVE !== '1') {
+    throw new Error(cmd + ' is not available yet.');
   } else if (cmd === 'serve') {
     const { serve, serveWidgets } = await import('../lib/serve.mjs');
     if (!file) return serve();

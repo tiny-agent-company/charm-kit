@@ -55,10 +55,6 @@ These are the skills it uses:
 | [state](../skills/state/SKILL.md) | Keeping state through taps, reloads, and Muse's turns |
 | [deliver-to-muse](../skills/deliver-to-muse/SKILL.md) | Handing a widget to Muse and hearing back |
 
-### As a tool server
-
-Any agent that takes MCP tool servers can build with the kit without opening this folder. Add a server whose command is `charm-kit serve`. It offers four tools: `guide` (the rules, read first), `codebook`, `check` and `build`. It stores nothing between calls.
-
 ## Commands
 
 Here is everything `charm-kit` can do:
@@ -78,10 +74,6 @@ charm-kit shot FILE [-o OUT.png]   screenshot on the Charm's screen
 charm-kit flow FILE.flow.json      play a conversation turn by turn: taps, saved state, a picture per step
       [-o DIR] [--phone]
 charm-kit gallery [-o DIR]         render the gallery boards as PNGs
-charm-kit serve                    the kit as an MCP tool server over stdio: guide, codebook, check, build
-charm-kit serve DIR|REPO           your widgets as an MCP server Muse connects to: list_widgets, show_widget
-      [--ref REF] [--port N] [--host H] [--cert F --key F] [--behind-https] [--public-url URL] [--no-token]
-charm-kit connect URL [--name N]   print the message to paste into Muse to add your widget server
 charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone over adb
 ```
 

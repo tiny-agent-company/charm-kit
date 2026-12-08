@@ -30,6 +30,15 @@ Then ask, on the Charm, in the app, or anywhere you talk to Muse:
 
 Muse writes the widget in its own workspace, checks it with `charm-kit build`, and shows it. Nothing runs on your computer.
 
+### What setup does in Muse's workspace
+
+Muse has a workspace of its own, a folder it can run commands in. Setup changes two things there and nothing else:
+
+- **A copy of the kit** in `~/workspace/charm-kit`: the commands, the components and the rules for agents. It is a plain git checkout, so "update Charm Kit" makes Muse run `git pull` in it.
+- **A lasting rule** in Muse's memory: build every Charm widget with that copy and show it with `widget.create_html_widget`.
+
+Your widgets live in `~/workspace/widgets`, one file each. Setup adds no connector, so Charm Kit doesn't appear in Muse's list of connectors. To undo it, ask Muse to delete `~/workspace/charm-kit` and forget the Charm Kit rule.
+
 ## Two ways to use it
 
 ### A. Muse builds the widget
@@ -54,8 +63,6 @@ The secret stays in Muse's connector. A widget holds no token and calls no serve
 - **A server you control.** Build the widget with the kit, then `charm-kit bundle widget.html --out widget.mjs` writes a module with no imports. Your tool calls `fill(data)` and returns the result as `widget.html`. Muse passes it to `widget.create_html_widget` unchanged. See [docs/mcp-servers.md](docs/mcp-servers.md).
 - **A server you can only connect to.** Ask Muse for a widget that shows what one of its connectors returns, such as "show my open tickets as a widget". Muse calls the tool and builds the widget the same way as in A.
 
-To try the pattern before you touch your own server, `charm-kit serve ./widgets` is a ready-made MCP server that answers with the widgets in a folder or a git repository. See [docs/serve.md](docs/serve.md).
-
 Writing a server's widgets is work for your computer and a coding agent, such as Claude Code or Codex: see [docs/build-on-your-computer.md](docs/build-on-your-computer.md).
 
 ## Documentation
@@ -65,7 +72,6 @@ Writing a server's widgets is work for your computer and a coding agent, such as
 | [The screen](docs/screen.md) | The Charm's 233 px screen, the 225 px widget box, the notch, the corners, touch and type |
 | [Components](docs/components.md) | Every component, the examples to copy, the field colors and the gallery |
 | [Widgets from an MCP server](docs/mcp-servers.md) | Slots, `template`, `bundle`, and testing a whole conversation with `flow` |
-| [charm-kit serve](docs/serve.md) | The ready-made widget server, its token and how to host it |
 | [Build on your computer](docs/build-on-your-computer.md) | Install, your first widget, working with a coding agent, and every command |
 
 ## Who uses it
