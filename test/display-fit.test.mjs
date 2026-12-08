@@ -22,8 +22,8 @@ function measure(widget) {
   throw new Error('Chrome could not lay out the page');
 }
 
-test('a time too wide for the Charm stays on one line, in smaller type', { skip: noChrome }, () => {
-  const fit = measure('<!-- charm-kit --><div class="ck ck-field ck-night"><div class="ck-fill"><p class="ck-eyebrow">Tokyo</p><p class="ck-display">1:13 AM</p></div></div>');
+test('a time too wide for the Charm in any font stays on one line, in smaller type', { skip: noChrome }, () => {
+  const fit = measure('<!-- charm-kit --><div class="ck ck-field ck-night"><div class="ck-fill"><p class="ck-eyebrow">Tokyo</p><p class="ck-display">12:45:30 PM</p></div></div>');
   assert.ok(fit.height <= fit.size * 1.1, 'the time took ' + fit.height + ' px at ' + fit.size + ' px type');
   assert.ok(fit.size < 56 && fit.size >= 24, 'type is ' + fit.size + ' px');
 });
