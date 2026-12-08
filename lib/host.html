@@ -99,8 +99,8 @@ function place() {
 }
 
 /* What the Charm's screen hides: anything the widget paints, text or a visible line or fill, past the screen's rounded
-   edge or under the camera notch, in what shows whole: a row the list scrolls half off the screen, or into the bottom corners of a widget that scrolls, is read once it scrolls in; what stays pinned there is read where it sits. The screen is 233 px with a superellipse edge of exponent 3.5;
-   the widget's box sits 4 px in. The notch is 51 px wide and 21 px deep at the top centre. */
+   edge or under the camera notch, in what shows whole: a row the list scrolls half off the screen, or into the bottom corners of a widget that scrolls, is read once it scrolls in; what stays pinned there is read where it sits. The screen is 233 px and the widget's box sits 4 px
+   in; what shows of it is a superellipse of exponent 4 over the box. The notch is 54 px wide and 23 px deep at the top centre. */
 function clipped(f) {
   var dev = document.getElementById('device').getBoundingClientRect(), box = f.getBoundingClientRect();
   var doc = f.contentDocument, win = f.contentWindow, half = 116.5, out = [];
@@ -109,8 +109,8 @@ function clipped(f) {
   var hidden = function (x, y) {
     if (scrolls && y > win.innerHeight - 40 && !pinned(el0)) return false;
     var sx = box.left - dev.left + x, sy = box.top - dev.top + y;
-    if (sy < 21.7 && Math.abs(sx - half) < 25.4) return true;
-    return Math.pow(Math.abs(sx - half) / half, 3.5) + Math.pow(Math.abs(sy - half) / half, 3.5) > 1;
+    if (sy < 23.1 && Math.abs(sx - half) < 27) return true;
+    return Math.pow(Math.abs(sx - half) / 112.5, 4) + Math.pow(Math.abs(sy - half) / 112.5, 4) > 1;
   };
   var shows = function (r) { return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= win.innerHeight && r.left >= 0 && r.right <= win.innerWidth; };
   var seenEl = function (el) { for (; el && el !== doc.body; el = el.parentElement) { var c = win.getComputedStyle(el); if (c.visibility === 'hidden' || c.opacity === '0' || c.display === 'none') return false; } return true; };

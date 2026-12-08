@@ -6,7 +6,7 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 - `charm-kit muse` prints the message that sets Muse up to build Charm widgets in its own workspace. Day one now needs only a Charm and a Muse account: no computer, server or tunnel.
 - The README opens with that path, and the install moves after it for building on your own computer.
-- On the Charm a field takes the screen's own outline, a superellipse with exponent 3.5, so it fills the screen to its edge. It replaces the 28% round corner, which left a thin ring at the corners.
+- On the Charm a field takes the screen's own outline, a superellipse with exponent 4 measured on a Charm, so it fills the screen to its edge. A browser without `corner-shape` keeps the 28% round corner.
 - `examples/calibrate.html` checks a field's outline, its inset and the camera notch against your own Charm with taps on the widget.
 - The README's screen section and `gallery/screen.png` say that Muse draws the ring and no widget paints there.
 
