@@ -13,6 +13,7 @@ function vh() {
 }
 
 function draw() {
+  if (!document.scrollingElement) return;
   var app = document.getElementById('app');
   var page = document.scrollingElement.scrollHeight;
   app.innerHTML = '<div class="ck-label">Fit</div>' +
@@ -35,5 +36,5 @@ function below() {
 }
 
 draw();
-addEventListener('resize', draw);
+window.addEventListener('resize', draw);
 </script>
