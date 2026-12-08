@@ -82,7 +82,7 @@ Warnings, fix them unless you have a reason:
 
 ## The kit in a widget
 
-`ck.state`, `ck.set`, `ck.on`, `ck.turns`, `ck.money`, `ck.esc`, `ck.carousel`, `ck.spark`, `ck.mark`, `ck.buzz`, `ck.wave`, `ck.rhythm`, `ck.check`. Each is described where it is used: [show](../show/SKILL.md) for components, [state](../state/SKILL.md) for state and turns.
+`ck.state`, `ck.set`, `ck.on`, `ck.turns`, `ck.money`, `ck.esc`, `ck.carousel`, `ck.deck`, `ck.spark`, `ck.mark`, `ck.buzz`, `ck.wave`, `ck.rhythm`, `ck.check`. Each is described where it is used: [show](../show/SKILL.md) for components, [state](../state/SKILL.md) for state and turns.
 
 ## References
 

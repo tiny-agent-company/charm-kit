@@ -8,7 +8,7 @@ A widget is a small HTML card Muse draws in its chat: a timer, the weather at a 
 
 ## What's in it
 
-- **Components** sized for the Charm's 225 px widget box: amounts, cards, lists, status marks, buttons and full-screen color fields. See [docs/components.md](docs/components.md).
+- **Components** sized for the Charm's 225 px widget box: amounts, cards, lists, a deck of cards to swipe through, status marks, buttons and full-screen color fields. See [docs/components.md](docs/components.md).
 - **The Charm's own screen.** A field takes the screen's outline, measured on a Charm, under a domed crystal like a fine watch's glass: the edge darkens all the way round and a soft reflection lies across the top.
 - **Haptics you write as math or music.** `ck.wave` shapes a vibration with any curve, and `ck.rhythm` plays one from a line of notes.
 - **An emulator.** `charm-kit emulator widget.html` runs a widget on an Android emulator shaped like the Charm, inside the page Muse builds round it, and shows each save. `--ask "Make me a timer"` first plays the ask spoken to the Charm, for a demo. See [docs/build-on-your-computer.md](docs/build-on-your-computer.md).
@@ -34,7 +34,7 @@ Then say it to your Charm, in your own words. Typing it in the Muse app works to
 A widget can show live data from anything Muse can reach: its own tools, such as the weather, or any connector you've added. Muse fills the widget in when it shows it, with the time it read the data.
 
 - "Show the weather here on my Charm, big. Tap for tomorrow." Muse reads the weather itself.
-- "Show my Tailscale devices on my Charm, one at a time, with how many are online. Tap for the next." Needs the Tailscale connector.
+- "What's on my Tailscale network?" A deck of your devices: swipe through them, tap one for its details. Needs the Tailscale connector.
 - "Show my open pull requests on my Charm, the oldest first." Needs the GitHub connector.
 - "Show what's next on my calendar today, with a countdown." Needs your calendar connected.
 - "Refresh my weather widget every morning." Muse shows it again with the new numbers each day.

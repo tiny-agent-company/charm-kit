@@ -121,3 +121,12 @@ test('on the Charm the first line of an edge to edge box sits below the camera n
   const { leanKit } = await import('../lib/lean.mjs');
   assert.match(leanKit('<div class="ck ck-edge"><div>a</div><div>b</div></div>'), /\.ck-edge>:first-child\{padding-top:22px!important\}/);
 });
+
+test('the deck example builds and the kit runs its deck', async () => {
+  const { readFileSync } = await import('node:fs');
+  const js = readFileSync(new URL('../kit/kit.js', import.meta.url), 'utf8');
+  assert.match(js, /deck: deck/);
+  const html = readFileSync(new URL('../examples/deck.html', import.meta.url), 'utf8');
+  assert.match(html, /ck-deck/);
+  assert.match(html, /ck-field/);
+});

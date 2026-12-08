@@ -1,0 +1,33 @@
+<!-- charm-kit -->
+<!-- A deck: a set you look through one at a time. Swipe left for the next card, right to go back, tap to unfold details.
+     Here the devices on a network, the way an agent fills it from a connector it read this turn. -->
+<div class="ck ck-field ck-night" id="app"></div>
+<script>
+var S = ck.state({
+  at: 0,
+  read: '9:12 pm',
+  items: [
+    { name: 'studio-mac', line: '100.64.0.11', more: 'macOS · online now' },
+    { name: 'laptop', line: '100.64.0.12', more: 'macOS · seen 2 min ago' },
+    { name: 'pixel', line: '100.64.0.13', more: 'Android · online now' },
+    { name: 'build-box', line: '100.64.0.14', more: 'Linux · seen 3 h ago' }
+  ]
+});
+
+function draw(S) {
+  var n = S.items.length;
+  document.getElementById('app').innerHTML =
+    '<p class="ck-cue">Network · ' + n + ' devices</p>' +
+    '<div class="ck-deck" id="deck">' + S.items.map(function (d, k) {
+      return '<article class="ck-dcard">' +
+        '<p class="ck-title">' + ck.esc(d.name) + '</p>' +
+        '<p class="ck-cue"><span>' + ck.esc(d.line) + '</span><span>' + (k + 1) + ' of ' + n + '</span></p>' +
+        '<div class="ck-open-part"><div><p class="ck-cue">' + ck.esc(d.more) + '</p></div></div>' +
+      '</article>';
+    }).join('') + '</div>' +
+    '<p class="ck-cue">As of ' + ck.esc(S.read) + '</p>';
+  ck.deck(document.getElementById('deck'), { index: S.at, onChange: function (i) { S.at = i; } });
+}
+
+ck.on(draw);
+</script>
