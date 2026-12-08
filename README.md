@@ -30,7 +30,7 @@ The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. 
 
 ## Day one: Muse builds your widgets
 
-Paste this message into a new Muse chat. It's what `charm-kit muse` prints.
+Paste this message into Muse's main chat, because the Charm shows the main chat. It's what `charm-kit muse` prints.
 
 ```text
 Set yourself up to build widgets for my Charm with Charm Kit. Be quick and quiet.
@@ -39,7 +39,7 @@ Set yourself up to build widgets for my Charm with Charm Kit. Be quick and quiet
 3. When both are done, answer in one line.
 ```
 
-Muse clones the kit into its workspace, saves a rule for building widgets, and answers in one line. Then ask in the same chat:
+Muse clones the kit into its workspace, saves a rule for building widgets, and answers in one line. Then ask in the main chat:
 
 - "Make me a 25 minute focus timer for my Charm." The widget shows on the Charm.
 - "Make it 50 minutes." The same widget comes back changed.
