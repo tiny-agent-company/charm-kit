@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- The copy of the kit Muse sets up keeps itself current: once a day, the first `charm-kit build` moves it to the newest release, then builds with it. It follows releases, never work in progress on main, leaves a developer's own checkout and a copy with changes of its own alone, and a build goes on with the copy it has when GitHub cannot be reached. `charm-kit update` does it at once.
+- Muse's copy of the kit includes `examples/`, so Muse can show an example as it is.
 - `check` refuses a Charm widget whose `.ck` root has no field, and one whose own style sets the root's height, width, padding, margin or corners, so every widget fills the screen the way the timer does. A widget that is not on a field says why in a `<!-- ck-no-field: reason -->` comment. `examples/hello.html`, where an agent starts, now sits on a field.
 - A deck's card follows the finger without dropping it, the card under it rises as it leaves, a quick flick is enough to move, and a card settles with a small bounce.
 

@@ -12,6 +12,8 @@ import { preview, shot, shotPlan } from '../lib/preview.mjs';
 const HELP = `charm-kit: build widgets for the Meta Muse Charm
 
   charm-kit muse [--repo URL]        print the message that sets Muse up to build widgets itself
+  charm-kit update                   move this copy of the kit to the newest release now
+                                     (build does it by itself once a day, in the copy Muse sets up)
   charm-kit check FILE               check a widget against Muse's rules
   charm-kit build FILE [-o OUT]      build the one-line widget Muse renders (stdout by default)
         [--data JSON]               fill a widget's {{slots}} (default: FILE.sample.json)
@@ -101,7 +103,22 @@ async function main() {
     print(b.warnings, 'warning');
     console.error(b.errors.length ? 'Fix the errors above.' : 'Passes. ' + (b.bytes / 1024).toFixed(1) + ' KB built.');
     process.exitCode = b.errors.length ? 1 : 0;
+  } else if (cmd === 'update') {
+    const { update } = await import('../lib/update.mjs');
+    const r = update(undefined, { force: true });
+    console.error(r.status === 'updated' ? 'Charm Kit updated to ' + r.version + '.' : r.status === 'current' ? 'Charm Kit ' + r.version + ' is the newest release.' : 'Charm Kit did not update: ' + r.reason + '.');
+    process.exitCode = r.status === 'failed' ? 1 : 0;
   } else if (cmd === 'build') {
+    // Once a day the first build moves Muse's copy of the kit to the newest release, then builds with it.
+    const { update } = await import('../lib/update.mjs');
+    const u = process.env.CHARM_KIT_UPDATED ? null : update();
+    if (u && u.status === 'updated') {
+      console.error('Charm Kit updated to ' + u.version + '.');
+      const { spawnSync } = await import('node:child_process');
+      const again = spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, CHARM_KIT_UPDATED: '1' } });
+      process.exitCode = again.status ?? 1;
+      return;
+    }
     const b = build(load(file, f.data));
     print(b.errors, 'error');
     print(b.warnings, 'warning');
