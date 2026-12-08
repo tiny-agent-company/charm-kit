@@ -41,7 +41,7 @@ Product photos often have a white background. Don't add a white plate behind the
 
 ## Fields
 
-A field puts color behind the whole widget: `class="ck ck-field ck-sea"`. Use one when the color carries meaning or mood, never as decoration on a list of products.
+A field puts color behind the whole widget: `class="ck ck-field ck-sea"`. On the Charm every widget sits on a field, picked by its subject: a timer on ember, weather on sea or dusk, a network or a night view on night, a done list on moss. A list of products with pictures is the one exception: the pictures carry the color.
 
 | Field | Mood | Good for |
 |---|---|---|
