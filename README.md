@@ -18,6 +18,8 @@ The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. 
 |---|---|
 | **Screen** | 233 × 233 CSS px at a pixel ratio of 2 (a 466 px panel) |
 | **Widget** | 225 × 225, 4 px in from each edge. It scrolls inside that box. |
+| **Ring** | Muse draws the 4 px round the box. No widget can paint there. |
+| **Corners** | A field curves its corners at 28%, so the ring stays even all the way round. The kit does it on the Charm by itself. |
 | **Phone app** | The same widget gets 349 px |
 | **Notch** | 51 px wide, 21 px deep, top centre |
 | **Clear space** | 22 px at the top, 19 px at the sides and bottom. The kit adds it on the Charm by itself. |
