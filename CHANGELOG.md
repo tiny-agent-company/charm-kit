@@ -4,6 +4,7 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- `charm-kit emulator FILE --ask "WORDS"` plays the ask spoken to the Charm before the widget, for demos. Each widget on the emulator keeps its own state.
 - `charm-kit emulator FILE` runs a widget on an Android emulator shaped like the Charm, with Muse's page round it, and shows each save. A vibration lights the screen's edge, so a recording shows it.
 - A field has a domed crystal over it: the edge darkens all the way round, a bright rim catches the light, and a soft reflection lies across the upper slope. Buttons over a field keep a fine rim.
 - `ck.wave` shapes a vibration with any curve and `ck.rhythm` writes one as music, so a new haptic pattern is one formula or one line of notes. `examples/haptics.html` plays six on the Charm.

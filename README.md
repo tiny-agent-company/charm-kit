@@ -2,7 +2,7 @@
 
 Build widgets for the Meta Muse Charm.
 
-![Fields in motion: color behind the widget, drifting and breathing](gallery/motion.gif)
+![Asking a Charm for a focus timer: the Charm listens, Muse builds the widget, and it starts](gallery/ask.gif)
 
 A widget is a small HTML card Muse draws in its chat: a timer, the weather at a glance, a cart, or the one question an agent needs you to answer. The Charm shows Muse's main chat, so the widget shows there too, and in the Muse app.
 
@@ -11,7 +11,7 @@ A widget is a small HTML card Muse draws in its chat: a timer, the weather at a 
 - **Components** sized for the Charm's 225 px widget box: amounts, cards, lists, status marks, buttons and full-screen color fields. See [docs/components.md](docs/components.md).
 - **The Charm's own screen.** A field takes the screen's outline, measured on a Charm, under a domed crystal like a fine watch's glass: the edge darkens all the way round and a soft reflection lies across the top.
 - **Haptics you write as math or music.** `ck.wave` shapes a vibration with any curve, and `ck.rhythm` plays one from a line of notes.
-- **An emulator.** `charm-kit emulator widget.html` runs a widget on an Android emulator shaped like the Charm, inside the page Muse builds round it, and shows each save. See [docs/build-on-your-computer.md](docs/build-on-your-computer.md).
+- **An emulator.** `charm-kit emulator widget.html` runs a widget on an Android emulator shaped like the Charm, inside the page Muse builds round it, and shows each save. `--ask "Make me a timer"` first plays the ask spoken to the Charm, for a demo. See [docs/build-on-your-computer.md](docs/build-on-your-computer.md).
 - **Design validation.** `charm-kit build` checks every widget against Muse's limits and the Charm's screen before it is shown, and prints the one line Muse renders. A widget that fails never reaches the Charm.
 - **Rules for agents.** [AGENTS.md](AGENTS.md) tells any agent, Muse included, how to build a widget that fits and reads at arm's length.
 
@@ -26,7 +26,7 @@ Set yourself up to build widgets for my Charm with Charm Kit. Be quick and quiet
 3. When both are done, answer in one line.
 ```
 
-Then ask, on the Charm, in the app, or anywhere you talk to Muse:
+Then say it to your Charm, in your own words. Typing it in the Muse app works too.
 
 - "Make me a 25 minute focus timer for my Charm."
 - "Make it 50 minutes."

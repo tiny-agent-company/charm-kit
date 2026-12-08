@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { build, template, bundleModule } from '../lib/build.mjs';
 import { readWidget, fill, sampleFor, hasSlots, statesFor } from '../lib/slots.mjs';
 import { createHash } from 'node:crypto';
+import { basename } from 'node:path';
 
 const BUNDLE_TYPES = '// Made by charm-kit bundle.\nexport declare const source: string;\nexport declare function render(source: string, data: unknown): string;\nexport declare function fill(data: unknown): string;\n';
 import { preview, shot, shotPlan } from '../lib/preview.mjs';
@@ -20,6 +21,7 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
         [--check]                    fail if the doc's copy is out of date
   charm-kit preview FILE [--port N]  open a live preview that reloads when you save
   charm-kit emulator FILE            run the widget on the Charm's emulator (Android), and again each save
+        [--ask "WORDS"]              first play the ask spoken to the Charm, then the widget
   charm-kit shot FILE [-o OUT.png]   screenshot the widget on the Charm's screen,
                                      once per state in FILE.states.json if there is one
         [--state JSON] [--phone]   start from a state, or use the phone's width
@@ -42,6 +44,7 @@ function flags(argv) {
     else if (a === '-m' || a === '--message') out.message = argv[++i];
     else if (a === '--wait') out.wait = Number(argv[++i]);
     else if (a === '--data') out.data = argv[++i];
+    else if (a === '--ask') out.ask = argv[++i];
     else if (a === '--into') out.into = argv[++i];
     else if (a === '--name') out.name = argv[++i];
     else if (a === '--check') out.check = true;
@@ -192,7 +195,8 @@ async function main() {
       const b = build(load(file, f.data));
       print(b.errors, 'error');
       if (b.errors.length) return;
-      emu.show(b.html, { apk, tools, id });
+      emu.show(b.html, { apk, tools, id, ask: f.ask || '', name: basename(file) });
+      f.ask = '';
       console.error('Showing ' + file + ' on ' + id + '.');
     };
     send();
