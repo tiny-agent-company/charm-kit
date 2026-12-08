@@ -139,8 +139,9 @@ $ charm-kit serve https://github.com/you/widgets.git --ref main
 
 ### Host your own
 
-Muse reaches the server over HTTPS from the internet, and the server won't send anything in the clear over a network. Run it one of two ways:
+Muse reaches the server over HTTPS from the internet, and the server won't send anything in the clear over a network. Run it one of three ways:
 
+- **From your own computer, while you build.** Leave the server on `127.0.0.1` and open a tunnel that gives it an https address. `cloudflared tunnel --url http://localhost:8787` needs no account, and `ngrok http 8787` and `tailscale funnel 8787` work too. Stop the tunnel, and the server is private again.
 - **With your own certificate**, on any machine you can reach: `charm-kit serve ./widgets --host 0.0.0.0 --cert cert.pem --key key.pem`. `tailscale cert` or Let's Encrypt gives you one.
 - **Behind a host that serves HTTPS**, such as Fly.io, Render or Railway: `charm-kit serve ./widgets --host 0.0.0.0 --behind-https`. The port comes from `$PORT`. With your widgets in a repository, the host needs only this repository, Node 18 and git, and this start command: `node bin/charm-kit.mjs serve https://github.com/you/widgets.git --host 0.0.0.0 --behind-https`.
 
