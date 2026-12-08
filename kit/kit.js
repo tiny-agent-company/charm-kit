@@ -51,9 +51,48 @@ var ck = (function () {
     } catch (e) { return ((cents || 0) / 100).toFixed(2); }
   }
 
-  /* Ask for a vibration. Muse's iframe drops it today, so never rely on it. */
+  /* Play a vibration: ms, an on/off list in ms, or a pattern from wave or rhythm. The Charm plays it; the phone app's
+     iframe drops it, so never make a vibration the only feedback. */
   function buzz(pattern) {
     try { if (navigator.vibrate) { navigator.vibrate(pattern || 10); } } catch (e) { }
+  }
+
+  /* An on/off list that starts on, as navigator.vibrate reads it: each span joins the last when it is the same kind. */
+  function spans(list) {
+    var out = [];
+    list.forEach(function (x) {
+      var ms = Math.round(x[1]); if (ms <= 0) return;
+      var kind = out.length % 2 === 0 ? 1 : 0;
+      if (!out.length && !x[0]) out.push(0);
+      if (out.length && (out.length - 1) % 2 === (x[0] ? 0 : 1)) out[out.length - 1] += ms; else out.push(ms);
+    });
+    return out;
+  }
+
+  /* A vibration shaped by a curve. f(t) gives the strength from 0 to 1 as t runs from 0 to 1 over ms. The motor is only on
+     or off, so each frame runs it for the part of the frame the strength asks for. Math.sin(Math.PI * t) swells and
+     fades, 1 - t decays, and .5 + .5 * Math.sin(6 * Math.PI * t) pulses three times. Returns an on/off list for buzz. */
+  function wave(f, ms, frame) {
+    ms = ms || 600; frame = frame || 40;
+    var list = [], n = Math.max(1, Math.round(ms / frame));
+    for (var i = 0; i < n; i++) {
+      var on = Math.min(1, Math.max(0, +f((i + .5) / n) || 0)) * frame;
+      list.push([1, on], [0, frame - on]);
+    }
+    return spans(list);
+  }
+
+  /* A vibration written as music: w h q e s are whole, half, quarter, eighth and sixteenth notes, a dot adds half, and
+     r before one makes it a rest. 'q q e e h' at 120 beats a minute is a quick knock and a long hum. Each note rings
+     for four fifths of its length, so two in a row stay two. Returns an on/off list for buzz. */
+  function rhythm(notes, bpm) {
+    var beat = 60000 / (bpm || 120), len = { w: 4, h: 2, q: 1, e: .5, s: .25 }, list = [];
+    String(notes).trim().split(/\s+/).forEach(function (n) {
+      var m = /^(r?)([whqes])(\.?)/.exec(n); if (!m || m[0] !== n) return;
+      var d = len[m[2]] * beat * (m[3] ? 1.5 : 1);
+      if (m[1]) list.push([0, d]); else list.push([1, d * .8], [0, d * .2]);
+    });
+    return spans(list);
   }
 
   /* A swipeable list. opts: { auto: ms between moves, onChange: function (i) }. Returns { go, index, stop }. */
@@ -193,5 +232,5 @@ var ck = (function () {
     return n;
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, carousel: carousel, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more };
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, wave: wave, rhythm: rhythm, carousel: carousel, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more };
 })();
