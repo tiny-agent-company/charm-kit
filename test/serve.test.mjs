@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+// serve and connect are held back from the CLI until they are documented again.
+process.env.CHARM_KIT_SERVE = '1';
+
 // Talk to `charm-kit serve` the way an agent does: one JSON-RPC message per line over stdio.
 function session(messages) {
   return new Promise((resolve, reject) => {

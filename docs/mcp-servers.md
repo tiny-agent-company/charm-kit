@@ -1,0 +1,68 @@
+# Widgets from an MCP server
+
+How a server fills a widget with its own data, and how to test a whole conversation.
+
+## Widgets your agent fills in
+
+Most widgets are built once. Some need new data every turn — search results, a list of orders, and so on. For those, you write the widget with slots, and your agent fills them in each turn:
+
+```html
+<div class="h">{{title}}</div>
+<!-- ck-each products: One row per product. Copy the whole row for each product. -->
+<div class="w" data-id="{{product_id}}">{{name}} <!-- ck-if was_price_text --><s>{{was_price_text}}</s><!-- /ck-if --></div>
+<!-- /ck-each End of the row. -->
+```
+
+To try it, put sample data next to the widget (`product-list.sample.json`). `preview`, `shot`, and `build` will use it, so you can see the widget with real-looking data.
+
+A widget can be in more than one state: browsing, at checkout, done. List them in a states file next to it, and `shot` takes a picture of each one, so you see every screen and not just the first:
+
+```json
+{ "browse": { "step": "browse", "added": [] }, "checkout": { "step": "checkout", "added": ["cone", "mug"] } }
+```
+
+`charm-kit shot shop.html` then writes `shop-charm-browse.png` and `shop-charm-checkout.png`. `--state` still takes one picture of the state you give it.
+
+When it looks right, `charm-kit template product-list.html` prints what your MCP server hands its agent: the slots in capitals, one row to copy, and the rest on one line. `--into SKILL.md --name product-list` puts it into your skill between two marker lines and adds a hash, so a test on your side can tell if someone edits the copy by hand. `--check` tells you when the copy is out of date.
+
+## Serve your widget from your server
+
+A template in your skill reaches Muse only as fast as Muse refreshes its copy of the skill, and the agent still copies it by hand. If your MCP server already has the data, let the server fill the widget instead. Every result then carries the finished widget, and a change to it is live the moment you deploy.
+
+```console
+$ charm-kit bundle product-list.html --out server/product-list.widget.mjs
+Wrote server/product-list.widget.mjs, 5.4 KB.
+```
+
+The module has no imports, so your server doesn't need the kit installed:
+
+```js
+import { fill } from './product-list.widget.mjs';
+
+return { products, widget: { html: fill({ title: 'Pour-over coffee', products }) } };
+```
+
+`fill` escapes every value and turns it into the plain ASCII Muse accepts, so the result is the same as `build` makes from that data. Your skill then says one thing: pass `widget.html` to `widget.create_html_widget` as it is. Commit the module and add `charm-kit bundle product-list.html --out server/product-list.widget.mjs --check` to your tests, so a stale copy fails them.
+
+## Test a whole conversation
+
+A real conversation is more than one widget. The person taps a few things, says something to Muse, and your agent shows the next widget, seeded from what the last one saved. A flow file plays that out on your computer, with no phone and no agent:
+
+```json
+{
+  "steps": [
+    { "widget": "product-list.html" },
+    { "say": "Add the paper filters", "widget": "cart.html", "data": "cart.sample.json", "tap": [".ck-x"], "expect": { "removed": ["l1"] } }
+  ]
+}
+```
+
+```console
+$ charm-kit flow shopping.flow.json
+ok   01-product-list  shopping-flow/01-product-list.png
+  You say: "Add the paper filters"
+ok   02-cart  shopping-flow/02-cart.png
+Every step passed. Open shopping-flow/review.html to review it.
+```
+
+Each step names a widget, the data your agent would fill it with, the state it starts from, the controls to tap (CSS selectors, in order), and the state it should have saved. `carry` copies keys from the last widget's state into the next one, the way your agent seeds a new turn. A step fails on a wrong state, on a tap that finds nothing to press, or on an error in the widget, and `flow` exits with 1, so it runs in CI. `review.html` puts it all on one page for a person to read: what was said, each widget's pictures, what it saved, and what failed. Read the pictures too: a passing state doesn't prove the screen fits. You don't need a phone for any of it.

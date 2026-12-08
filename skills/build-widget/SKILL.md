@@ -23,7 +23,7 @@ ck.on(draw);
 
 ## Widgets the agent fills in
 
-If the agent writes fresh data into the widget every turn, use slots: `{{name}}` for a value, `<!-- ck-each list: what to copy -->` ... `<!-- /ck-each -->` for a repeated row, `<!-- ck-if field -->` ... `<!-- /ck-if -->` for a line that's only there sometimes. Keep sample data in `NAME.sample.json` beside the widget. `charm-kit template NAME.html` gives you what the agent copies. When the MCP server has the data itself, `charm-kit bundle NAME.html --out NAME.widget.mjs` is better: the server fills the widget and returns it, so the agent copies nothing and a change goes live on deploy (README, "Serve your widget from your server"). See `examples/product-list.html`.
+If the agent writes fresh data into the widget every turn, use slots: `{{name}}` for a value, `<!-- ck-each list: what to copy -->` ... `<!-- /ck-each -->` for a repeated row, `<!-- ck-if field -->` ... `<!-- /ck-if -->` for a line that's only there sometimes. Keep sample data in `NAME.sample.json` beside the widget. `charm-kit template NAME.html` gives you what the agent copies. When the MCP server has the data itself, `charm-kit bundle NAME.html --out NAME.widget.mjs` is better: the server fills the widget and returns it, so the agent copies nothing and a change goes live on deploy (docs/mcp-servers.md, "Serve your widget from your server"). See `examples/product-list.html`.
 
 Two things matter more here than anywhere:
 

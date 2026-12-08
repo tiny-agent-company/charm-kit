@@ -1,0 +1,80 @@
+# Build on your computer
+
+Install the kit when you write widgets or an MCP server with a coding agent, such as Claude Code or Codex. You need Node 18 or later, and Chrome or Chromium for `shot`, `flow` and `gallery`.
+
+## Install
+
+Charm Kit isn't on npm yet, so please grab it from here:
+
+```console
+$ git clone https://github.com/tiny-agent-company/charm-kit.git
+$ cd charm-kit
+$ npm link        # puts the charm-kit command on your PATH
+```
+
+You can then use `charm-kit` anywhere. Once it's on npm, `npx charm-kit` will work too.
+
+## Your first widget
+
+The process:
+
+```console
+# 1. Start from the example.
+$ cp examples/hello.html widget.html
+
+# 2. Check it against what Muse accepts.
+$ charm-kit check widget.html
+  Passes. 6.0 KB built.
+
+# 3. See it on the Charm's screen.
+$ charm-kit shot widget.html
+  widget-charm.png
+
+# 4. Tap through it. The page reloads when you save, and acts like Muse:
+#    same theme, same saved state, a fresh widget each turn.
+$ charm-kit preview widget.html
+  Preview of widget.html at http://127.0.0.1:4567/  (only this computer can open it)
+
+# 5. Build the one line Muse renders.
+$ charm-kit build widget.html > widget.txt
+```
+
+Then attach `widget.txt` (the file itself) to a Muse message that says: "Render this as an inline HTML widget, exactly as written. Change nothing." It shows up on your phone and your Charm. Don't copy the text out of the file and type it in, since autocorrect mangles code.
+
+## Working with your agent
+
+Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want, in your own words — for example, "a widget that shows my next three meetings". The agent reads [AGENTS.md](../AGENTS.md), loads the skills it needs, picks components from the codebook, and keeps running `check` and `shot` until every screen fits the Charm, reads at arm's length, and shows what you asked for. [AGENTS.md](../AGENTS.md#what-to-look-for-in-the-picture) has the full list it checks.
+
+These are the skills it uses:
+
+| Skill | What it covers |
+|---|---|
+| [build-widget](../skills/build-widget/SKILL.md) | The file, what Muse accepts, and what `check` enforces |
+| [show](../skills/show/SKILL.md) | The codebook: each kind of information, and its support on voice, the Charm, and the phone |
+| [design](../skills/design/SKILL.md) | The screen, color, type, touch, and motion |
+| [state](../skills/state/SKILL.md) | Keeping state through taps, reloads, and Muse's turns |
+| [deliver-to-muse](../skills/deliver-to-muse/SKILL.md) | Handing a widget to Muse and hearing back |
+
+## Commands
+
+Here is everything `charm-kit` can do:
+
+```
+charm-kit muse [--repo URL]        print the message that sets Muse up to build widgets itself
+charm-kit check FILE               check a widget against Muse's rules
+charm-kit build FILE [-o OUT]      build the one-line widget Muse renders
+      [--data JSON]                fill a widget's {{slots}} (default: FILE.sample.json)
+charm-kit template FILE            print what an agent fills in, slots in CAPITALS
+charm-kit bundle FILE --out F.mjs  write a module your server imports to fill the widget with live data
+      [--into DOC.md --name NAME]  write it into a doc between charm-kit markers
+      [--check]                    fail if the doc's copy is out of date
+charm-kit preview FILE [--port N]  live preview that reloads when you save
+charm-kit shot FILE [-o OUT.png]   screenshot on the Charm's screen
+      [--state JSON] [--phone]     start from a state, or use the phone's width
+charm-kit flow FILE.flow.json      play a conversation turn by turn: taps, saved state, a picture per step
+      [-o DIR] [--phone]
+charm-kit gallery [-o DIR]         render the gallery boards as PNGs
+charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone over adb
+```
+
+There are no dependencies. `shot`, `flow` and `gallery` use Chrome or Chromium; set `CHROME` to pick one. The GIFs in the gallery need ffmpeg.

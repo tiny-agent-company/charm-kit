@@ -7,6 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// serve and connect are held back from the CLI until they are documented again.
+process.env.CHARM_KIT_SERVE = '1';
+
 const CLI = fileURLToPath(new URL('../bin/charm-kit.mjs', import.meta.url));
 
 // A widget written from scratch, as someone new to the kit would write it.

@@ -1,0 +1,82 @@
+# Components
+
+The building blocks, the words the kit uses, the examples to copy, the field colors and the gallery that draws them all.
+
+## A few words you'll see
+
+We use a few terms throughout. Here they are, in plain language:
+
+- **Widget**: one small HTML file. Muse draws it in the chat, on your phone, and on the Charm.
+- **State**: what the widget remembers, like which items you tapped. Muse saves it and can read it.
+- **Turn**: each time Muse answers. A widget can't change once it's in the chat, so the next turn draws a fresh one.
+- **Seed**: the state a fresh widget starts from.
+- **Codebook**: a table that shows which component to use for which kind of information, so every widget reads the same way.
+- **Field**: a full-screen color behind a widget. It can also move, slowly.
+
+## What you can build
+
+![What you can build: a clock, a timer, breathing, an agent's question, a glance and a cart](../gallery/examples.png)
+
+The easiest way to start is to copy an example and make it your own:
+
+| Example | Shows |
+|---|---|
+| `clock.html` | A world clock that ticks with `ck.tick`; the city's time zone comes from the seed |
+| `timer.html` | A kitchen timer with `ck.ring`; the end time is saved, so a new turn keeps counting |
+| `breathe.html` | Box breathing: a CSS orb, with the words kept in time by the clock |
+| `agent.html` | An agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
+| `glance.html` | One label, one big value, one line, and an optional trend: weather, steps, the next meeting |
+| `shop.html` | A shopping flow: browse, a cart that scrolls when it runs long, done |
+| `product-list.html` | A list your agent fills in with live results every turn; opencommerce ships it as is |
+| `hello.html` | The smallest useful widget. Copy it to start |
+
+## The components
+
+These are the building blocks. `examples/components.html` draws every kind in the codebook, so you can see each one before you use it:
+
+```console
+$ charm-kit shot examples/components.html --state '{"show":"approve"}'
+```
+
+| Kind | Component | |
+|---|---|---|
+| `value` | `ck-amount` | One number, with a line of context |
+| `values` | `ck-values` | Two or three numbers read together |
+| `thing` | `ck-card` | One item to look at |
+| `which` | `ck-carousel` | A set to choose from; can move by itself until touched |
+| `list` | `ck-rows` | A set to review, such as a cart |
+| `change` | `ck-spark` | One measure over time, word-sized |
+| `status` | `ck-mark` | Where a task stands, read by shape |
+| `approve` | `ck-amount`, `ck-rows`, `ck-btn` | One action waiting for the user's yes |
+| `done` | `ck-done` | A finished action |
+
+`examples/shop.html` uses several of these in one flow across Muse's turns: browse, check out, done.
+
+![A flow across turns, step by step](../gallery/flow.png)
+
+On the Charm, a cart longer than the screen keeps the rows that fit and says the rest in one line: call `ck.more(rows)` once the rows are drawn, and it adds "and 2 more". In the animation below, the gray dot is a finger, drawn as Android's Show taps option draws it.
+
+![Touch: a finger buys from a cart, swipes a carousel and adds, and answers an agent](../gallery/touch.gif)
+
+## Fields
+
+To add color, put `ck-field` on the widget and pick one: `ck-sea`, `ck-moss`, `ck-ember`, `ck-night`, `ck-dusk`, or `ck-sun`. Text, rows, and buttons turn to glass over it. Add `ck-drift` or `ck-breathe` for slow motion. The motion stops if someone has asked for reduced motion.
+
+![Fields: six colors](../gallery/fields.png)
+
+## The gallery
+
+Every picture here is made from the real components, so it shows you exactly what a widget looks like. If you change something, `charm-kit gallery` draws them all again.
+
+| Board | Shows |
+|---|---|
+| [codebook](../gallery/codebook.png) | Each kind of information and its component |
+| [examples](../gallery/examples.png) | What you can build: clock, timer, breathing, agent, glance, cart |
+| [fields](../gallery/fields.png) | The six field colors |
+| [motion](../gallery/motion.gif) | Drift and breathe, as a GIF (needs ffmpeg) |
+| [touch](../gallery/touch.gif) | A finger scrolls, swipes and taps, as a GIF (needs ffmpeg) |
+| [flow](../gallery/flow.png) | One flow across turns, step by step |
+| [states](../gallery/states.png) | Loading, empty, an older turn beside the newer one |
+| [widths](../gallery/widths.png) | One widget on the Charm and in the phone app |
+| [screen](../gallery/screen.png) | One Charm, large: the screen, the widget box and the clear space |
+| [spec](../gallery/spec.png) | The screen, touch targets, color tokens, type and marks |
