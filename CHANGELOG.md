@@ -2,6 +2,11 @@
 
 Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can change how a widget looks or builds. Each version is a tag and a GitHub release.
 
+## Unreleased
+
+- A field's corners curve at 28% on the Charm, so the black ring Muse draws round the widget stays even all the way round. With square corners the screen clipped them and the ring vanished there.
+- The README's screen section and `gallery/screen.png` say that Muse draws the ring and no widget paints there.
+
 ## 0.4.1
 
 - `charm-kit connect URL`: prints the message you paste into Muse to add your widget server, with the token in the address, and the rule Muse keeps for showing a widget when you ask for one. No connector form.
