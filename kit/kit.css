@@ -127,7 +127,15 @@
    gives 349 px. So the Charm's rules key on the widget's own width, with no class or script, and switch on by themselves.
    The camera notch cuts 21 px into the top centre and the corners curve in about 19 px, so content keeps clear of both. */
 @media (max-width:260px){
-.ck{padding-top:22px;padding-bottom:19px;gap:8px}
+.ck{padding-top:22px;padding-bottom:19px;gap:8px;min-height:100vh;justify-content:safe center}
+/* Above: the widget fills its box, and what is shorter than the box sits in the middle of it, not at the top. */
+/* A product's picture leaves room for its name, store and price on one screen. */
+.ck-art{max-height:76px}
+.ck-card .ck-title{-webkit-line-clamp:1}
+.ck-carousel{gap:4px}
+.ck-carousel .ck-art{max-height:56px}
+.ck-bar>.ck-btn{padding:0 12px}
+
 .ck-display{font-size:44px}
 .ck-row-flex:has(>.ck-amount){flex-wrap:wrap;row-gap:0}
 .ck-row-flex>.ck-amount.ck-grow{flex-basis:auto}
@@ -140,7 +148,9 @@
 .ck-bar>.ck-btn{flex:1 0 auto}
 .ck:not(.ck-field) .ck-bar{position:sticky;bottom:0;z-index:1;padding:12px 5px 19px;margin:-10px 0 -19px;background:linear-gradient(to bottom,transparent,var(--hatch-widget-background,#000) 12px)}
 body{margin:0}
-.ck.ck-field{border-radius:0;min-height:225px;padding:31px 19px 26px}
+/* A field fills the widget's box and no more: Muse sets the box 4 px in from the screen's edge, so a thin ring of the
+   screen shows round it, as on the Charm itself. */
+.ck.ck-field{border-radius:0;min-height:100vh;padding:22px 19px 19px}
 /* ck-edge: a box that runs edge to edge, such as a list in a card. Its first and last lines meet the curved corners, so
    they move in. !important because the corner is the screen's shape, not a style a widget can win against. */
 .ck-edge>:first-child,.ck-edge>:last-child{padding-left:19px!important;padding-right:19px!important}

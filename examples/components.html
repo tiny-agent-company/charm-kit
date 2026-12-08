@@ -17,8 +17,8 @@ function card(it) {
   return '<div class="ck-card"><div class="ck-art">' + art(it.hue) + '</div><p class="ck-title">' + ck.esc(it.name) + '</p>' +
     '<div class="ck-meta"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div>';
 }
-function rows(list) {
-  return '<div class="ck-rows">' + list.map(function (it) {
+function rows(list, id) {
+  return '<div class="ck-rows"' + (id ? ' id="' + id + '"' : '') + '>' + list.map(function (it) {
     return '<div class="ck-row"><div class="ck-grow"><p class="ck-name">' + ck.esc(it.name) + '</p><div class="ck-sub"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div></div>';
   }).join('') + '</div>';
 }
@@ -37,7 +37,7 @@ var VIEWS = {
       return '<p class="ck-status">' + ck.mark(s) + '<span>' + line + '</span></p>';
     }).join('');
   },
-  approve: function () { return '<p class="ck-amount">' + ck.money(total) + '</p>' + rows(ITEMS.slice(0, 2)) + '<div class="ck-bar"><button class="ck-btn">Approve</button></div>'; },
+  approve: function () { return '<p class="ck-amount">' + ck.money(total) + '</p>' + rows(ITEMS, 'approve') + '<div class="ck-bar"><button class="ck-btn">Approve</button></div>'; },
   loading: function () { return '<div class="ck-card"><div class="ck-art ck-skel"></div><div class="ck-skel" style="width:80%;height:18px"></div><div class="ck-skel" style="width:45%"></div></div>'; },
   empty: function () { return '<div class="ck-empty"><p>Nothing in your cart yet.</p><p class="ck-cue">Say what you are looking for.</p></div>'; },
   done: function () { return '<div class="ck-done">' + ck.check.replace('ck-check', 'ck-check') + '<p class="ck-title">Order placed</p><p class="ck-cue">' + ck.money(total) + ' at Example Store</p></div>'; }
@@ -45,9 +45,10 @@ var VIEWS = {
 
 function draw(S) {
   var k = KINDS.indexOf(S.show) < 0 ? 0 : KINDS.indexOf(S.show);
-  if (S.bare) { document.getElementById('app').innerHTML = (VIEWS[S.show] || VIEWS.value)(); var c0 = document.getElementById('car'); if (c0) { ck.carousel(c0, { auto: S.auto || 0 }); } return; }
+  if (S.bare) { document.getElementById('app').innerHTML = (VIEWS[S.show] || VIEWS.value)(); ck.more(document.getElementById('approve')); var c0 = document.getElementById('car'); if (c0) { ck.carousel(c0, { auto: S.auto || 0 }); } return; }
   document.getElementById('app').innerHTML = '<p class="ck-cue">' + KINDS[k] + '</p>' + VIEWS[KINDS[k]]() +
     '<div class="ck-bar"><button class="ck-btn ck-quiet" id="prev" aria-label="Previous kind">Back</button><button class="ck-btn" id="next" aria-label="Next kind">Next</button></div>';
+  ck.more(document.getElementById('approve'));
   document.getElementById('prev').onclick = function () { ck.set({ show: KINDS[(k + KINDS.length - 1) % KINDS.length] }); };
   document.getElementById('next').onclick = function () { ck.set({ show: KINDS[(k + 1) % KINDS.length] }); };
   var car = document.getElementById('car');

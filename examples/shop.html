@@ -1,5 +1,5 @@
 <!-- charm-kit -->
-<!-- A three-step shop: browse (which), check out (approve), done. A cart longer than the screen scrolls. Muse moves it between turns by seeding the next state. -->
+<!-- A three-step shop: browse (which), check out (approve), done. On the Charm a cart longer than the screen shows the rows that fit, then "and N more". Muse moves it between turns by seeding the next state. -->
 <div class="ck" id="app"><p class="ck-banner">A newer screen is below.</p><div id="screen"></div></div>
 <script>
 var ITEMS = [
@@ -31,7 +31,7 @@ var VIEWS = {
         '<div class="ck-meta"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div>';
     }).join('') + '</div><div class="ck-row-flex"><div class="ck-progress ck-grow"><i></i></div><span class="ck-count"></span></div></div>' +
       '<div class="ck-bar"><button class="ck-btn ck-quiet" id="add"></button>' +
-      (n ? '<button class="ck-btn" id="go">Check out ' + n + '</button>' : '') + '</div>';
+      (n ? '<button class="ck-btn" id="go">Cart ' + n + '</button>' : '') + '</div>';
   },
   checkout: function () {
     var t = total();
@@ -43,9 +43,9 @@ var VIEWS = {
       return '<div class="ck-row"><div class="ck-grow"><p class="ck-name">' + ck.esc(it.name) + '</p><div class="ck-sub"><span>' + ck.esc(it.store) + '</span><span class="ck-price">' + ck.money(it.cents) + '</span></div></div>' +
         '<button class="ck-x" data-rm="' + it.id + '" aria-label="Remove ' + ck.esc(it.name) + '">&times;</button></div>';
     }).join('');
-    /* Every row is listed; a long cart scrolls the chat like any tall message. */
+    /* Every row is drawn; on the Charm ck.more keeps the ones that fit and says the rest. */
     return '<div class="ck-row-flex"><p class="ck-amount ck-grow">' + ck.money(t) + '</p><p class="ck-cue">' + S.added.length + (S.added.length === 1 ? ' item' : ' items') + (stores().length > 1 ? ', ' + stores().length + ' stores' : '') + '</p></div>' +
-      '<div class="ck-rows">' + list + '</div>' +
+      '<div class="ck-rows" id="cart">' + list + '</div>' +
       '<div class="ck-bar"><button class="ck-btn ck-quiet" id="back">Browse</button><button class="ck-btn" id="buy">Buy</button></div>';
   },
   done: function () {
@@ -75,6 +75,7 @@ function draw(S) {
       ck.set({ added: list, i: c.index() });
     };
   }
+  ck.more(document.getElementById('cart'));
   on('go', function () { ck.set({ step: 'checkout' }); });
   on('buy', function () { ck.buzz([14, 50, 28]); ck.set({ step: 'done' }); });
   on('back', function () { ck.set({ step: 'browse' }); });

@@ -1,6 +1,7 @@
 <!-- charm-kit -->
 <!-- A world clock: the time in another city, on a night field that drifts. No network: the time zone comes from the seed. -->
 <div class="ck ck-field ck-night ck-drift" id="app"></div>
+<style>@media (max-width:260px){.dial{width:112px;height:112px}}</style>
 <script>
 var S = ck.state({ city: 'Lisbon', tz: 'Europe/Lisbon' });
 
@@ -26,7 +27,7 @@ for (var k = 0; k < 12; k++) {
 document.getElementById('app').innerHTML =
   '<div class="ck-fill">' +
     '<p class="ck-eyebrow" id="city"></p>' +
-    '<svg viewBox="0 0 100 100" width="150" height="150" aria-hidden="true" style="color:var(--ck-text)">' +
+    '<svg class="dial" viewBox="0 0 100 100" width="150" height="150" aria-hidden="true" style="color:var(--ck-text)">' +
       '<circle cx="50" cy="50" r="47" fill="rgba(255,255,255,.06)" stroke="var(--ck-line)"/>' + ticks +
       '<line id="hh" x1="50" y1="50" x2="50" y2="27" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>' +
       '<line id="mh" x1="50" y1="50" x2="50" y2="15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>' +

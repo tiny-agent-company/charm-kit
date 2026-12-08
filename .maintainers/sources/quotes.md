@@ -37,3 +37,21 @@ Rules: [AGENTS.md](../AGENTS.md), the bar: keep talking, never go quiet.
 > "Above all else show the data."
 
 Rules: [skills/show](../skills/show/SKILL.md), section 6.
+
+## Bruno Munari, *Design and Visual Communication*
+
+> "Complicating is easy, simplifying is hard."
+
+Rules: [AGENTS.md](../../AGENTS.md), the bar: removal is the work. Munari's rule that a support's limit is met with one line for the rest, never a squeeze, became `ck.more` and "what does not fit is one line".
+
+## Edward Tufte
+
+> "Above all else show the data."
+
+Rules: [AGENTS.md](../../AGENTS.md), the bar: show the data.
+
+## Ken Kocienda, *Creative Selection*
+
+Decide by demo, not by debate: build the smallest real thing, look at it, refine. Paraphrased, not quoted.
+
+Rules: [AGENTS.md](../../AGENTS.md), the bar: decide by the picture.

@@ -2,6 +2,16 @@
 
 Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can change how a widget looks or builds. Each version is a tag and a GitHub release.
 
+## 0.3.1
+
+- The kit's own pictures meet its bar: `charm-kit gallery` reads every Charm frame on the screen `shot` draws and refuses to draw a board whose picture scrolls when it should not, or loses anything to the rounded edge or the camera notch. `npm test` runs the same check.
+- `ck.more(rows)`: on the Charm, a list longer than the screen keeps the rows that fit and says the rest in one line, "and 2 more", where it used to scroll a cut row under the button.
+- On the Charm a widget fills its box, and what is shorter than the box sits in the middle of it.
+- A field fills Muse's 225 px box, 4 px in from the screen's edge, as on the Charm. The preview and the gallery drew it 8 px short at the bottom, which read as a dark bar.
+- A product picture leaves room for its name, store and price, and a swiped card's picture is smaller, so a card and its button fit one screen.
+- The examples fit one screen: a smaller dial on the clock, a smaller ring on the timer, shorter lines on the agent, and Cart in place of Check out beside Add.
+- `AGENTS.md` and `CONTRIBUTING.md`: the kit is a framework and its own reference, removal is the work, show the data, what does not fit is one line, decide by the picture.
+
 ## 0.3.0
 
 - Widgets act by voice: numbered rows, one line saying what to say, and a `fallback_text` that reads the rows aloud with prices in words. The contract says Muse's options row is drawn in Muse's own style and takes the Charm's screen, so a widget's actions are spoken.
