@@ -50,7 +50,17 @@ Muse has a workspace of its own, a folder it can run commands in. Setup changes 
 - **A copy of the kit** in `~/workspace/charm-kit`: the commands, the components, the examples and the rules for agents. It keeps itself current: once a day, the first `charm-kit build` moves it to the newest release of the kit, and "update Charm Kit" makes Muse run `charm-kit update` to do it at once. It follows releases, never work in progress, and a build goes on with the copy it has when the update cannot reach GitHub.
 - **A lasting rule** in Muse's memory: build every Charm widget with that copy and show it with `widget.create_html_widget`.
 
-Your widgets live in `~/workspace/widgets`, one file each. Setup adds no connector, so Charm Kit doesn't appear in Muse's list of connectors. To undo it, ask Muse to delete `~/workspace/charm-kit` and forget the Charm Kit rule.
+Your widgets live in `~/workspace/widgets`, one file each. Setup adds no connector, so Charm Kit doesn't appear in Muse's list of connectors.
+
+To undo it, paste this into Muse's main chat:
+
+```text
+Remove Charm Kit. Run: rm -rf ~/workspace/charm-kit
+Then forget the lasting rule about building Charm widgets with Charm Kit.
+Keep ~/workspace/widgets. When both are done, answer in one line.
+```
+
+Your widgets stay in `~/workspace/widgets`. Ask Muse to delete that folder too if you want them gone.
 
 ## Two ways to use it
 
