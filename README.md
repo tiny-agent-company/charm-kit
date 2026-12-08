@@ -30,6 +30,7 @@ Then say it to your Charm, in your own words. Typing it in the Muse app works to
 
 - "Make me a 25 minute focus timer for my Charm."
 - "Make it 50 minutes."
+- "Update Charm Kit." Muse moves its copy to the newest release at once, instead of waiting for the daily check.
 
 A widget can show live data from anything Muse can reach: its own tools, such as the weather, or any connector you've added. Muse fills the widget in when it shows it, with the time it read the data.
 
