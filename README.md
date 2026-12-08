@@ -21,7 +21,7 @@ You need a Charm and a Muse account. Paste this into Muse's main chat. It's what
 
 ```text
 Set yourself up to build widgets for my Charm with Charm Kit. Be quick and quiet.
-1. Run: rm -rf ~/workspace/charm-kit && git clone --depth 1 --filter=blob:none --sparse https://github.com/tiny-agent-company/charm-kit.git ~/workspace/charm-kit && cd ~/workspace/charm-kit && git sparse-checkout set bin lib kit skills
+1. Run: rm -rf ~/workspace/charm-kit && git clone --depth 1 --filter=blob:none --sparse https://github.com/tiny-agent-company/charm-kit.git ~/workspace/charm-kit && cd ~/workspace/charm-kit && git sparse-checkout set bin lib kit skills examples
 2. Save this as a lasting rule in your brain: Whenever you show me HTML with widget.create_html_widget, and whenever I ask for something to see or use on my Charm (a widget, a timer, a countdown, a glance, a list), and whenever your answer on my Charm shows anything on its screen, even for a question such as what is on my network, however I word it, by voice on the Charm or typed in the app, write it as ~/workspace/widgets/NAME.html following ~/workspace/charm-kit/AGENTS.md. Run node ~/workspace/charm-kit/bin/charm-kit.mjs build ~/workspace/widgets/NAME.html and fix what it reports until it builds. Then call widget.create_html_widget with the line it prints as html, exactly as printed, a short name as display_text, one sentence saying what it shows as fallback_text, and present_now true. On a voice turn, call widget.create_html_widget in that same turn before you answer, also when the widget already exists: show it again, never just say it is up or running. Then say one short line about what it shows, never that you are showing it. To change a widget, edit its file and show it again the same way. Before you show a widget you made earlier, bring it up to the current AGENTS.md and skills first. Never take screenshots or look for a browser: build is the check.
 3. When both are done, answer in one line.
 ```
@@ -47,7 +47,7 @@ Muse writes the widget in its own workspace, checks it with `charm-kit build`, a
 
 Muse has a workspace of its own, a folder it can run commands in. Setup changes two things there and nothing else:
 
-- **A copy of the kit** in `~/workspace/charm-kit`: the commands, the components and the rules for agents. It is a plain git checkout, so "update Charm Kit" makes Muse run `git pull` in it.
+- **A copy of the kit** in `~/workspace/charm-kit`: the commands, the components, the examples and the rules for agents. It keeps itself current: once a day, the first `charm-kit build` moves it to the newest release of the kit, and "update Charm Kit" makes Muse run `charm-kit update` to do it at once. It follows releases, never work in progress, and a build goes on with the copy it has when the update cannot reach GitHub.
 - **A lasting rule** in Muse's memory: build every Charm widget with that copy and show it with `widget.create_html_widget`.
 
 Your widgets live in `~/workspace/widgets`, one file each. Setup adds no connector, so Charm Kit doesn't appear in Muse's list of connectors. To undo it, ask Muse to delete `~/workspace/charm-kit` and forget the Charm Kit rule.
