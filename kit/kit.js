@@ -287,10 +287,11 @@ var ck = (function () {
   }
 
   /* On the Charm, a list longer than the screen keeps the rows that fit and says the rest in one line, "and 2 more".
-     The rest are never squeezed in or scrolled under a button; the person asks for them. Returns how many it set aside. */
+     The rest are never squeezed in or scrolled under a button; the person asks for them. Returns how many it set aside.
+     The widget's square is what scrolls, so its own height is the screen's. */
   function more(rows) {
     if (!rows || innerWidth >= 260) { return 0; }
-    var root = document.scrollingElement, all = [].slice.call(rows.children), n = 0, line = document.createElement('p');
+    var root = rows.closest('.ck') || document.scrollingElement, all = [].slice.call(rows.children), n = 0, line = document.createElement('p');
     line.className = 'ck-cue';
     rows.parentNode.insertBefore(line, rows.nextSibling);
     function say() { line.textContent = 'and ' + n + ' more'; line.style.display = n ? '' : 'none'; }

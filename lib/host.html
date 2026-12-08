@@ -86,9 +86,15 @@ function render(seed) {
 
 /* Like a chat, show the newest widget. A shot can ask for the top or the bottom of a widget taller than the screen,
    and the page says whether it is taller, so shot knows to take a second picture. */
+/* A kit widget scrolls inside its square, so that is what a shot scrolls; a widget without the kit scrolls its page. */
+function scroller(doc) {
+  var c = doc.querySelector('.ck');
+  return c && c.scrollHeight > c.clientHeight + 1 ? c : doc.scrollingElement;
+}
+
 function place() {
   var at = widget && widget.scroll;
-  var last = widgets.length && widgets[widgets.length - 1].frame, inner = last && last.contentDocument && last.contentDocument.scrollingElement;
+  var last = widgets.length && widgets[widgets.length - 1].frame, inner = last && last.contentDocument && scroller(last.contentDocument);
   chat.scrollTop = at === 'top' ? 0 : chat.scrollHeight;
   if (/\bcharm\b/.test(document.getElementById('device').className) && inner) {
     inner.scrollTop = at === 'top' ? 0 : inner.scrollHeight;
@@ -104,7 +110,7 @@ function place() {
 function clipped(f) {
   var dev = document.getElementById('device').getBoundingClientRect(), box = f.getBoundingClientRect();
   var doc = f.contentDocument, win = f.contentWindow, half = 116.5, out = [];
-  var scrolls = doc.scrollingElement.scrollHeight > win.innerHeight + 1, el0 = null;
+  var sc = scroller(doc), scrolls = sc.scrollHeight > sc.clientHeight + 1, el0 = null;
   var pinned = function (el) { for (; el && el !== doc.body; el = el.parentElement) { var p = win.getComputedStyle(el).position; if (p === 'sticky' || p === 'fixed') return true; } return false; };
   var hidden = function (x, y) {
     if (scrolls && y > win.innerHeight - 40 && !pinned(el0)) return false;
