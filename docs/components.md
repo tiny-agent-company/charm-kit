@@ -74,7 +74,7 @@ Every picture here is made from the real components, so it shows you exactly wha
 | [codebook](../gallery/codebook.png) | Each kind of information and its component |
 | [examples](../gallery/examples.png) | What you can build: clock, timer, breathing, agent, glance, cart |
 | [fields](../gallery/fields.png) | The six field colors |
-| [motion](../gallery/motion.gif) | Drift and breathe, as a GIF (needs ffmpeg) |
+| [charm](../gallery/charm.gif) | The README's picture: the timer, the weather and a network, fields drifting (needs ffmpeg) |
 | [touch](../gallery/touch.gif) | A finger scrolls, swipes and taps, as a GIF (needs ffmpeg) |
 | [flow](../gallery/flow.png) | One flow across turns, step by step |
 | [states](../gallery/states.png) | Loading, empty, an older turn beside the newer one |
