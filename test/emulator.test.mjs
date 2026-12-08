@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { screenShape, musePage } from '../lib/emulator.mjs';
+
+test('the emulator draws the Charm screen the kit measured: a 233 px outline with the widget box 4 px in', () => {
+  const s = screenShape();
+  assert.equal(s.size, 233);
+  assert.deepEqual(s.box, { x: 4, y: 4, width: 225, height: 225 });
+  const xs = s.outline.map((p) => p[0]), ys = s.outline.map((p) => p[1]);
+  assert.equal(Math.min(...xs), 0); assert.equal(Math.max(...xs), 233);
+  assert.equal(Math.min(...ys), 0); assert.equal(Math.max(...ys), 233);
+});
+
+test('the notch sits at the top centre, 54 px wide and 23 px deep', () => {
+  const n = screenShape().notch, xs = n.map((p) => p[0]), ys = n.map((p) => p[1]);
+  assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - 54.1) < 0.2);
+  assert.ok(Math.abs((Math.max(...xs) + Math.min(...xs)) / 2 - 116.5) < 0.2);
+  assert.ok(Math.max(...ys) > 22 && Math.max(...ys) < 24);
+});
+
+test('the page round a widget pads the body 8 px as Muse does on the Charm, and keeps state across reloads', () => {
+  const page = musePage('<div class="ck" id="app"></div>');
+  assert.match(page, /body\{padding:8px 0\}/);
+  assert.match(page, /hatchWidget=\{getState/);
+  assert.match(page, /localStorage/);
+  assert.ok(page.includes('<div class="ck" id="app"></div>'));
+});
+
+test('a vibration reaches the emulator app, which shows it on screen', () => {
+  assert.match(musePage(''), /CharmKitEmulator\.vibrate/);
+});

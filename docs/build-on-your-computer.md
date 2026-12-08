@@ -41,6 +41,12 @@ $ charm-kit build widget.html > widget.txt
 
 Then attach `widget.txt` (the file itself) to a Muse message that says: "Render this as an inline HTML widget, exactly as written. Change nothing." It shows up on your phone and your Charm. Don't copy the text out of the file and type it in, since autocorrect mangles code.
 
+## The Charm's emulator
+
+`charm-kit emulator widget.html` runs the widget on an Android emulator shaped like the Charm: a 466 px square panel at twice density, the screen's own outline, the notch, and the page Muse builds round a widget, 8 px padding and the `hatchWidget` state API included. Taps work, state is kept between loads, and a vibration lights the screen's edge so it shows on a recording. Each save shows the new build.
+
+It needs the Android SDK command-line tools with the emulator and an Android 36 image (`sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;arm64-v8a"`), Java 21 to build the app once (`cd emulator/android && ./gradlew assembleDebug`), and scrcpy for the window (`brew install scrcpy`). The first run makes the device, `charm`, and boots it, which takes about a minute.
+
 ## Working with your agent
 
 Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want, in your own words — for example, "a widget that shows my next three meetings". The agent reads [AGENTS.md](../AGENTS.md), loads the skills it needs, picks components from the codebook, and keeps running `check` and `shot` until every screen fits the Charm, reads at arm's length, and shows what you asked for. [AGENTS.md](../AGENTS.md#what-to-look-for-in-the-picture) has the full list it checks.
@@ -74,6 +80,7 @@ charm-kit shot FILE [-o OUT.png]   screenshot on the Charm's screen
 charm-kit flow FILE.flow.json      play a conversation turn by turn: taps, saved state, a picture per step
       [-o DIR] [--phone]
 charm-kit gallery [-o DIR]         render the gallery boards as PNGs
+charm-kit emulator FILE            run the widget on the Charm's emulator, and again on each save
 charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone over adb
 ```
 

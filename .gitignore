@@ -2,3 +2,8 @@ node_modules/
 *.png
 !gallery/*.png
 .DS_Store
+emulator/android/local.properties
+emulator/android/.gradle/
+emulator/android/build/
+emulator/android/app/build/
+emulator/android/.kotlin/
