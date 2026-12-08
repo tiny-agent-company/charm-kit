@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- Every widget is held to the Charm's square: as tall as it is wide and never taller than 225 px, on the Charm, the phone and the computer. A taller widget scrolls inside the square instead of stretching Muse's frame, and its bottom edge fades, or a field's shades, while there is more below. The preview and the gallery scroll the same square.
+
 ## 0.7.1
 
 - A big number (`ck-display`) stays on one line: when its text is wider than the screen, as "1:13 AM" was on a Charm, its type steps down until it fits, never below 24 px. A widget with one gets the fit from the build, even if its script calls nothing.

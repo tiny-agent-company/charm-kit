@@ -16,6 +16,22 @@
   display:flex;flex-direction:column;gap:10px;padding:4px var(--ck-pad) 6px;
   -webkit-tap-highlight-color:transparent;
 }
+/* Every widget is held to the Charm's square, as tall as it is wide and never taller than the Charm's 225 px box, on the
+   Charm, the phone and the computer alike. Muse sizes a widget's frame to its content, so a tall widget stretched the frame
+   past the screen (a radio list in Muse's chat, 2026-12-08). What does not fit scrolls inside the square, and its bottom
+   edge fades while there is more below. */
+.ck{max-height:min(100vw,225px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+/* Parts keep their own height and the square scrolls, where flex would squeeze a list into it and cut its rows. */
+.ck>*{flex-shrink:0}
+.ck::-webkit-scrollbar{display:none}
+@supports (animation-timeline:scroll()){
+.ck:not(.ck-field):not(:has(.ck-bar)){mask:linear-gradient(#000 calc(100% - 28px),#0000) 0 0/100% calc(100% + 28px) no-repeat;animation:ck-below linear both;animation-timeline:scroll(self)}
+/* A field keeps its colour to the edge, so its crystal shades the bottom instead while there is more below. */
+.ck.ck-field{scroll-timeline:--ck-square y}
+.ck.ck-field::before{animation:ck-shade linear both;animation-timeline:--ck-square}
+}
+@keyframes ck-shade{from,90%{background-position:0 0,0 100%}to{background-position:0 0,0 calc(100% + 40px)}}
+@keyframes ck-below{from,90%{mask-position:0 100%}to{mask-position:0 0}}
 .ck *,.ck *::before,.ck *::after{box-sizing:border-box}
 .ck p{margin:0}
 .ck-hide{display:none!important}
@@ -79,6 +95,11 @@
 
 /* Action bar: the one main action, at the bottom */
 .ck-bar{display:flex;gap:8px;padding-top:2px}
+/* Every screen scrolls the square now, so the main action stays on screen on every screen while the rest scrolls under it. */
+.ck-bar{position:sticky;bottom:0;z-index:1}
+.ck:not(.ck-field) .ck-bar{padding-top:12px;margin-top:-10px;background:linear-gradient(to bottom,transparent,var(--hatch-widget-background,#000) 12px)}
+/* A field has no one colour to fade to, so what scrolls under its bar blurs instead, across the field's whole width. */
+.ck-field .ck-bar{bottom:-16px;padding:12px 16px 16px;margin:-10px -16px -16px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);mask:linear-gradient(#0000,#000 12px)}
 .ck-bar>.ck-btn{flex:1;white-space:nowrap;padding:0 12px}
 
 /* Rows */
@@ -127,16 +148,19 @@
 .ck:not(.ck-stale) .ck-banner{display:none}
 
 /* Fields: a color behind the whole widget. Put ck-field and one color on .ck. Text and tiles turn to glass over it. */
-.ck.ck-field{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:16px;min-height:256px;
+.ck.ck-field{position:relative;isolation:isolate;border-radius:24px;clip-path:inset(0 round 24px);padding:16px;min-height:min(100vw,225px);
   --ck-text:#fff;--ck-muted:rgba(255,255,255,.74);--ck-surface:rgba(255,255,255,.14);--ck-tile:rgba(0,0,0,.16);
   --ck-line:rgba(255,255,255,.24);--ck-accent:#fff;--ck-on-accent:var(--ck-ink,#111);--ck-focus:#fff}
-.ck.ck-field::before,.ck.ck-field::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+/* The glow and the crystal hold still while the field's content scrolls under them, so they are fixed to the widget's
+   frame, which the field fills; the field's clip keeps the glow inside its corners. */
+.ck.ck-field::before,.ck.ck-field::after{content:"";position:fixed;z-index:-1;pointer-events:none}
+body:has(>.ck-field){margin:0}
 /* A domed crystal over the field, like the glass of a Junghans Max Bill: a thin shade runs all the way round where the
    dome curves away (kept light: a deep one darkened the field's corners on a Charm), a bright rim catches the light and a faint glint
    sits low on the far side. The upper slope stays clear: a reflection there read as a shadow under the notch on a Charm. The centre stays clear. It sits above the field's content, as a crystal sits above the dial. */
 .ck.ck-field{background:var(--ck-bg)}
 .ck.ck-field::before{inset:0;z-index:1;border-radius:inherit;
-  background:radial-gradient(34% 12% at 66% 90%,#fff2,#fff0 75%);
+  background:radial-gradient(34% 12% at 66% 90%,#fff2,#fff0 75%),linear-gradient(#0000,#0008) 0 calc(100% + 40px)/100% 40px no-repeat;
   box-shadow:inset 0 0 0 1px #fff3,inset 0 0 6px #0003}
 .ck-field .ck-btn{box-shadow:inset 0 0 0 1px #fff3}
 .ck.ck-field::after{inset:-35%;background:var(--ck-glow,none);opacity:.85}
@@ -151,7 +175,7 @@
    gives 349 px. So the Charm's rules key on the widget's own width, with no class or script, and switch on by themselves.
    The camera notch cuts 21 px into the top centre and the corners curve in about 19 px, so content keeps clear of both. */
 @media (max-width:260px){
-.ck{padding-top:22px;padding-bottom:19px;gap:8px;min-height:max(100vh,100vw);justify-content:safe center}
+.ck{padding-top:22px;padding-bottom:19px;gap:8px;min-height:min(100vw,225px);justify-content:safe center}
 /* Above: the widget fills its box, and what is shorter than the box sits in the middle of it, not at the top. */
 /* A product's picture leaves room for its name, store and price on one screen. */
 .ck-art{max-height:76px}
@@ -170,7 +194,10 @@
 /* Two buttons share a row when both fit inside the corners, else each takes a row of its own. */
 .ck-bar{flex-wrap:wrap}
 .ck-bar>.ck-btn{flex:1 0 auto}
-.ck:not(.ck-field) .ck-bar{position:sticky;bottom:0;z-index:1;padding:12px 5px 19px;margin:-10px 0 -19px;background:linear-gradient(to bottom,transparent,var(--hatch-widget-background,#000) 12px)}
+/* The bar carries the widget's 19 px bottom room itself, so it pins to the square's very edge: a sticky box stops at the
+   scroller's padding, which held it 4 px over the line above it. A field's bar carries the field's room the same way. */
+.ck:not(.ck-field) .ck-bar{bottom:-19px;padding:12px 5px 19px;margin:-10px 0 -19px}
+.ck-field .ck-bar{bottom:-19px;padding:12px 19px 19px;margin:-10px -19px -19px}
 /* Muse's page pads the body 8 px top and bottom on the Charm (examples/fit.html, 2026-12-07), which pushed a field 8 px
    down and made every widget 16 px taller than its box, so it scrolled. */
 body{margin:0;padding:0}
@@ -180,8 +207,8 @@ body{margin:0;padding:0}
    set it on a Charm, 2026-12-07: at exponent 4 a line along the box's edge showed all the way round, evenly through the corners. */
 /* A field that fits holds still: the page under it does not bounce when a finger drags it. */
 /* Muse sizes a widget's page to its content, so 100vh alone left a short widget's field half the screen (a weather
-   glance on a Charm, 2026-12-07). The box is square, so its width sets the height too. */
-.ck.ck-field{border-radius:28%;min-height:max(100vh,100vw);padding:22px 19px 19px}
+   glance on a Charm, 2026-12-07). The box is square, so its width sets the height, as the square above holds it. */
+.ck.ck-field{border-radius:28%;clip-path:none;padding:22px 19px 19px}
 :has(>.ck-field){overscroll-behavior:none}
 @supports (corner-shape:superellipse(2)){.ck.ck-field,.ck.ck-field::before{border-radius:50%;corner-shape:superellipse(2)}}
 /* ck-edge: a box that runs edge to edge, such as a list in a card. Its first and last lines meet the curved corners, so

@@ -31,7 +31,7 @@ test('a widget only carries the bits of the kit it uses', () => {
     for (const [, name] of src.matchAll(/\bck\.(\w+)\(/g)) assert.equal(typeof ck[name], 'function', f + ' calls ck.' + name);
   }
   const glance = build(readWidget(EX('glance.html')));
-  assert.ok(glance.bytes < 7300, 'glance is ' + glance.bytes + ' bytes');
+  assert.ok(glance.bytes < 8200, 'glance is ' + glance.bytes + ' bytes');
   assert.doesNotMatch(glance.html, /ck-carousel/);
 });
 
@@ -114,7 +114,7 @@ test('the Charm spacing switches on at the Charm widget width of 225 px and stay
 
 test('a widget with a button bar keeps its main action on screen on the Charm, after the trim', async () => {
   const { leanKit } = await import('../lib/lean.mjs');
-  assert.match(leanKit('<div class="ck"><div class="ck-bar"><button class="ck-btn">Buy</button></div></div>'), /\.ck:not\(\.ck-field\) \.ck-bar\{position:sticky/);
+  assert.match(leanKit('<div class="ck"><div class="ck-bar"><button class="ck-btn">Buy</button></div></div>'), /\.ck-bar\{position:sticky;bottom:0/);
 });
 
 test('on the Charm the first line of an edge to edge box sits below the camera notch, after the trim', async () => {
