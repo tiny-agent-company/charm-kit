@@ -114,7 +114,10 @@
   --ck-text:#fff;--ck-muted:rgba(255,255,255,.74);--ck-surface:rgba(255,255,255,.14);--ck-tile:rgba(0,0,0,.16);
   --ck-line:rgba(255,255,255,.24);--ck-accent:#fff;--ck-on-accent:var(--ck-ink,#111);--ck-focus:#fff}
 .ck.ck-field::before,.ck.ck-field::after{content:"";position:absolute;z-index:-1;pointer-events:none}
-.ck.ck-field::before{inset:0;background:var(--ck-bg)}
+/* Glass edges: a fine light along the top rim and a soft shade along the bottom, inside the field's own outline, so the
+   field reads as a raised pane the way Muse's own cards do. Buttons over a field take the same edge. */
+.ck.ck-field::before{inset:0;background:var(--ck-bg);box-shadow:inset 0 1.5px 1px #fff6,inset 0 -6px 14px #0004}
+.ck-field .ck-btn{box-shadow:inset 0 1px #fff6,inset 0 -1px 2px #0003}
 .ck.ck-field::after{inset:-35%;background:var(--ck-glow,none);opacity:.85}
 .ck-field .ck-rows{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .ck-field .ck-btn.ck-quiet{background:var(--ck-surface);color:var(--ck-text)}
