@@ -10,6 +10,8 @@ function mmss(ms) {
 }
 
 var stop = null;
+/* The ring leaves room for the button on the Charm's 225 px box. */
+var RING = innerWidth < 260 ? 128 : 176;
 
 function draw(S) {
   if (stop) { stop(); stop = null; }
@@ -31,7 +33,7 @@ function draw(S) {
 
   app.innerHTML =
     '<div class="ck-fill"><div class="ck-stack"><span id="ring"></span>' +
-    '<div style="text-align:center"><p class="ck-display" id="left" style="font-size:40px"></p><p class="ck-cue">' + ck.esc(S.label) + '</p></div></div></div>' +
+    '<div style="text-align:center"><p class="ck-display" id="left" style="font-size:' + (RING < 176 ? 32 : 40) + 'px"></p><p class="ck-cue">' + ck.esc(S.label) + '</p></div></div></div>' +
     '<div class="ck-bar"><button class="ck-btn ck-quiet" id="pause">Pause</button></div>';
   document.getElementById('pause').onclick = function () { ck.set({ left: S.endsAt - ck.now().getTime(), endsAt: 0 }); };
 
@@ -45,7 +47,7 @@ function draw(S) {
       document.getElementById('again').onclick = function () { ck.set({ endsAt: 0, left: 0 }); };
       return;
     }
-    document.getElementById('ring').innerHTML = ck.ring(left / total, 176, 9);
+    document.getElementById('ring').innerHTML = ck.ring(left / total, RING, RING < 176 ? 7 : 9);
     document.getElementById('left').textContent = mmss(left);
   }, 250);
 }

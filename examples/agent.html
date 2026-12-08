@@ -6,10 +6,10 @@ var S = ck.state({
   turn: 1, listId: 'agent-demo', task: 'Planning Saturday',
   steps: [
     { t: 'Read the forecast', s: 'done' },
-    { t: 'Find a trail under two hours', s: 'done' },
+    { t: 'Find a short trail', s: 'done' },
     { t: 'Pick a start time', s: 'held' }
   ],
-  ask: 'Sunny all day. When should you start?', choices: ['8 am', '10 am', '4 pm'], answer: ''
+  ask: 'Sunny all day. Start when?', choices: ['8 am', '4 pm'], answer: ''
 });
 ck.turns(S.listId);
 
@@ -26,8 +26,8 @@ function draw(S) {
         }).join('') + '</div>';
   }
   document.getElementById('screen').innerHTML =
-    '<div style="display:flex;flex-direction:column;gap:12px"><p class="ck-eyebrow">' + ck.esc(S.task) + '</p>' +
-    '<div style="display:flex;flex-direction:column;gap:8px">' + steps + '</div>' + ask + '</div>';
+    '<div style="display:flex;flex-direction:column;gap:8px"><p class="ck-eyebrow">' + ck.esc(S.task) + '</p>' +
+    '<div style="display:flex;flex-direction:column;gap:4px">' + steps + '</div>' + ask + '</div>';
   Array.prototype.forEach.call(document.querySelectorAll('[data-c]'), function (b) {
     b.onclick = function () {
       ck.buzz(10);

@@ -93,6 +93,7 @@ function place() {
   if (/\bcharm\b/.test(document.getElementById('device').className) && inner) {
     inner.scrollTop = at === 'top' ? 0 : inner.scrollHeight;
     document.body.dataset.tall = inner.scrollHeight > inner.clientHeight + 1 ? '1' : '0';
+    document.body.dataset.height = inner.scrollHeight;
     document.body.dataset.clipped = JSON.stringify(clipped(last));
   } else document.body.dataset.tall = chat.scrollHeight > chat.clientHeight + 1 ? '1' : '0';
 }
@@ -199,7 +200,6 @@ window.charmKit = {
   setFrame: function (name) {
     document.getElementById('device').className = 'device ' + name;
     /* A field fills the Charm's screen behind the notch; on the phone it is a rounded card in the chat. */
-    chat.classList.toggle('bleed', name === 'charm' && !!widget && widget.html.replace(/<style[\s\S]*?<\/style>/g, '').indexOf('ck-field') >= 0);
     document.querySelectorAll('[data-frame]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.frame === name)); });
   }
 };

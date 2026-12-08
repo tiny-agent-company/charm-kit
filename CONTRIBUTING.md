@@ -6,6 +6,12 @@ Thank you for helping. Charm Kit is young, so a maintainer reviews every change,
 
 A change has to help any widget, not one project's. If you found it while building your own widget, fix the general case in the kit and show it with a generic example. Your project then uses the kit like everyone else. We hold our own projects to this too.
 
+## The kit is a framework
+
+Charm Kit holds tools and components for building Charm widgets, and examples that show how to use them. A finished product, such as one company's product list or one app's screen, lives in that product's own repository and builds on the kit like anyone else's.
+
+The kit is also the reference every builder copies, so it meets its own bar first. `AGENTS.md`, "The bar", has the rules: removal is the work, show the data, what does not fit is one line, decide by the picture. `charm-kit gallery` refuses a board whose Charm picture scrolls when it should not, or loses anything to the rounded edge or the camera notch, and `npm test` runs that check.
+
 ## What you can add
 
 Pick the smallest kind that holds your change. Each lives in one place and needs one kind of proof.
@@ -23,7 +29,7 @@ Not sure which? Open an issue first. We would rather talk for five minutes than 
 ## Every pull request
 
 1. `npm test` passes, and `charm-kit check` passes on every example.
-2. If anything changes how a widget looks, run `charm-kit gallery` and commit the new pictures. The pull request shows the before and after.
+2. If anything changes how a widget looks, run `charm-kit gallery`, look at every picture it draws, and commit them. The pull request shows the before and after.
 3. One change per pull request. A new component and a new example are two.
 4. Write for someone who has never seen the Charm: short sentences, exact terms, no hedging. `AGENTS.md`, "Writing", has the rules.
 5. No personal data, no real names or addresses in examples, and no keys or tokens anywhere.

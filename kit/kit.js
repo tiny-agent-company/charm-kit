@@ -180,5 +180,18 @@ var ck = (function () {
       ' stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - p)).toFixed(2) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/></svg>';
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, carousel: carousel, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring };
+  /* On the Charm, a list longer than the screen keeps the rows that fit and says the rest in one line, "and 2 more".
+     The rest are never squeezed in or scrolled under a button; the person asks for them. Returns how many it set aside. */
+  function more(rows) {
+    if (!rows || innerWidth >= 260) { return 0; }
+    var root = document.scrollingElement, all = [].slice.call(rows.children), n = 0, line = document.createElement('p');
+    line.className = 'ck-cue';
+    rows.parentNode.insertBefore(line, rows.nextSibling);
+    function say() { line.textContent = 'and ' + n + ' more'; line.style.display = n ? '' : 'none'; }
+    say();
+    while (root.scrollHeight > root.clientHeight + 1 && n < all.length - 1) { n++; all[all.length - n].style.display = 'none'; say(); }
+    return n;
+  }
+
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, carousel: carousel, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more };
 })();

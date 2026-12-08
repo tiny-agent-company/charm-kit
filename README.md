@@ -203,9 +203,9 @@ $ charm-kit shot examples/components.html --state '{"show":"approve"}'
 
 ![A flow across turns, step by step](gallery/flow.png)
 
-A widget taller than the screen scrolls like any message in the chat, so a long cart doesn't need an "and N more" line. In the animation below, the gray dot is a finger, drawn as Android's Show taps option draws it.
+On the Charm, a cart longer than the screen keeps the rows that fit and says the rest in one line: call `ck.more(rows)` once the rows are drawn, and it adds "and 2 more". In the animation below, the gray dot is a finger, drawn as Android's Show taps option draws it.
 
-![Scroll and touch: a finger scrolls a cart and buys, swipes a carousel and adds, and answers an agent](gallery/touch.gif)
+![Touch: a finger buys from a cart, swipes a carousel and adds, and answers an agent](gallery/touch.gif)
 
 ## Fields
 
