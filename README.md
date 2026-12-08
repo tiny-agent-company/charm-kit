@@ -87,6 +87,8 @@ Using Charm Kit? Open a pull request to add your project.
 
 ## What's next
 
+**Any agent's workspace (coming).** Today the quick start sets up Muse's own workspace. The same setup will work from Claude, Claude Code, ChatGPT and Codex, in their workspaces: the agent you already use builds and checks the widget with the kit, and it reaches your Charm through Muse.
+
 **For teams (coming).** Your own private copy of the kit, with your components and brand, served to Muse through your company's connector, so nothing lives in a personal workspace.
 
 ## Contributing
