@@ -127,7 +127,11 @@ async function main() {
     const b = build(load(file, f.data));
     print(b.errors, 'error');
     const plan = shotPlan(file, { state: f.state ? JSON.parse(f.state) : null, states: statesFor(file), out: f.out, phone: f.phone });
-    for (const p of plan) console.log((p.name ? p.name + ': ' : '') + shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm' }).join('\n  then the bottom: '));
+    for (const p of plan) {
+      const shots = shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm' });
+      console.log((p.name ? p.name + ': ' : '') + shots.join('\n  then the bottom: '));
+      for (const c of shots.clipped) console.log('  warning: the Charm\'s rounded edge or camera notch hides ' + c + '. Move it in, or drop the line or fill there.');
+    }
   } else if (cmd === 'serve') {
     const { serve } = await import('../lib/serve.mjs');
     return serve();

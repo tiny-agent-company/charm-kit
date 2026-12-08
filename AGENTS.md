@@ -27,7 +27,7 @@ Sources: [.maintainers/sources/quotes.md](.maintainers/sources/quotes.md).
 
 A widget is done when every screen it can show passes all of these. Say which screens you looked at.
 
-- **Fits.** Nothing is cut off on the Charm's 225 px widget, and nothing sits in the corners or under the camera notch. The main action shows without scrolling. A widget that scrolls does so on purpose, and its buttons stay reachable. `shot` takes such a widget from the top, then again from the bottom, so look at both.
+- **Fits.** Nothing is cut off on the Charm's 225 px widget, and nothing sits in the corners or under the camera notch. The main action shows without scrolling. A widget that scrolls does so on purpose, and its buttons stay reachable. `shot` takes such a widget from the top, then again from the bottom, so look at both. `shot` also warns when the Charm's rounded edge or camera notch hides text, a line or a fill: move it in or drop it until the warning is gone.
 - **Reads.** Text uses the kit's four sizes, never smaller than `ck-cue`'s 13 px, and no line runs past the edge or into the next.
 - **Complete.** Every state the widget can be in is drawn, not just the first: empty, chosen, waiting on the person, done. List them in `widget.states.json` next to the widget, and `shot` takes one picture of each.
 - **Honest.** Photos load. Every status reads by its shape with the color off. A screen that waits on the person says so in one line, with the one thing to do.

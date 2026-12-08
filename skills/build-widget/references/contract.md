@@ -24,7 +24,7 @@ Muse renders an inline HTML widget: a fragment it places in an iframe inside a c
 - Inline `<style>` and `style=""` attributes.
 - Flex, grid, borders, radius, transforms, transitions and animations all work.
 - Use Muse's theme variables, which the kit maps to its own (`docs/design.md`). Don't hard-code white or black.
-- Inherit the chat's font. No web fonts.
+- No web fonts. Muse on Android hands the widget its sans font, but Muse on the Mac hands it none and the browser falls back to a serif, so the kit sets `system-ui` on `.ck` (seen 2026-12-07). Keep your text inside `.ck`.
 
 ## Images
 
@@ -38,6 +38,8 @@ Muse renders an inline HTML widget: a fragment it places in an iframe inside a c
 - To make something happen, the person says it, by voice or in text. Muse can also show an **options row** under a widget, whose tap sends its text as the person's next message, but Muse draws that row in its own style, not the widget's, and on the Charm its large type takes the screen: a three-line label per choice, with the widget pushed above (measured on a Charm, 2026-12-07).
 - So when an action should happen (add to cart, take it out, book it), make it easy to say. Number the rows the person acts on, end the widget with one line saying what to say ("Say “add” and a number."), and have the server hand the agent each number's id, so "add 2" or "the second one" picks the right row. Don't put that action's button in your widget: a button there only marks something, and the person then has to tell Muse they tapped it. Keep buttons in the widget for choices that stay on screen, such as a size or a quantity. An options row is still allowed where the person mostly uses the phone; on the Charm, prefer the spoken path.
 - On the Charm, Muse shows a widget closed, as a card with an Open button and the call's `fallback_text` (seen 2026-12-07). Write `fallback_text` so the card works on its own and reads well aloud: the numbered rows in short words, prices spelled out ("11.00 dollars"), and the line saying what to say. Plain ASCII and no `$`, like the widget itself.
+- `widget.create_html_widget` takes `html`, `fallback_text`, `display_text` and `present_now`, as Muse listed them on 2026-12-07; only `present_now` carries a description: "Present immediately as a standalone card. Otherwise embed the returned token in the message." The closed card on the Charm reads "HTML" whatever we tried: asking Muse to pass `display_text` "Shopping results" left it unchanged. Send a short name in `display_text` anyway, such as "Shopping results" or "Your cart", so a Muse that shows it has one.
+- The Charm's screen is round-cornered with a camera notch at the top centre, and the widget's 225 px box is square. On the Charm, an edge to edge box (`ck-edge`) draws no frame of its own and its row lines stop 19 px in, so nothing square sits on the round screen. `shot` warns when the edge or the notch hides text, a line or a fill.
 - Muse can create a widget and read its state. It cannot write the state of a widget already in the chat. So each turn Muse renders a **new** widget, seeded with the state it read (`docs/state.md`, "Turns").
 - During a live voice call on the Charm, a widget may not show at all. The words Muse says carry everything that matters. The widget supports them.
 
