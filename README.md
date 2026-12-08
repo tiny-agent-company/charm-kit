@@ -28,20 +28,16 @@ Set yourself up to build widgets for my Charm with Charm Kit. Be quick and quiet
 
 Then say it to your Charm, in your own words. Typing it in the Muse app works too.
 
-- "Make me a 25 minute focus timer for my Charm."
-- "Make it 50 minutes."
-- "Breathe with me on my Charm: box breathing, four seconds each." A circle swells and settles on a sea field while the Charm pulses with each breath.
-- "Show the time in Tokyo on my Charm." A world clock on a slowly drifting night field.
-- "Make my Charm beat like a heart when I tap it." A vibration written as a rhythm with `ck.rhythm`.
+- "Make me a 25 minute focus timer for my Charm." One wide button starts, pauses and resumes it; hold it for 3 s to start over.
+- "Show the time in Tokyo on my Charm." The city, the time in big type and the date, on a night field.
 - "Update Charm Kit." Muse moves its copy to the newest release at once, instead of waiting for the daily check.
 
 A widget can show live data from anything Muse can reach: its own tools, such as the weather, or any connector you've added. Muse fills the widget in when it shows it, with the time it read the data.
 
-- "Show the weather here on my Charm, big. Tap for tomorrow." Muse reads the weather itself.
+- "Show the weather here on my Charm." The temperature in big type and a line on the sky, on a sea field.
 - "What's on my Tailscale network?" A deck of your devices: swipe through them, tap one for its details. Needs the Tailscale connector.
-- "Show my open pull requests on my Charm, the oldest first." Needs the GitHub connector.
-- "Show what's next on my calendar today, with a countdown." Needs your calendar connected.
-- "Refresh my weather widget every morning." Muse shows it again with the new numbers each day.
+
+Each of these was asked on a Charm and drew with the kit (2026-12-08).
 
 A widget never guesses: a value Muse has no source for stays blank.
 
