@@ -147,7 +147,9 @@
 .ck-bar{flex-wrap:wrap}
 .ck-bar>.ck-btn{flex:1 0 auto}
 .ck:not(.ck-field) .ck-bar{position:sticky;bottom:0;z-index:1;padding:12px 5px 19px;margin:-10px 0 -19px;background:linear-gradient(to bottom,transparent,var(--hatch-widget-background,#000) 12px)}
-body{margin:0}
+/* Muse's page pads the body 8 px top and bottom on the Charm (examples/fit.html, 2026-12-07), which pushed a field 8 px
+   down and made every widget 16 px taller than its box, so it scrolled. */
+body{margin:0;padding:0}
 /* A field fills the widget's box and no more: Muse sets the box 4 px in from the screen's edge and draws the ring round
    it, where no widget can paint. The field takes the screen's own outline, a superellipse with exponent 4, as
    corner-shape where the browser has it and a 28% radius where not, so it fills the screen to its edge. examples/calibrate.html
