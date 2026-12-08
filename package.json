@@ -1,6 +1,6 @@
 {
   "name": "charm-kit",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Build widgets for the Meta Muse Charm: components, a codebook and rules for coding agents, and a CLI to check, build, preview and screenshot.",
   "type": "module",

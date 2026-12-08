@@ -2,6 +2,11 @@
 
 Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can change how a widget looks or builds. Each version is a tag and a GitHub release.
 
+## 0.4.1
+
+- `charm-kit connect URL`: prints the message you paste into Muse to add your widget server, with the token in the address, and the rule Muse keeps for showing a widget when you ask for one. No connector form.
+- `charm-kit serve --public-url URL` prints that message as it starts. With no `CHARM_KIT_TOKEN`, the server makes a token the first time and keeps it in `~/.config/charm-kit/token`, so it is always locked, a tunnel to your own computer included, and a restart keeps Muse's connector working.
+
 ## 0.4.0
 
 - `charm-kit serve DIR|REPO`: your widgets as an MCP server Muse connects to, so a widget reaches the phone and the Charm with no cable. `list_widgets` names them, and `show_widget` returns the `html`, `display_text` and `fallback_text` that `widget.create_html_widget` takes, started in a named state or filled with data. A git repository is read at any branch, tag or commit, and fetched again so a push is live.
