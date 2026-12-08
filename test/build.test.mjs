@@ -72,7 +72,7 @@ test('a seed with "at" freezes the clock, and the ring draws the part left', () 
 });
 
 test('a built widget declares its own dark look, so the WebView keeps a light field light', () => {
-  const b = build(readFileSync(new URL('../examples/timer.html', import.meta.url), 'utf8'));
+  const b = build(readFileSync(new URL('../examples/glance.html', import.meta.url), 'utf8'));
   assert.match(b.html, /:root\{color-scheme:dark\}/);
 });
 

@@ -8,6 +8,7 @@ description: Sizes, colors, type, touch, motion and marks for the Charm screen. 
 ## The screen
 
 - 233 by 233 CSS px at a pixel ratio of 2, a 466 px panel, read on the device with `examples/probe.html` (2026-12-07). Muse gives a widget 225 by 225 of it, 4 px in from each edge, and the widget scrolls inside that box. The phone app gives the same widget 349 px. The screen is a superellipse: exponent 4, drawn as `corner-shape: superellipse(2)` at a 50% radius, or a 28% round radius. The camera notch cuts into the top centre, 54 px wide and 23 px deep, and the corners curve in about 19 px. The kit keeps content clear of both on its own: `kit.css` adds 22 px at the top and 19 px at the sides and bottom when the widget is 260 px wide or less, which is only ever the Charm. That leaves about 187 by 184 px for content. Keep text out of the corners.
+- Lay a full-screen widget out like `examples/timer.html`, the focus timer Muse built on a Charm: an eyebrow, one big value, one status line, an optional progress line, and one wide button whose words change with the state. `docs/screen.md`, "The reference layout", has its measurements.
 - Muse shows the widget inside its chat, so the widget gets a little less than the full width. In the Muse phone app the same widget gets about 350 px.
 - Keep everything 14 px or more from the left and right edges so nothing sits under the corner's curve.
 - On the Charm the kit adds 24 px below a widget's last line, so a line at the bottom of a scrolled widget clears the bottom corners. Don't take it back with your own padding.
@@ -50,7 +51,7 @@ A field puts color behind the whole widget: `class="ck ck-field ck-sea"`. On the
 | `ck-ember` | energy, urgency | focus, a deadline, a live event |
 | `ck-night` | quiet | sleep, late hours, a clock |
 | `ck-dusk` | an agent at work | steps, questions, plans |
-| `ck-sun` | bright, light; its text is dark | timers, a good-news moment |
+| `ck-sun` | bright, light; its text is dark | a good-news moment |
 
 On the Charm a field fills the whole screen, edge to edge and behind the camera notch, as the device's own screens do; the kit keeps its content 40 px below the top and 24 px from the curved sides. In the phone app it is a rounded card in the chat. `preview`, `shot` and `gallery` draw both.
 
