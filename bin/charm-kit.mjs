@@ -10,6 +10,7 @@ import { preview, shot, shotPlan } from '../lib/preview.mjs';
 
 const HELP = `charm-kit: build widgets for the Meta Muse Charm
 
+  charm-kit muse [--repo URL]        print the message that sets Muse up to build widgets itself
   charm-kit check FILE               check a widget against Muse's rules
   charm-kit build FILE [-o OUT]      build the one-line widget Muse renders (stdout by default)
         [--data JSON]               fill a widget's {{slots}} (default: FILE.sample.json)
@@ -54,6 +55,7 @@ function flags(argv) {
     else if (a === '--check') out.check = true;
     else if (a === '--host') out.host = argv[++i];
     else if (a === '--ref') out.ref = argv[++i];
+    else if (a === '--repo') out.repo = argv[++i];
     else if (a === '--cert') out.cert = argv[++i];
     else if (a === '--key') out.key = argv[++i];
     else if (a === '--behind-https') out.behindHttps = true;
@@ -95,7 +97,10 @@ async function main() {
   if (!cmd || f.help || cmd === 'help') return console.log(HELP);
   const file = f._[0];
 
-  if (cmd === 'check') {
+  if (cmd === 'muse') {
+    const { museMessage } = await import('../lib/muse.mjs');
+    console.log(museMessage({ repo: f.repo }));
+  } else if (cmd === 'check') {
     const b = build(load(file, f.data));
     print(b.errors, 'error');
     print(b.warnings, 'warning');

@@ -26,9 +26,27 @@ The Charm shows Muse's chat, and Muse can draw a small HTML widget right in it. 
 | **Touch** | Every target at least 44 px tall. One main action, pinned at the bottom. |
 | **Type** | 30 for an amount, 18 for a title, 15 for body text, 13 for a cue |
 
-Measured on a Charm with [`examples/probe.html`](examples/probe.html) on 2026-12-07. Run it on yours to check.
+**You need:** a Charm and a Muse account. That's all for day one: Muse runs the kit in its own workspace.
 
-**You need:** a Charm, a Muse account, Node 18 or later, and Chrome or Chromium for screenshots. No server, no phone.
+## Day one: Muse builds your widgets
+
+Paste this message into a new Muse chat. It's what `charm-kit muse` prints.
+
+```text
+Set yourself up to build widgets for my Charm with Charm Kit. Be quick and quiet.
+1. Run: rm -rf ~/workspace/charm-kit && git clone --depth 1 --filter=blob:none --sparse https://github.com/tiny-agent-company/charm-kit.git ~/workspace/charm-kit && cd ~/workspace/charm-kit && git sparse-checkout set bin lib kit skills
+2. Save this as a lasting rule in your brain: When I ask for a widget for my Charm, write it as ~/workspace/widgets/NAME.html following ~/workspace/charm-kit/AGENTS.md. Run node ~/workspace/charm-kit/bin/charm-kit.mjs build ~/workspace/widgets/NAME.html and fix what it reports until it builds. Then call widget.create_html_widget with the line it prints as html, exactly as printed, a short name as display_text, one sentence saying what it shows as fallback_text, and present_now true. To change a widget, edit its file and show it again the same way. Never take screenshots or look for a browser: build is the check.
+3. When both are done, answer in one line.
+```
+
+Muse clones the kit into its workspace, saves a rule for building widgets, and answers in one line. Then ask in the same chat:
+
+- "Make me a 25 minute focus timer for my Charm." The widget shows on the Charm.
+- "Make it 50 minutes." The same widget comes back changed.
+
+On our Charm, setup took about 80 s, the first widget about 130 s and the change about 60 s. Muse writes each widget to `~/workspace/widgets/NAME.html` and runs `charm-kit build` on it before it shows anything.
+
+To build on your own computer with your own coding agent, such as Claude Code or Codex, install the kit below. That needs Node 18 or later, and Chrome or Chromium for `charm-kit shot`.
 
 ## Install
 
@@ -277,6 +295,7 @@ Every picture here is made from the real components, so it shows you exactly wha
 Here is everything `charm-kit` can do:
 
 ```
+charm-kit muse [--repo URL]        print the message that sets Muse up to build widgets itself
 charm-kit check FILE               check a widget against Muse's rules
 charm-kit build FILE [-o OUT]      build the one-line widget Muse renders
       [--data JSON]                fill a widget's {{slots}} (default: FILE.sample.json)
