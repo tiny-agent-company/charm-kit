@@ -45,6 +45,22 @@
 .ck-progress>i{display:block;height:100%;width:0;background:var(--ck-accent)}
 .ck-count{font-size:13px;color:var(--ck-muted);font-variant-numeric:tabular-nums}
 
+/* Deck: a set you look through one at a time. Cards stack, the next one's edge shows behind, a swipe sends the top card
+   off and back, a tap unfolds its details. ck.deck(el) runs it. */
+.ck-deck{position:relative;display:grid;padding-bottom:14px}
+.ck-deck>.ck-dcard{grid-area:1/1;display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:20px;
+  background:var(--ck-tile);box-shadow:inset 0 0 0 1px var(--ck-line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transform-origin:50% 100%;transition:transform .32s cubic-bezier(.2,.9,.25,1.15),opacity .25s;touch-action:pan-y;cursor:pointer;user-select:none}
+.ck-dcard[data-at="1"]{transform:translateY(10px) scale(.93);opacity:.8;pointer-events:none}
+.ck-dcard[data-at="2"]{transform:translateY(19px) scale(.86);opacity:.5;pointer-events:none}
+.ck-dcard[data-at="far"]{transform:translateY(17px) scale(.86);opacity:0;pointer-events:none}
+.ck-dcard[data-at="gone"]{transform:translateX(-115%) rotate(-9deg);opacity:0;pointer-events:none}
+.ck-dcard[data-at="0"]{z-index:3}.ck-dcard[data-at="1"]{z-index:2}.ck-dcard[data-at="2"]{z-index:1}
+.ck-dcard .ck-open-part{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.ck-dcard .ck-open-part>*{overflow:hidden}
+.ck-dcard.ck-open .ck-open-part{grid-template-rows:1fr}
+.ck-dcard .ck-cue{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+
 /* Buttons */
 .ck-btn{appearance:none;border:0;font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;
   background:var(--ck-accent);color:var(--ck-on-accent);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;

@@ -20,6 +20,7 @@ Before you write markup, say what kind of information the screen carries. The ta
 | `values` | two or three numbers read together | most important first | `ck-values`, three at most | `ck-values`, four at most |
 | `thing` | one item to look at | its name and price | `ck-card` | `ck-card` |
 | `which` | a set of things to choose from | how many, then the first three | `ck-carousel` of cards, seven at most | the same |
+| `browse` | a set to look through one at a time, such as devices, messages or flights | how many, then the first | `ck-deck`: one card on top, the next one's edge behind; swipe to move, tap to unfold details; seven at most | the same |
 | `list` | a set to review, such as a cart | how many and the total | `ck-rows`, three rows at most | five rows at most |
 | `change` | one measure over time | the direction and the latest | `ck-spark` beside its last value | the same |
 | `status` | where a task stands | its state and the one action | `ck-mark` and one line | the same |
@@ -58,6 +59,7 @@ Simple never means hiding something. A widget never hides a failure or replaces 
 
 - A widget answers the hand at once: a swipe moves, a tap acts, and both give a visible change within 100 ms.
 - Everything is safe to try. Every tap that changes the state has an opposite: added is removed by the same tap, a list moves back with a swipe.
+- A deck (`ck.deck`) moves with the finger: a swipe left sends the top card off, right brings it back, a tap unfolds its details and a second tap folds them. Each move buzzes once.
 - Motion that runs by itself is rare: a carousel may advance on its own, and it stops for good once the person touches it, and at the last item.
 - Delight is in behavior, never decoration. No confetti, mascots or sounds.
 
