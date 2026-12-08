@@ -32,6 +32,7 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
         [--cert F --key F]           serve HTTPS with this certificate
         [--behind-https]             your host serves HTTPS in front of this server
         [--no-token]                 serve a network with no token (default: CHARM_KIT_TOKEN required)
+  charm-kit connect URL [--name N]   print the message to paste into Muse to add your widget server
   charm-kit phone say|read|shot|doctor
 
 Agents: read AGENTS.md first.`;
@@ -152,6 +153,10 @@ async function main() {
       token: process.env.CHARM_KIT_TOKEN, cert: f.cert, key: f.key, behindHttps: f.behindHttps, noToken: f.noToken,
     });
     console.error('Serving the widgets in ' + source.describe + ' at ' + url + (process.env.CHARM_KIT_TOKEN ? ', token required' : ''));
+  } else if (cmd === 'connect') {
+    const { museSetup } = await import('../lib/connect.mjs');
+    if (!file) throw new Error('Give your server\'s https address, such as charm-kit connect https://widgets.example.com');
+    console.log(museSetup(file, { token: process.env.CHARM_KIT_TOKEN, name: f.name }));
   } else if (cmd === 'flow') {
     const { playFlow } = await import('../lib/flow.mjs');
     const r = playFlow(file, { out: f.out, phone: f.phone });

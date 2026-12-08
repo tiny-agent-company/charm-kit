@@ -124,6 +124,13 @@ Serving the widgets in /home/you/widgets at http://127.0.0.1:8787/mcp, token req
 
 The server has two tools. `list_widgets` names the widgets: `focus-timer.html` is `focus-timer`. `show_widget` builds one and returns the three things `widget.create_html_widget` takes: `html`, `display_text` and `fallback_text`. It can start the widget in a state from `focus-timer.states.json`, fill its slots from `data` or `focus-timer.sample.json`, and read any branch, tag or commit when the widgets live in git. The widget's `<title>` names the card, and `<meta name="description">` is what Muse says when it can't draw it. Every widget is checked as it is built, so one that fails `check` never reaches the Charm.
 
+To add the server to Muse, print a message and paste it into Muse. Muse adds the connector and keeps a rule to call `show_widget` whenever you ask for a widget, so you never fill in a connector form:
+
+```console
+$ CHARM_KIT_TOKEN=pick-a-long-secret charm-kit connect https://your-host --name my-widgets
+Add the remote MCP server https://your-host/mcp?key=... as a connector named my-widgets. ...
+```
+
 Point it at a repository and a push is live on the next call:
 
 ```console
@@ -278,6 +285,7 @@ charm-kit gallery [-o DIR]         render the gallery boards as PNGs
 charm-kit serve                    the kit as an MCP tool server over stdio: guide, codebook, check, build
 charm-kit serve DIR|REPO           your widgets as an MCP server Muse connects to: list_widgets, show_widget
       [--ref REF] [--port N] [--host H] [--cert F --key F] [--behind-https] [--no-token]
+charm-kit connect URL [--name N]   print the message to paste into Muse to add your widget server
 charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone over adb
 ```
 
