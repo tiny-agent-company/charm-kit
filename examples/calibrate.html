@@ -49,6 +49,10 @@ function draw() {
 }
 
 ck.on(draw);
+/* The page can take its size after the widget starts (the emulator's WebView begins 300 px wide and fires no resize), so
+   draw the lines again whenever the page's size changes. */
+if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(document.documentElement);
+addEventListener('resize', draw);
 </script>
 <style>
 .cal-lines{position:fixed;left:0;top:0;color:var(--ck-text);pointer-events:none;z-index:0}
