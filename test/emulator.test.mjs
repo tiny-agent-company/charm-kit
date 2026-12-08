@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { screenShape, musePage } from '../lib/emulator.mjs';
+import { screenShape, musePage, GPU_MODES, emulatorArgs } from '../lib/emulator.mjs';
 
 test('the emulator draws the Charm screen the kit measured: a 233 px outline with the widget box 4 px in', () => {
   const s = screenShape();
@@ -36,4 +36,11 @@ test('a spoken ask plays before the widget, and each widget keeps its own state'
   assert.match(page, /"Make me a timer"/);
   assert.match(page, /ck-state:timer\.html/);
   assert.doesNotMatch(musePage('<div></div>'), /ck-ask/);
+});
+
+test('the emulator starts drawing on the Mac\'s GPU, and falls back to software drawing when that does not boot', () => {
+  assert.deepEqual(GPU_MODES, ['angle_indirect', 'swiftshader_indirect']);
+  const args = emulatorArgs(GPU_MODES[0]);
+  assert.deepEqual(args.slice(-2), ['-gpu', 'angle_indirect']);
+  assert.ok(args.includes('-no-window'));
 });
