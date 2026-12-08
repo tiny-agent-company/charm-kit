@@ -9,7 +9,7 @@ Build widgets for the Meta Muse Charm.
 
 > **Early alpha.** Charm Kit is young and changes often: how a widget looks or builds can change between releases.
 
-![Fields in motion: color behind the widget, drifting and breathing](gallery/motion.gif)
+![A focus timer, the weather and a network, as Muse draws them on a Charm with the kit](gallery/motion.gif)
 
 A widget is a small HTML card Muse draws in its chat: a timer, the weather at a glance, a cart, or the one question an agent needs you to answer. The Charm shows Muse's main chat, so the widget shows there too, and in the Muse app.
 
@@ -36,7 +36,6 @@ Set yourself up to build widgets for my Charm with Charm Kit. Be quick and quiet
 Then say it to your Charm, in your own words. Typing it in the Muse app works too.
 
 - "Make me a 25 minute focus timer for my Charm." One wide button starts, pauses and resumes it; hold it for 3 s to start over.
-- "Show the time in Tokyo on my Charm." The city, the time in big type and the date, on a night field.
 - "Update Charm Kit." Muse moves its copy to the newest release at once, instead of waiting for the daily check.
 
 A widget can show live data from anything Muse can reach: its own tools, such as the weather, or any connector you've added. Muse fills the widget in when it shows it, with the time it read the data.
