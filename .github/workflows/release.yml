@@ -1,0 +1,26 @@
+name: release
+# A merge that raises package.json's version tags that commit and publishes its release, with the version's CHANGELOG
+# section as the notes. Nothing else cuts a release, so a version on main always has its tag and its release.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag and publish the version if it has no release yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if git rev-parse -q --verify "refs/tags/v$v" >/dev/null; then echo "v$v is released"; exit 0; fi
+          awk -v h="## $v" '$0==h{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $v"; exit 1; }
+          git tag "v$v" "$GITHUB_SHA"
+          git push origin "v$v"
+          gh release create "v$v" --verify-tag --title "$v" --notes-file notes.md
