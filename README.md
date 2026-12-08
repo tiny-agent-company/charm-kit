@@ -2,7 +2,7 @@
 
 Build widgets for the Meta Muse Charm.
 
-![Asking a Charm for a focus timer: the Charm listens, Muse builds the widget, and it starts](gallery/ask.gif)
+![Fields in motion: color behind the widget, drifting and breathing](gallery/motion.gif)
 
 A widget is a small HTML card Muse draws in its chat: a timer, the weather at a glance, a cart, or the one question an agent needs you to answer. The Charm shows Muse's main chat, so the widget shows there too, and in the Muse app.
 
