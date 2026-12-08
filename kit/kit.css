@@ -147,11 +147,17 @@
 .ck-bar{flex-wrap:wrap}
 .ck-bar>.ck-btn{flex:1 0 auto}
 .ck:not(.ck-field) .ck-bar{position:sticky;bottom:0;z-index:1;padding:12px 5px 19px;margin:-10px 0 -19px;background:linear-gradient(to bottom,transparent,var(--hatch-widget-background,#000) 12px)}
-body{margin:0}
+/* Muse's page pads the body 8 px top and bottom on the Charm (examples/fit.html, 2026-12-07), which pushed a field 8 px
+   down and made every widget 16 px taller than its box, so it scrolled. */
+body{margin:0;padding:0}
 /* A field fills the widget's box and no more: Muse sets the box 4 px in from the screen's edge and draws the ring round
-   it, where no widget can paint. The field's corners follow the screen's curve at 28%, so the ring stays even all the way
-   round; with square corners the screen clips them and the ring vanishes there (seen on a Charm, 2026-12-07). */
+   it, where no widget can paint. The field takes the screen's own outline, a superellipse with exponent 4, as
+   corner-shape where the browser has it and a 28% radius where not, so it fills the screen to its edge. examples/calibrate.html
+   set it on a Charm, 2026-12-07: at exponent 4 a line along the box's edge showed all the way round, evenly through the corners. */
+/* A field that fits holds still: the page under it does not bounce when a finger drags it. */
 .ck.ck-field{border-radius:28%;min-height:100vh;padding:22px 19px 19px}
+:has(>.ck-field){overscroll-behavior:none}
+@supports (corner-shape:superellipse(2)){.ck.ck-field{border-radius:50%;corner-shape:superellipse(2)}}
 /* ck-edge: a box that runs edge to edge, such as a list in a card. Its first and last lines meet the curved corners, so
    they move in. !important because the corner is the screen's shape, not a style a widget can win against. */
 .ck-edge>:first-child,.ck-edge>:last-child{padding-left:19px!important;padding-right:19px!important}

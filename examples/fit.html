@@ -1,0 +1,42 @@
+<!-- charm-kit -->
+<!-- Fit shows why a field scrolls on the screen it is drawn on. It reads the window's height, what 100vh comes to, the
+     field's height and the page's, and names what reaches below the field. Every number should read 225 on a Charm. -->
+<div class="ck ck-field ck-sea" id="app"></div>
+<script>
+function vh() {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:absolute;visibility:hidden;height:100vh';
+  document.body.appendChild(d);
+  var v = d.getBoundingClientRect().height;
+  d.remove();
+  return v;
+}
+
+function draw() {
+  if (!document.scrollingElement) return;
+  var app = document.getElementById('app');
+  var page = document.scrollingElement.scrollHeight;
+  app.innerHTML = '<div class="ck-label">Fit</div>' +
+    '<div class="ck-values"><span><b>' + innerHeight + '</b>window</span><span><b>' + Math.round(vh() * 10) / 10 + '</b>100vh</span></div>' +
+    '<div class="ck-values"><span><b>' + Math.round(app.getBoundingClientRect().height * 10) / 10 + '</b>field</span><span><b>' + page + '</b>page</span></div>' +
+    '<div class="ck-sub">' + below() + '</div>';
+}
+
+/* What sits past the field's bottom edge, and the page's own margins and padding. */
+function below() {
+  var out = [], edge = document.getElementById('app').getBoundingClientRect().bottom;
+  Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.bottom > edge + 0.5 && el.id !== 'app' && !el.closest('#app')) out.push(el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : '') + ' ' + Math.round(r.top) + '-' + Math.round(r.bottom));
+  });
+  var b = getComputedStyle(document.body), h = getComputedStyle(document.documentElement);
+  out.push('body m ' + b.marginTop + ' ' + b.marginBottom + ' p ' + b.paddingTop + ' ' + b.paddingBottom);
+  out.push('html p ' + h.paddingTop + ' ' + h.paddingBottom + ' app ' + Math.round(document.getElementById('app').getBoundingClientRect().top));
+  out.push('body h ' + Math.round(document.body.getBoundingClientRect().height) + ' html h ' + Math.round(document.documentElement.getBoundingClientRect().height));
+  out.push(['before', 'after'].map(function (k) { var c = getComputedStyle(document.body, '::' + k); return k + ' ' + c.content + ' ' + c.height; }).join(' '));
+  return out.join('<br>');
+}
+
+draw();
+window.addEventListener('resize', draw);
+</script>
