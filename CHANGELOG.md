@@ -1,6 +1,6 @@
 # Changelog
 
-Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can change how a widget looks or builds. Each version is a tag and a GitHub release.
+Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can change how a widget looks or builds. Each version is a tag and a GitHub release, published by `.github/workflows/release.yml` when the version bump merges.
 
 ## Unreleased
 
