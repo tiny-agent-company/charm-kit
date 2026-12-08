@@ -202,15 +202,15 @@ body:has(>.ck-field){margin:0}
    down and made every widget 16 px taller than its box, so it scrolled. */
 body{margin:0;padding:0}
 /* A field fills the widget's box and no more: Muse sets the box 4 px in from the screen's edge and draws the ring round
-   it, where no widget can paint. The field takes the screen's own outline, a superellipse with exponent 4, as
-   corner-shape where the browser has it and a 28% radius where not, so it fills the screen to its edge. examples/calibrate.html
-   set it on a Charm, 2026-12-07: at exponent 4 a line along the box's edge showed all the way round, evenly through the corners. */
+   it, where no widget can paint. The field takes the screen's own outline, a superellipse with exponent 4.5, as
+   corner-shape where the browser has it and a 25% radius where not, so it fills the screen to its edge. examples/calibrate.html
+   set it on a Charm, 2026-12-08: at exponent 4.5 a line along the box's edge showed all the way round, evenly through the corners. */
 /* A field that fits holds still: the page under it does not bounce when a finger drags it. */
 /* Muse sizes a widget's page to its content, so 100vh alone left a short widget's field half the screen (a weather
    glance on a Charm, 2026-12-07). The box is square, so its width sets the height, as the square above holds it. */
-.ck.ck-field{border-radius:28%;clip-path:none;padding:22px 19px 19px}
+.ck.ck-field{border-radius:25%;clip-path:none;padding:22px 19px 19px}
 :has(>.ck-field){overscroll-behavior:none}
-@supports (corner-shape:superellipse(2)){.ck.ck-field,.ck.ck-field::before{border-radius:50%;corner-shape:superellipse(2)}}
+@supports (corner-shape:superellipse(2)){.ck.ck-field,.ck.ck-field::before{border-radius:50%;corner-shape:superellipse(2.17)}}
 /* ck-edge: a box that runs edge to edge, such as a list in a card. Its first and last lines meet the curved corners, so
    they move in. !important because the corner is the screen's shape, not a style a widget can win against. */
 .ck-edge>:first-child,.ck-edge>:last-child{padding-left:19px!important;padding-right:19px!important}

@@ -11,9 +11,9 @@ test('the emulator draws the Charm screen the kit measured: a 233 px outline wit
   assert.equal(Math.min(...ys), 0); assert.equal(Math.max(...ys), 233);
 });
 
-test('the notch sits at the top centre, 54 px wide and 23 px deep', () => {
+test('the notch sits at the top centre, 55 px wide and 23.5 px deep', () => {
   const n = screenShape().notch, xs = n.map((p) => p[0]), ys = n.map((p) => p[1]);
-  assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - 54.1) < 0.2);
+  assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - 55) < 0.2);
   assert.ok(Math.abs((Math.max(...xs) + Math.min(...xs)) / 2 - 116.5) < 0.2);
   assert.ok(Math.max(...ys) > 22 && Math.max(...ys) < 24);
 });

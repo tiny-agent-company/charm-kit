@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- The Charm's screen takes the shape set on a device with `examples/calibrate.html`: a superellipse with exponent 4.5, up from 4, and a notch 55 px wide, up from 54, with the box 0 px in. A field's outline, the preview's frame, the emulator, the edge and notch warnings in `shot`, and the gallery all use it, and `calibrate` starts from it.
+
 - Every widget is held to the Charm's square: as tall as it is wide and never taller than 225 px, on the Charm, the phone and the computer. A taller widget scrolls inside the square instead of stretching Muse's frame, and its bottom edge fades, or a field's shades, while there is more below. The preview and the gallery scroll the same square.
 
 ## 0.7.1
