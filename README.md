@@ -31,6 +31,16 @@ Then ask, on the Charm, in the app, or anywhere you talk to Muse:
 - "Make me a 25 minute focus timer for my Charm."
 - "Make it 50 minutes."
 
+A widget can show live data from anything Muse can reach: its own tools, such as the weather, or any connector you've added. Muse fills the widget in when it shows it, with the time it read the data.
+
+- "Show the weather here on my Charm, big. Tap for tomorrow." Muse reads the weather itself.
+- "Show my Tailscale devices on my Charm, one at a time, with how many are online. Tap for the next." Needs the Tailscale connector.
+- "Show my open pull requests on my Charm, the oldest first." Needs the GitHub connector.
+- "Show what's next on my calendar today, with a countdown." Needs your calendar connected.
+- "Refresh my weather widget every morning." Muse shows it again with the new numbers each day.
+
+A widget never guesses: a value Muse has no source for stays blank.
+
 Muse writes the widget in its own workspace, checks it with `charm-kit build`, and shows it. Nothing runs on your computer.
 
 ### What setup does in Muse's workspace
@@ -86,6 +96,8 @@ Writing a server's widgets is work for your computer and a coding agent, such as
 Using Charm Kit? Open a pull request to add your project.
 
 ## What's next
+
+**Any agent's workspace (coming).** Today the quick start sets up Muse's own workspace. The same setup will work from Claude, Claude Code, ChatGPT and Codex, in their workspaces: the agent you already use builds and checks the widget with the kit, and it reaches your Charm through Muse.
 
 **For teams (coming).** Your own private copy of the kit, with your components and brand, served to Muse through your company's connector, so nothing lives in a personal workspace.
 
