@@ -19,6 +19,7 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
         [--into DOC.md --name NAME]  write it into a doc between charm-kit markers
         [--check]                    fail if the doc's copy is out of date
   charm-kit preview FILE [--port N]  open a live preview that reloads when you save
+  charm-kit emulator FILE            run the widget on the Charm's emulator (Android), and again each save
   charm-kit shot FILE [-o OUT.png]   screenshot the widget on the Charm's screen,
                                      once per state in FILE.states.json if there is one
         [--state JSON] [--phone]   start from a state, or use the phone's width
@@ -179,6 +180,26 @@ async function main() {
   } else if (cmd === 'gallery') {
     const { gallery } = await import('../lib/gallery.mjs');
     for (const p of gallery(f.out || 'gallery')) console.log(p);
+  } else if (cmd === 'emulator') {
+    const emu = await import('../lib/emulator.mjs');
+    const { watch } = await import('node:fs');
+    const tools = emu.sdk();
+    if (emu.makeDevice(tools)) console.error('Made the Charm device, ' + emu.AVD + '.');
+    console.error('Starting the Charm device...');
+    const id = emu.boot(tools);
+    const apk = new URL('../emulator/android/app/build/outputs/apk/debug/app-debug.apk', import.meta.url).pathname;
+    const send = () => {
+      const b = build(load(file, f.data));
+      print(b.errors, 'error');
+      if (b.errors.length) return;
+      emu.show(b.html, { apk, tools, id });
+      console.error('Showing ' + file + ' on ' + id + '.');
+    };
+    send();
+    if (!emu.mirror(id, tools)) console.error('Install scrcpy (brew install scrcpy) to see the screen in a window.');
+    let timer = null;
+    watch(file, () => { clearTimeout(timer); timer = setTimeout(send, 150); });
+    console.error('Watching ' + file + ' for changes. Ctrl-C to stop.');
   } else if (cmd === 'phone') {
     const { phone } = await import('../lib/phone.mjs');
     await phone(f._[0], f._.slice(1), f);

@@ -72,7 +72,7 @@ Writing a server's widgets is work for your computer and a coding agent, such as
 | [The screen](docs/screen.md) | The Charm's 233 px screen, the 225 px widget box, the notch, the corners, touch and type |
 | [Components](docs/components.md) | Every component, the examples to copy, the field colors and the gallery |
 | [Widgets from an MCP server](docs/mcp-servers.md) | Slots, `template`, `bundle`, and testing a whole conversation with `flow` |
-| [Build on your computer](docs/build-on-your-computer.md) | Install, your first widget, working with a coding agent, and every command |
+| [Build on your computer](docs/build-on-your-computer.md) | Install, your first widget, the Charm's emulator, working with a coding agent, and every command |
 
 ## Who uses it
 
