@@ -14,7 +14,8 @@ function session(messages) {
     const want = messages.filter((m) => m.id !== undefined).length;
     p.stdout.on('data', (d) => {
       out += d;
-      const lines = out.split('\n').filter(Boolean);
+      // Only whole lines: a long reply can arrive in several chunks, and its last line is not done until its newline.
+      const lines = out.split('\n').slice(0, -1).filter(Boolean);
       if (lines.length >= want) { p.kill(); resolve(lines.map((l) => JSON.parse(l))); }
     });
     p.on('error', reject);
