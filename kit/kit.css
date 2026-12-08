@@ -115,12 +115,12 @@
   --ck-line:rgba(255,255,255,.24);--ck-accent:#fff;--ck-on-accent:var(--ck-ink,#111);--ck-focus:#fff}
 .ck.ck-field::before,.ck.ck-field::after{content:"";position:absolute;z-index:-1;pointer-events:none}
 /* A domed crystal over the field, like the glass of a Junghans Max Bill: a thin shade runs all the way round where the
-   dome curves away (kept light: a deep one darkened the field's corners on a Charm), a bright rim catches the light, a broad soft reflection lies across the upper slope and a faint glint
-   sits low on the far side. The centre stays clear. It sits above the field's content, as a crystal sits above the dial. */
+   dome curves away (kept light: a deep one darkened the field's corners on a Charm), a bright rim catches the light and a faint glint
+   sits low on the far side. The upper slope stays clear: a reflection there read as a shadow under the notch on a Charm. The centre stays clear. It sits above the field's content, as a crystal sits above the dial. */
 .ck.ck-field{background:var(--ck-bg)}
 .ck.ck-field::before{inset:0;z-index:1;border-radius:inherit;
-  background:radial-gradient(62% 24% at 46% 13%,#fff4,#fff0 72%),radial-gradient(34% 12% at 66% 90%,#fff2,#fff0 75%);
-  box-shadow:inset 0 0 0 1px #fff3,inset 0 3px 5px -2px #fff5,inset 0 0 6px #0003}
+  background:radial-gradient(34% 12% at 66% 90%,#fff2,#fff0 75%);
+  box-shadow:inset 0 0 0 1px #fff3,inset 0 0 6px #0003}
 .ck-field .ck-btn{box-shadow:inset 0 0 0 1px #fff3}
 .ck.ck-field::after{inset:-35%;background:var(--ck-glow,none);opacity:.85}
 .ck-field .ck-rows{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
