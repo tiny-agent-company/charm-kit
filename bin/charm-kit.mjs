@@ -26,6 +26,12 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
   charm-kit flow FILE.flow.json      play a conversation: each widget, its taps and the state
         [-o DIR] [--phone]           it should save, with a picture of every step
   charm-kit serve                    the kit as an MCP tool server over stdio: guide, codebook, check, build
+  charm-kit serve DIR|REPO           your widgets as an MCP server Muse connects to: list_widgets, show_widget
+        [--ref REF]                  a branch, tag or commit of a repository (default: its HEAD)
+        [--port N] [--host H]        where to listen (default: $PORT or 8787, on 127.0.0.1)
+        [--cert F --key F]           serve HTTPS with this certificate
+        [--behind-https]             your host serves HTTPS in front of this server
+        [--no-token]                 serve a network with no token (default: CHARM_KIT_TOKEN required)
   charm-kit phone say|read|shot|doctor
 
 Agents: read AGENTS.md first.`;
@@ -44,6 +50,12 @@ function flags(argv) {
     else if (a === '--into') out.into = argv[++i];
     else if (a === '--name') out.name = argv[++i];
     else if (a === '--check') out.check = true;
+    else if (a === '--host') out.host = argv[++i];
+    else if (a === '--ref') out.ref = argv[++i];
+    else if (a === '--cert') out.cert = argv[++i];
+    else if (a === '--key') out.key = argv[++i];
+    else if (a === '--behind-https') out.behindHttps = true;
+    else if (a === '--no-token') out.noToken = true;
     else if (a === '-h' || a === '--help') out.help = true;
     else out._.push(a);
   }
@@ -133,8 +145,13 @@ async function main() {
       for (const c of shots.clipped) console.log('  warning: the Charm\'s rounded edge or camera notch hides ' + c + '. Move it in, or drop the line or fill there.');
     }
   } else if (cmd === 'serve') {
-    const { serve } = await import('../lib/serve.mjs');
-    return serve();
+    const { serve, serveWidgets } = await import('../lib/serve.mjs');
+    if (!file) return serve();
+    const { url, source } = await serveWidgets(file, {
+      ref: f.ref, host: f.host || '127.0.0.1', port: f.port ?? (Number(process.env.PORT) || 8787),
+      token: process.env.CHARM_KIT_TOKEN, cert: f.cert, key: f.key, behindHttps: f.behindHttps, noToken: f.noToken,
+    });
+    console.error('Serving the widgets in ' + source.describe + ' at ' + url + (process.env.CHARM_KIT_TOKEN ? ', token required' : ''));
   } else if (cmd === 'flow') {
     const { playFlow } = await import('../lib/flow.mjs');
     const r = playFlow(file, { out: f.out, phone: f.phone });

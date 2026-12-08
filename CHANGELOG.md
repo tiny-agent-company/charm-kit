@@ -2,6 +2,13 @@
 
 Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can change how a widget looks or builds. Each version is a tag and a GitHub release.
 
+## 0.4.0
+
+- `charm-kit serve DIR|REPO`: your widgets as an MCP server Muse connects to, so a widget reaches the phone and the Charm with no cable. `list_widgets` names them, and `show_widget` returns the `html`, `display_text` and `fallback_text` that `widget.create_html_widget` takes, started in a named state or filled with data. A git repository is read at any branch, tag or commit, and fetched again so a push is live.
+- The server prefers HTTPS: it serves its own certificate with `--cert` and `--key`, or runs behind a host's HTTPS with `--behind-https`, and speaks plain HTTP only on this computer. A network needs a token in `CHARM_KIT_TOKEN`.
+- A widget's `<title>` names its card in Muse, and `<meta name="description">` is its fallback text.
+- CI runs the tests on every push and pull request.
+
 ## 0.3.1
 
 - The kit's own pictures meet its bar: `charm-kit gallery` reads every Charm frame on the screen `shot` draws and refuses to draw a board whose picture scrolls when it should not, or loses anything to the rounded edge or the camera notch. `npm test` runs the same check.
