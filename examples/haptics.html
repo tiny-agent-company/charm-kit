@@ -1,0 +1,32 @@
+<!-- charm-kit -->
+<!-- Haptics written as math and music. Each button plays one pattern on the Charm: a curve through ck.wave or a rhythm
+     through ck.rhythm. The line at the top shows what played, so a new pattern is one formula away. The phone app plays
+     no vibration, so try this on the Charm. -->
+<div class="ck ck-field ck-night" id="app"></div>
+<script>
+var PATTERNS = [
+  ['Swell', 'sin(pi t)', function () { return ck.wave(function (t) { return Math.sin(Math.PI * t); }, 700); }],
+  ['Fade', '1 - t', function () { return ck.wave(function (t) { return 1 - t; }, 600); }],
+  ['Tremolo', 'sin 3 times', function () { return ck.wave(function (t) { return .5 + .5 * Math.sin(6 * Math.PI * t); }, 900); }],
+  ['Rise', 't squared', function () { return ck.wave(function (t) { return t * t; }, 800); }],
+  ['Heart', 'e q r h', function () { return ck.rhythm('e q rh', 90); }],
+  ['Knock', 's s s q', function () { return ck.rhythm('s s s q', 100); }]
+];
+
+var app = document.getElementById('app');
+app.innerHTML = '<div class="ck-label" id="now">Tap to feel</div><div class="hx-grid">' +
+  PATTERNS.map(function (p, i) { return '<button class="ck-btn ck-quiet" data-i="' + i + '">' + p[0] + '</button>'; }).join('') + '</div>';
+
+Array.prototype.forEach.call(app.querySelectorAll('[data-i]'), function (b) {
+  b.onclick = function () {
+    var p = PATTERNS[+b.dataset.i];
+    ck.buzz(p[2]());
+    document.getElementById('now').textContent = p[0] + ': ' + p[1];
+  };
+});
+</script>
+<style>
+.hx-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hx-grid .ck-btn{min-height:40px;padding:0 6px}
+#now{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>

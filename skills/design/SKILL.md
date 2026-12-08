@@ -88,7 +88,12 @@ The user mostly talks to Muse. The screen confirms what they hear and gives a th
 
 - Motion is short: 150 to 300 ms. `prefers-reduced-motion` turns it off; the kit does this for its own components.
 - A list can move by itself (`ck.carousel` with `auto`), but it stops as soon as the user touches it, and it stops at the last item.
-- `navigator.vibrate` plays nothing inside Muse's widget iframe (measured on Android). `ck.buzz` calls it anyway, so it works if Muse adds it later. Never make a vibration the only feedback.
+- The Charm plays vibrations; the phone app's widget iframe plays none. Never make a vibration the only feedback.
+- `ck.buzz(pattern)` plays a length in ms or an on/off list. Build the list from math or music rather than by hand:
+  - `ck.wave(f, ms, frame)` shapes a buzz with a curve: `f(t)` is the strength from 0 to 1 as `t` runs from 0 to 1. The motor is only on or off, so each 40 ms frame runs it for that share of the frame. `Math.sin(Math.PI * t)` swells and fades, `1 - t` fades out, `t * t` rises, `.5 + .5 * Math.sin(6 * Math.PI * t)` pulses three times.
+  - `ck.rhythm(notes, bpm)` writes one as music: `w h q e s` for whole to sixteenth notes, a dot adds half, `r` before a note makes it a rest. `'e q rh'` at 90 is a heartbeat.
+  - Lists join with `concat`, so a swell then a knock is `ck.wave(...).concat(ck.rhythm('s s'))`.
+  - `examples/haptics.html` plays six on the Charm.
 
 ## Adding a component
 

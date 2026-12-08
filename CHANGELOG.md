@@ -4,6 +4,7 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- `ck.wave` shapes a vibration with any curve and `ck.rhythm` writes one as music, so a new haptic pattern is one formula or one line of notes. `examples/haptics.html` plays six on the Charm.
 - `charm-kit muse` prints the message that sets Muse up to build Charm widgets in its own workspace. Day one now needs only a Charm and a Muse account: no computer, server or tunnel.
 - The README opens with that path, and the install moves after it for building on your own computer.
 - On the Charm a field takes the screen's own outline, a superellipse with exponent 4 measured on a Charm, so it fills the screen to its edge. A browser without `corner-shape` keeps the 28% round corner.
