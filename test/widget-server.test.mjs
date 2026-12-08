@@ -25,7 +25,8 @@ function folderWith(files) {
 // Start `charm-kit serve` and wait for the line that names its address.
 function start(args, env = {}) {
   return new Promise((resolve, reject) => {
-    const p = spawn(process.execPath, [CLI, 'serve', ...args, '--port', '0'], { env: { ...process.env, ...env } });
+    const config = mkdtempSync(join(tmpdir(), 'charm-kit-config-'));
+    const p = spawn(process.execPath, [CLI, 'serve', ...args, '--port', '0'], { env: { ...process.env, CHARM_KIT_TOKEN: '', XDG_CONFIG_HOME: config, ...env } });
     let err = '';
     p.stderr.on('data', (d) => {
       err += d;
@@ -79,16 +80,16 @@ test('a git repository is read at the ref each call names, else the one it was s
   writeFileSync(join(repo, 'focus-timer.html'), focus('Version two'));
   git('commit', '--quiet', '-am', 'two');
 
-  const server = await start(['file://' + repo, '--ref', 'main']); // cloned, as a remote repository is
+  const server = await start(['file://' + repo, '--ref', 'main'], { CHARM_KIT_TOKEN: 't' }); // cloned, as a remote repository is
   t.after(server.stop);
-  const muse = client(server.url);
+  const muse = client(server.url, { authorization: 'Bearer t' });
   assert.match((await muse.call('show_widget', { name: 'focus-timer' })).structuredContent.html, /Version two/);
   assert.match((await muse.call('show_widget', { name: 'focus-timer', ref: 'v1' })).structuredContent.html, /Version one/);
   assert.equal((await muse.call('show_widget', { name: 'focus-timer', ref: '--upload-pack=x' })).isError, true);
 });
 
 test('with no token, a web page is refused, so a site you visit cannot reach your local server', async (t) => {
-  const server = await start([folderWith({ 'focus-timer.html': focus('Focus') })]);
+  const server = await start([folderWith({ 'focus-timer.html': focus('Focus') }), '--no-token']);
   t.after(server.stop);
   assert.equal((await client(server.url, { origin: 'https://example.com' }).post('ping')).status, 401);
   assert.equal((await client(server.url).post('ping')).status, 200);
@@ -98,7 +99,7 @@ test('the server speaks HTTPS with a certificate, and refuses plain HTTP on a ne
   const dir = folderWith({ 'focus-timer.html': focus('Focus') });
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost', '-addext', 'subjectAltName=IP:127.0.0.1',
     '-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'pipe' });
-  const server = await start([dir, '--cert', join(dir, 'cert.pem'), '--key', join(dir, 'key.pem')]);
+  const server = await start([dir, '--cert', join(dir, 'cert.pem'), '--key', join(dir, 'key.pem'), '--no-token']);
   t.after(server.stop);
   assert.match(server.url, /^https:/);
 
@@ -121,3 +122,22 @@ test('the server speaks HTTPS with a certificate, and refuses plain HTTP on a ne
 function hasOpenssl() {
   try { execFileSync('openssl', ['version'], { stdio: 'pipe' }); return true; } catch { return false; }
 }
+
+test('with no token set, serve keeps one of its own and prints the message to paste into Muse', async (t) => {
+  const config = mkdtempSync(join(tmpdir(), 'charm-kit-config-'));
+  const p = spawn(process.execPath, [CLI, 'serve', folderWith({ 'focus-timer.html': focus('Focus') }), '--port', '0', '--public-url', 'https://widgets.example.com'],
+    { env: { ...process.env, CHARM_KIT_TOKEN: '', XDG_CONFIG_HOME: config } });
+  t.after(() => p.kill());
+  const [message, url] = await new Promise((resolve) => {
+    let out = '', err = '';
+    const done = () => { const u = / at (\S+\/mcp)/.exec(err)?.[1]; if (u && out.includes('ready')) resolve([out, u]); };
+    p.stdout.on('data', (d) => { out += d; done(); });
+    p.stderr.on('data', (d) => { err += d; done(); });
+  });
+
+  const token = readFileSync(join(config, 'charm-kit', 'token'), 'utf8').trim();
+  assert.match(token, /^[0-9a-f]{48}$/);
+  assert.ok(message.includes('https://widgets.example.com/mcp?key=' + token + ' '));
+  assert.equal((await client(url).post('ping')).status, 401);
+  assert.equal((await client(url, { authorization: 'Bearer ' + token }).post('ping')).status, 200);
+});

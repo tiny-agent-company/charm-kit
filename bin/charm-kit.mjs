@@ -31,7 +31,8 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
         [--port N] [--host H]        where to listen (default: $PORT or 8787, on 127.0.0.1)
         [--cert F --key F]           serve HTTPS with this certificate
         [--behind-https]             your host serves HTTPS in front of this server
-        [--no-token]                 serve a network with no token (default: CHARM_KIT_TOKEN required)
+        [--public-url URL]           print the message to paste into Muse for this address
+        [--no-token]                 serve with no token (default: CHARM_KIT_TOKEN, else one kept in ~/.config/charm-kit)
   charm-kit connect URL [--name N]   print the message to paste into Muse to add your widget server
   charm-kit phone say|read|shot|doctor
 
@@ -57,6 +58,7 @@ function flags(argv) {
     else if (a === '--key') out.key = argv[++i];
     else if (a === '--behind-https') out.behindHttps = true;
     else if (a === '--no-token') out.noToken = true;
+    else if (a === '--public-url') out.publicUrl = argv[++i];
     else if (a === '-h' || a === '--help') out.help = true;
     else out._.push(a);
   }
@@ -148,15 +150,24 @@ async function main() {
   } else if (cmd === 'serve') {
     const { serve, serveWidgets } = await import('../lib/serve.mjs');
     if (!file) return serve();
+    const { serverToken } = await import('../lib/token.mjs');
+    const token = f.noToken ? undefined : serverToken();
     const { url, source } = await serveWidgets(file, {
       ref: f.ref, host: f.host || '127.0.0.1', port: f.port ?? (Number(process.env.PORT) || 8787),
-      token: process.env.CHARM_KIT_TOKEN, cert: f.cert, key: f.key, behindHttps: f.behindHttps, noToken: f.noToken,
+      token, cert: f.cert, key: f.key, behindHttps: f.behindHttps, noToken: f.noToken,
     });
-    console.error('Serving the widgets in ' + source.describe + ' at ' + url + (process.env.CHARM_KIT_TOKEN ? ', token required' : ''));
+    console.error('Serving the widgets in ' + source.describe + ' at ' + url + (token ? ', token required' : ''));
+    if (f.publicUrl) {
+      const { museSetup } = await import('../lib/connect.mjs');
+      console.log('\nPaste this into Muse:\n\n' + museSetup(f.publicUrl, { token, name: f.name }) + '\n');
+    } else {
+      console.error('Give your https address with --public-url, or run charm-kit connect URL, for the message to paste into Muse.');
+    }
   } else if (cmd === 'connect') {
     const { museSetup } = await import('../lib/connect.mjs');
     if (!file) throw new Error('Give your server\'s https address, such as charm-kit connect https://widgets.example.com');
-    console.log(museSetup(file, { token: process.env.CHARM_KIT_TOKEN, name: f.name }));
+    const { serverToken } = await import('../lib/token.mjs');
+    console.log(museSetup(file, { token: serverToken(), name: f.name }));
   } else if (cmd === 'flow') {
     const { playFlow } = await import('../lib/flow.mjs');
     const r = playFlow(file, { out: f.out, phone: f.phone });

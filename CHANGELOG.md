@@ -5,6 +5,7 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 ## 0.4.1
 
 - `charm-kit connect URL`: prints the message you paste into Muse to add your widget server, with the token in the address, and the rule Muse keeps for showing a widget when you ask for one. No connector form.
+- `charm-kit serve --public-url URL` prints that message as it starts. With no `CHARM_KIT_TOKEN`, the server makes a token the first time and keeps it in `~/.config/charm-kit/token`, so it is always locked, a tunnel to your own computer included, and a restart keeps Muse's connector working.
 
 ## 0.4.0
 
