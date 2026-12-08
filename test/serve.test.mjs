@@ -29,7 +29,7 @@ test('an agent lists the four tools and builds a widget through them', async () 
     { id: 2, method: 'tools/list' },
     { id: 3, method: 'tools/call', params: { name: 'guide', arguments: {} } },
     { id: 4, method: 'tools/call', params: { name: 'check', arguments: { html: '<!-- charm-kit --><div class="ck" id="a"></div><script>var i = new Image();</script>' } } },
-    { id: 5, method: 'tools/call', params: { name: 'build', arguments: { html: '<!-- charm-kit --><div class="ck"><p>Hello</p></div>' } } },
+    { id: 5, method: 'tools/call', params: { name: 'build', arguments: { html: '<!-- charm-kit --><div class="ck ck-field ck-sea"><p>Hello</p></div>' } } },
   ]);
   assert.equal(init.result.serverInfo.name, 'charm-kit');
   assert.deepEqual(list.result.tools.map((t) => t.name), ['guide', 'codebook', 'check', 'build']);

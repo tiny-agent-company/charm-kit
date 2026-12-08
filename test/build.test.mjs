@@ -75,3 +75,10 @@ test('a built widget declares its own dark look, so the WebView keeps a light fi
   const b = build(readFileSync(new URL('../examples/timer.html', import.meta.url), 'utf8'));
   assert.match(b.html, /:root\{color-scheme:dark\}/);
 });
+
+test('a Charm widget off a field, or one that sets its own frame, does not build', async () => {
+  const { build } = await import('../lib/build.mjs');
+  assert.match(build('<!-- charm-kit --><div class="ck"><p>Hi</p></div>').errors.map((e) => e.msg).join(' '), /sits on a field/);
+  assert.match(build('<!-- charm-kit --><style>.ck{padding:4px}</style><div class="ck ck-field ck-sea"><p>Hi</p></div>').errors.map((e) => e.msg).join(' '), /frame belongs to the kit/);
+  assert.equal(build('<!-- charm-kit --><div class="ck ck-field ck-sea"><p>Hi</p></div>').errors.length, 0);
+});

@@ -4,6 +4,9 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- `check` refuses a Charm widget whose `.ck` root has no field, and one whose own style sets the root's height, width, padding, margin or corners, so every widget fills the screen the way the timer does. A widget that is not on a field says why in a `<!-- ck-no-field: reason -->` comment. `examples/hello.html`, where an agent starts, now sits on a field.
+- A deck's card follows the finger without dropping it, the card under it rises as it leaves, a quick flick is enough to move, and a card settles with a small bounce.
+
 ## 0.5.0
 
 - `ck-deck` shows a set to look through one card at a time: the next card's edge shows behind, a swipe moves on or back, a tap unfolds details. `examples/deck.html` shows the devices on a network. The codebook calls this kind `browse`.
