@@ -82,6 +82,10 @@ Writing a server's widgets is work for your computer and a coding agent, such as
 
 Using Charm Kit? Open a pull request to add your project.
 
+## What's next
+
+**For teams (coming).** Your own private copy of the kit, with your components and brand, served to Muse through your company's connector, so nothing lives in a personal workspace.
+
 ## Contributing
 
 Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says what you can add and what each kind needs.

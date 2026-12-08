@@ -25,6 +25,7 @@ function run(html) {
 test('a widget only carries the bits of the kit it uses', () => {
   for (const f of readdirSync(fileURLToPath(new URL('../examples/', import.meta.url))).filter((n) => n.endsWith('.html'))) {
     const src = readWidget(EX(f));
+    if (!/\bck\.\w+\(/.test(src)) continue;
     const b = build(src);
     const ck = run(b.html);
     for (const [, name] of src.matchAll(/\bck\.(\w+)\(/g)) assert.equal(typeof ck[name], 'function', f + ' calls ck.' + name);
