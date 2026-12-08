@@ -4,7 +4,10 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+## 0.7.1
+
 - A big number (`ck-display`) stays on one line: when its text is wider than the screen, as "1:13 AM" was on a Charm, its type steps down until it fits, never below 24 px. A widget with one gets the fit from the build, even if its script calls nothing.
+- The README lists only the asks seen drawing with the kit on a Charm, says the kit is early alpha, and shows its license, release and tests.
 
 ## 0.7.0
 
