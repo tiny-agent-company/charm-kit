@@ -44,6 +44,7 @@ $ charm-kit shot examples/components.html --state '{"show":"approve"}'
 | `values` | `ck-values` | Two or three numbers read together |
 | `thing` | `ck-card` | One item to look at |
 | `which` | `ck-carousel` | A set to choose from; can move by itself until touched |
+| `browse` | `ck-deck` | A set to look through one card at a time: swipe to move, tap to unfold details. `examples/deck.html` |
 | `list` | `ck-rows` | A set to review, such as a cart |
 | `change` | `ck-spark` | One measure over time, word-sized |
 | `status` | `ck-mark` | Where a task stands, read by shape |

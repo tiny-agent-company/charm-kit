@@ -95,6 +95,53 @@ var ck = (function () {
     return spans(list);
   }
 
+  /* A deck of cards seen one at a time. el holds .ck-dcard children, each with an optional .ck-open-part for details.
+     A swipe left moves on, right moves back; a tap unfolds or folds the top card. opts: { index, onChange: function (i) }.
+     Returns { go, index }. */
+  function deck(el, opts) {
+    opts = opts || {};
+    var cards = Array.prototype.slice.call(el.querySelectorAll('.ck-dcard'));
+    var n = cards.length, i = 0;
+    function place() {
+      cards.forEach(function (c, k) {
+        var d = k - i;
+        c.setAttribute('data-at', d < 0 ? 'gone' : d > 2 ? 'far' : String(d));
+        c.style.transform = '';
+        if (d !== 0) { c.classList.remove('ck-open'); }
+      });
+    }
+    function go(k) {
+      k = Math.max(0, Math.min(n - 1, k));
+      if (k !== i) { buzz(8); }
+      i = k;
+      place();
+      if (opts.onChange) { opts.onChange(i); }
+    }
+    cards.forEach(function (c) {
+      var x0 = null, y0 = 0, dx = 0;
+      c.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; dx = 0; c.style.transition = 'none'; });
+      c.addEventListener('pointermove', function (e) {
+        if (x0 === null) { return; }
+        dx = e.clientX - x0;
+        if (Math.abs(dx) > Math.abs(e.clientY - y0)) { c.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 24) + 'deg)'; }
+      });
+      function end() {
+        if (x0 === null) { return; }
+        x0 = null;
+        c.style.transition = '';
+        if (dx < -40 && i < n - 1) { go(i + 1); }
+        else if (dx > 40 && i > 0) { go(i - 1); }
+        else if (Math.abs(dx) < 8 && c.querySelector('.ck-open-part')) { c.classList.toggle('ck-open'); c.style.transform = ''; buzz(6); }
+        else { c.style.transform = ''; }
+      }
+      c.addEventListener('pointerup', end);
+      c.addEventListener('pointercancel', end);
+    });
+    i = Math.max(0, Math.min(n - 1, opts.index || 0));
+    place();
+    return { go: go, index: function () { return i; } };
+  }
+
   /* A swipeable list. opts: { auto: ms between moves, onChange: function (i) }. Returns { go, index, stop }. */
   function carousel(el, opts) {
     opts = opts || {};
@@ -232,5 +279,5 @@ var ck = (function () {
     return n;
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, wave: wave, rhythm: rhythm, carousel: carousel, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more };
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more };
 })();
