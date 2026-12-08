@@ -4,10 +4,14 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+## 0.5.0
+
 - `ck-deck` shows a set to look through one card at a time: the next card's edge shows behind, a swipe moves on or back, a tap unfolds details. `examples/deck.html` shows the devices on a network. The codebook calls this kind `browse`.
-- `charm-kit emulator FILE --ask "WORDS"` plays the ask spoken to the Charm before the widget, for demos. Each widget on the emulator keeps its own state.
+- `charm-kit emulator FILE --ask "WORDS"` plays an ask spoken to the Charm before the widget, as the Charm shows one: a pill of dots listens, Muse works, and the widget arrives as an HTML card that opens on a tap. Each widget on the emulator keeps its own state.
 - `charm-kit emulator FILE` runs a widget on an Android emulator shaped like the Charm, with Muse's page round it, and shows each save. A vibration lights the screen's edge, so a recording shows it.
-- A field has a domed crystal over it: the edge darkens all the way round, a bright rim catches the light, and a soft reflection lies across the upper slope. Buttons over a field keep a fine rim.
+- A field has a domed crystal over it: a thin shade runs all the way round the edge, a bright rim catches the light and a faint glint sits low; the top stays clear under the camera notch. Buttons over a field keep a fine rim.
+- On the Charm every widget sits on a field picked by its subject, and a field fills the whole screen however short its content is.
+- Muse's install rule covers every answer it shows on the Charm, spoken or typed, a plain question included. It shows the widget in the same voice turn before it answers, says what it shows rather than that it is showing it, and brings a widget it made earlier up to the current kit before showing it again.
 - `ck.wave` shapes a vibration with any curve and `ck.rhythm` writes one as music, so a new haptic pattern is one formula or one line of notes. `examples/haptics.html` plays six on the Charm.
 - `charm-kit muse` prints the message that sets Muse up to build Charm widgets in its own workspace. Day one now needs only a Charm and a Muse account: no computer, server or tunnel.
 - The README opens with that path, and the install moves after it for building on your own computer.
