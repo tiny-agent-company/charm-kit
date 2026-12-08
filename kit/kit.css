@@ -55,6 +55,7 @@
 .ck-dcard[data-at="2"]{transform:translateY(19px) scale(.86);opacity:.5;pointer-events:none}
 .ck-dcard[data-at="far"]{transform:translateY(17px) scale(.86);opacity:0;pointer-events:none}
 .ck-dcard[data-at="gone"]{transform:translateX(-120%) rotate(-14deg);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.4,0,.6,1),opacity .3s}
+.ck-dcard:not([data-at="0"])>*{opacity:0;transition:opacity .2s}
 .ck-dcard[data-at="0"]{z-index:3}.ck-dcard[data-at="1"]{z-index:2}.ck-dcard[data-at="2"]{z-index:1}
 .ck-dcard .ck-open-part{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
 .ck-dcard .ck-open-part>*{overflow:hidden}
