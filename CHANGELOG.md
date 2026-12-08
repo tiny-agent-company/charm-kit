@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- A big number (`ck-display`) stays on one line: when its text is wider than the screen, as "1:13 AM" was on a Charm, its type steps down until it fits, never below 24 px. A widget with one gets the fit from the build, even if its script calls nothing.
+
 ## 0.7.0
 
 - `examples/timer.html` is the focus timer Muse built from the kit on a Charm: an ember field, an eyebrow, one big time, a status mark, a progress line and one wide button that reads Start, Pause, Resume or Start again. Holding the button for 3 s sets it back.
