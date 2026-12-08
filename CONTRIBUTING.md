@@ -10,6 +10,8 @@ A change has to help any widget, not one project's. If you found it while buildi
 
 Charm Kit holds tools and components for building Charm widgets, and examples that show how to use them. A finished product, such as one company's product list or one app's screen, lives in that product's own repository and builds on the kit like anyone else's.
 
+**The kit names no product.** Its code, examples and tests never name, import or special-case a product, a company or a service, ours included. A tool works the same for every widget and every server, and a product that uses the kit keeps its own widgets in its own repository. The one place a product appears is the "Who uses it" table in the README.
+
 The kit is also the reference every builder copies, so it meets its own bar first. `AGENTS.md`, "The bar", has the rules: removal is the work, show the data, what does not fit is one line, decide by the picture. `charm-kit gallery` refuses a board whose Charm picture scrolls when it should not, or loses anything to the rounded edge or the camera notch, and `npm test` runs that check.
 
 ## What you can add
