@@ -30,6 +30,10 @@ Then say it to your Charm, in your own words. Typing it in the Muse app works to
 
 - "Make me a 25 minute focus timer for my Charm."
 - "Make it 50 minutes."
+- "Breathe with me on my Charm: box breathing, four seconds each." A circle swells and settles on a sea field while the Charm pulses with each breath.
+- "Show the time in Tokyo on my Charm." A world clock on a slowly drifting night field.
+- "Make my Charm beat like a heart when I tap it." A vibration written as a rhythm with `ck.rhythm`.
+- "Update Charm Kit." Muse moves its copy to the newest release at once, instead of waiting for the daily check.
 
 A widget can show live data from anything Muse can reach: its own tools, such as the weather, or any connector you've added. Muse fills the widget in when it shows it, with the time it read the data.
 
