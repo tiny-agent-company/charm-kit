@@ -48,12 +48,12 @@ function draw() {
 ck.on(draw);
 </script>
 <style>
-.cal-field{position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#7a1d0c,#d9461c 55%,#ffa23a)}
+.cal-field{position:fixed;inset:0;z-index:0;background:linear-gradient(160deg,#7a1d0c,#d9461c 55%,#ffa23a)}
 .cal-row{gap:8px;align-items:center;padding:3px 0;border:0}
 .cal-row .ck-btn{min-width:56px;flex:none}
 .cal-value{white-space:nowrap;display:flex;flex-direction:column;align-items:center;color:var(--ck-text)}
-.cal-notch{position:fixed;left:0;top:0;color:var(--ck-text);pointer-events:none}
+.cal-notch{position:fixed;left:0;top:0;z-index:2;color:var(--ck-text);pointer-events:none}
 .cal-value b{font-size:22px;line-height:1}
 .cal-row .ck-btn{min-height:44px}
-#app{gap:4px}
+#app{gap:4px;position:relative;z-index:1}
 </style>
