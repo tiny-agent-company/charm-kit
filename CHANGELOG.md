@@ -5,7 +5,7 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 ## Unreleased
 
 - `charm-kit emulator FILE` runs a widget on an Android emulator shaped like the Charm, with Muse's page round it, and shows each save. A vibration lights the screen's edge, so a recording shows it.
-- A field has glass edges: a fine light along its top rim and a soft shade along its bottom, and buttons over it take the same edge.
+- A field has a domed crystal over it: the edge darkens all the way round, a bright rim catches the light, and a soft reflection lies across the upper slope. Buttons over a field keep a fine rim.
 - `ck.wave` shapes a vibration with any curve and `ck.rhythm` writes one as music, so a new haptic pattern is one formula or one line of notes. `examples/haptics.html` plays six on the Charm.
 - `charm-kit muse` prints the message that sets Muse up to build Charm widgets in its own workspace. Day one now needs only a Charm and a Muse account: no computer, server or tunnel.
 - The README opens with that path, and the install moves after it for building on your own computer.
