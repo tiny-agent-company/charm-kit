@@ -32,6 +32,8 @@ function below() {
   var b = getComputedStyle(document.body), h = getComputedStyle(document.documentElement);
   out.push('body m ' + b.marginTop + ' ' + b.marginBottom + ' p ' + b.paddingTop + ' ' + b.paddingBottom);
   out.push('html p ' + h.paddingTop + ' ' + h.paddingBottom + ' app ' + Math.round(document.getElementById('app').getBoundingClientRect().top));
+  out.push('body h ' + Math.round(document.body.getBoundingClientRect().height) + ' html h ' + Math.round(document.documentElement.getBoundingClientRect().height));
+  out.push(['before', 'after'].map(function (k) { var c = getComputedStyle(document.body, '::' + k); return k + ' ' + c.content + ' ' + c.height; }).join(' '));
   return out.join('<br>');
 }
 
