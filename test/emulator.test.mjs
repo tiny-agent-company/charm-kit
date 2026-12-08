@@ -29,3 +29,11 @@ test('the page round a widget pads the body 8 px as Muse does on the Charm, and 
 test('a vibration reaches the emulator app, which shows it on screen', () => {
   assert.match(musePage(''), /CharmKitEmulator\.vibrate/);
 });
+
+test('a spoken ask plays before the widget, and each widget keeps its own state', () => {
+  const page = musePage('<div class="ck" id="app"></div>', { ask: 'Make me a timer', name: 'timer.html' });
+  assert.match(page, /id="ck-ask"/);
+  assert.match(page, /"Make me a timer"/);
+  assert.match(page, /ck-state:timer\.html/);
+  assert.doesNotMatch(musePage('<div></div>'), /ck-ask/);
+});
