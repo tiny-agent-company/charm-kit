@@ -1,56 +1,87 @@
 <!-- charm-kit -->
-<!-- A kitchen timer on a sun field: ready, running, done. The end time is saved, so a redraw or a new turn keeps counting. -->
-<div class="ck ck-field ck-sun" id="app"></div>
+<!-- A focus timer on an ember field, laid out as Muse lays one out on the Charm: one wide button starts, pauses and
+     resumes it, and holding the button for 3 s sets it back. The end time is saved, so a redraw or a new turn keeps counting. -->
+<div class="ck ck-field ck-ember ck-drift">
+  <div class="ck-fill">
+    <p class="ck-eyebrow" id="name"></p>
+    <p class="ck-display" id="time"></p>
+    <div class="ck-status tm-status"><span id="mark"></span><span id="word"></span></div>
+    <div class="ck-progress tm-bar"><i id="bar"></i></div>
+  </div>
+  <div class="ck-bar">
+    <button class="ck-btn ck-wide tm-btn" id="go" type="button"><span class="tm-hold" id="hold"></span><span class="tm-label" id="label"></span></button>
+  </div>
+</div>
+<style>
+.tm-status{justify-content:center;font-weight:600;white-space:nowrap}
+.tm-bar{width:100%;max-width:190px}
+.tm-bar>i{transition:width .35s linear}
+.tm-btn{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.tm-hold{position:absolute;inset:0;background:var(--ck-ink);opacity:.22;transform:scaleX(0);transform-origin:left center;pointer-events:none}
+.tm-label{position:relative}
+</style>
 <script>
-var S = ck.state({ label: 'Tea', minutes: 4, endsAt: 0, left: 0 });
+var S = ck.state({ label: 'Focus', minutes: 25, mode: 'ready', left: 0, endsAt: 0 });
+var HOLD = 3000;
+var WORD = { ready: 'Ready', running: 'Running', paused: 'Paused', done: 'Done' };
+var MARK = { ready: 'ready', running: 'running', paused: 'held', done: 'done' };
+var ACTION = { ready: 'Start', running: 'Pause', paused: 'Resume', done: 'Start again' };
+var el = function (id) { return document.getElementById(id); };
+var held = 0, holdTimer = null;
 
-function mmss(ms) {
-  var s = Math.max(0, Math.ceil(ms / 1000));
-  return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+function total() { return S.minutes * 60; }
+function left() {
+  if (S.mode === 'running') return Math.max(0, Math.ceil((S.endsAt - ck.now().getTime()) / 1000));
+  if (S.mode === 'done') return 0;
+  return S.left || total();
+}
+function mmss(s) { return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
+
+function paint() {
+  var s = left();
+  el('name').textContent = S.label + ' \u00b7 ' + S.minutes + ' min';
+  el('time').textContent = mmss(s);
+  el('word').textContent = WORD[S.mode];
+  el('mark').innerHTML = ck.mark(MARK[S.mode]);
+  el('bar').style.width = (100 * (1 - s / total())).toFixed(1) + '%';
+  if (!held) el('label').textContent = ACTION[S.mode];
 }
 
-var stop = null;
-/* The ring leaves room for the button on the Charm's 225 px box. */
-var RING = innerWidth < 260 ? 128 : 176;
-
-function draw(S) {
-  if (stop) { stop(); stop = null; }
-  var app = document.getElementById('app');
-  var total = S.minutes * 60000;
-
-  if (!S.endsAt) {
-    var paused = S.left > 0;
-    app.innerHTML =
-      '<div class="ck-fill"><p class="ck-eyebrow">' + (paused ? 'Paused' : 'Ready') + '</p>' +
-      '<p class="ck-display">' + mmss(paused ? S.left : total) + '</p>' +
-      '<p class="ck-cue">' + ck.esc(S.label) + '</p></div>' +
-      '<div class="ck-bar">' + (paused ? '<button class="ck-btn ck-quiet" id="reset">Reset</button>' : '') +
-      '<button class="ck-btn" id="go">' + (paused ? 'Resume' : 'Start') + '</button></div>';
-    document.getElementById('go').onclick = function () { ck.buzz(10); ck.set({ endsAt: ck.now().getTime() + (paused ? S.left : total), left: 0 }); };
-    if (paused) { document.getElementById('reset').onclick = function () { ck.set({ left: 0 }); }; }
-    return;
-  }
-
-  app.innerHTML =
-    '<div class="ck-fill"><div class="ck-stack"><span id="ring"></span>' +
-    '<div style="text-align:center"><p class="ck-display" id="left" style="font-size:' + (RING < 176 ? 32 : 40) + 'px"></p><p class="ck-cue">' + ck.esc(S.label) + '</p></div></div></div>' +
-    '<div class="ck-bar"><button class="ck-btn ck-quiet" id="pause">Pause</button></div>';
-  document.getElementById('pause').onclick = function () { ck.set({ left: S.endsAt - ck.now().getTime(), endsAt: 0 }); };
-
-  stop = ck.tick(function (d) {
-    var left = S.endsAt - d.getTime();
-    if (left <= 0) {
-      if (stop) { stop(); stop = null; }
-      ck.buzz([200, 100, 200]);
-      app.innerHTML = '<div class="ck-fill"><p class="ck-eyebrow">Done</p><p class="ck-display">0:00</p><p class="ck-cue">' + ck.esc(S.label) + ' is ready.</p></div>' +
-        '<div class="ck-bar"><button class="ck-btn" id="again">Again</button></div>';
-      document.getElementById('again').onclick = function () { ck.set({ endsAt: 0, left: 0 }); };
-      return;
-    }
-    document.getElementById('ring').innerHTML = ck.ring(left / total, RING, RING < 176 ? 7 : 9);
-    document.getElementById('left').textContent = mmss(left);
-  }, 250);
+function tap() {
+  ck.buzz(15);
+  var now = ck.now().getTime();
+  if (S.mode === 'running') ck.set({ mode: 'paused', left: left(), endsAt: 0 });
+  else if (S.mode === 'paused') ck.set({ mode: 'running', endsAt: now + S.left * 1000 });
+  else ck.set({ mode: 'running', left: 0, endsAt: now + total() * 1000 });
 }
 
-ck.on(draw);
+/* A tap acts on release. Holding fills the button and counts down; at 3 s the timer goes back to the start. */
+function endHold() { clearInterval(holdTimer); holdTimer = null; held = 0; el('hold').style.transform = 'scaleX(0)'; }
+function step() {
+  var ms = Date.now() - held;
+  if (ms >= HOLD) { endHold(); held = -1; ck.buzz([80, 60, 250]); ck.set({ mode: 'ready', left: 0, endsAt: 0 }); return; }
+  el('hold').style.transform = 'scaleX(' + (ms / HOLD).toFixed(3) + ')';
+  el('label').textContent = 'Reset in ' + Math.ceil((HOLD - ms) / 1000);
+}
+var go = el('go');
+go.addEventListener('pointerdown', function (e) {
+  held = Date.now();
+  try { go.setPointerCapture(e.pointerId); } catch (err) {}
+  holdTimer = setInterval(step, 50);
+});
+go.addEventListener('pointerup', function () {
+  var wasReset = held === -1;
+  if (holdTimer) endHold();
+  held = 0;
+  if (!wasReset) tap(); else paint();
+});
+go.addEventListener('pointercancel', function () { endHold(); paint(); });
+/* A keyboard or a screen reader presses without a pointer. */
+go.addEventListener('click', function (e) { if (e.detail === 0) tap(); });
+
+ck.on(function (next) { S = next; paint(); });
+ck.tick(function () {
+  if (S.mode === 'running' && left() <= 0) { ck.buzz([150, 80, 150, 80, 400]); ck.set({ mode: 'done', left: 0, endsAt: 0 }); }
+  else paint();
+}, 250);
 </script>

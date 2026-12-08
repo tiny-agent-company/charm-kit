@@ -22,7 +22,7 @@ The easiest way to start is to copy an example and make it your own:
 | Example | Shows |
 |---|---|
 | `clock.html` | A world clock that ticks with `ck.tick`; the city's time zone comes from the seed |
-| `timer.html` | A kitchen timer with `ck.ring`; the end time is saved, so a new turn keeps counting |
+| `timer.html` | A focus timer, the reference layout: one wide button starts, pauses and resumes it, and holding it 3 s resets it; the end time is saved, so a new turn keeps counting |
 | `breathe.html` | Box breathing: a CSS orb, with the words kept in time by the clock |
 | `agent.html` | An agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
 | `glance.html` | One label, one big value, one line, and an optional trend: weather, steps, the next meeting |
