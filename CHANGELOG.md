@@ -4,6 +4,13 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+## 0.7.0
+
+- `examples/timer.html` is the focus timer Muse built from the kit on a Charm: an ember field, an eyebrow, one big time, a status mark, a progress line and one wide button that reads Start, Pause, Resume or Start again. Holding the button for 3 s sets it back.
+- `docs/screen.md` gains "The reference layout": where every part of that timer sits and how big it is, in CSS px. The design skill tells agents to lay full-screen widgets out the same way.
+- `examples/calibrate.html` draws its outline again whenever the page changes size, so the emulator shows the line round the screen as the Charm does.
+- The README gives the message that removes Charm Kit from Muse, ready to paste.
+
 ## 0.6.0
 
 - The copy of the kit Muse sets up keeps itself current: once a day, the first `charm-kit build` moves it to the newest release, then builds with it. It follows releases, never work in progress on main, leaves a developer's own checkout and a copy with changes of its own alone, and a build goes on with the copy it has when GitHub cannot be reached. `charm-kit update` does it at once.
