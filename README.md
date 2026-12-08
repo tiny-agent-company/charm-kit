@@ -113,6 +113,32 @@ These are the skills it uses:
 
 Any agent that takes MCP tool servers can build with the kit without opening this folder. Add a server whose command is `charm-kit serve`. It offers four tools: `guide` (the rules, read first), `codebook`, `check` and `build`. It stores nothing between calls.
 
+## Show your widgets on the Charm
+
+`charm-kit serve` with a folder or a git repository starts an MCP server that Muse connects to. Say "Show my focus timer" on the Charm, and Muse asks the server for the widget and draws it. Nothing goes through a phone or a cable.
+
+```console
+$ CHARM_KIT_TOKEN=pick-a-long-secret charm-kit serve ./widgets
+Serving the widgets in /home/you/widgets at http://127.0.0.1:8787/mcp, token required
+```
+
+The server has two tools. `list_widgets` names the widgets: `focus-timer.html` is `focus-timer`. `show_widget` builds one and returns the three things `widget.create_html_widget` takes: `html`, `display_text` and `fallback_text`. It can start the widget in a state from `focus-timer.states.json`, fill its slots from `data` or `focus-timer.sample.json`, and read any branch, tag or commit when the widgets live in git. The widget's `<title>` names the card, and `<meta name="description">` is what Muse says when it can't draw it. Every widget is checked as it is built, so one that fails `check` never reaches the Charm.
+
+Point it at a repository and a push is live on the next call:
+
+```console
+$ charm-kit serve https://github.com/you/widgets.git --ref main
+```
+
+### Host your own
+
+Muse reaches the server over HTTPS from the internet, and the server won't send anything in the clear over a network. Run it one of two ways:
+
+- **With your own certificate**, on any machine you can reach: `charm-kit serve ./widgets --host 0.0.0.0 --cert cert.pem --key key.pem`. `tailscale cert` or Let's Encrypt gives you one.
+- **Behind a host that serves HTTPS**, such as Fly.io, Render or Railway: `charm-kit serve ./widgets --host 0.0.0.0 --behind-https`. The port comes from `$PORT`. With your widgets in a repository, the host needs only this repository, Node 18 and git, and this start command: `node bin/charm-kit.mjs serve https://github.com/you/widgets.git --host 0.0.0.0 --behind-https`.
+
+Set `CHARM_KIT_TOKEN` and give Muse the address with the token as a bearer token. An app that takes only a URL can carry it as `https://your-host/mcp?key=TOKEN`. The server keeps no state and no logs, and refuses to serve a network with no token unless you pass `--no-token`. On your own computer, with no token, it refuses any request from a web page, so a site you visit can't reach it.
+
 ## Widgets your agent fills in
 
 Most widgets are built once. Some need new data every turn — search results, a list of orders, and so on. For those, you write the widget with slots, and your agent fills them in each turn:
@@ -250,6 +276,8 @@ charm-kit flow FILE.flow.json      play a conversation turn by turn: taps, saved
       [-o DIR] [--phone]
 charm-kit gallery [-o DIR]         render the gallery boards as PNGs
 charm-kit serve                    the kit as an MCP tool server over stdio: guide, codebook, check, build
+charm-kit serve DIR|REPO           your widgets as an MCP server Muse connects to: list_widgets, show_widget
+      [--ref REF] [--port N] [--host H] [--cert F --key F] [--behind-https] [--no-token]
 charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone over adb
 ```
 
