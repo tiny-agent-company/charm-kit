@@ -2,6 +2,13 @@
 
 Build widgets for the Meta Muse Charm.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/tiny-agent-company/charm-kit)](https://github.com/tiny-agent-company/charm-kit/releases)
+[![Tests](https://github.com/tiny-agent-company/charm-kit/actions/workflows/test.yml/badge.svg)](https://github.com/tiny-agent-company/charm-kit/actions/workflows/test.yml)
+![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)
+
+> **Early alpha.** Charm Kit is young and changes often: how a widget looks or builds can change between releases.
+
 ![Fields in motion: color behind the widget, drifting and breathing](gallery/motion.gif)
 
 A widget is a small HTML card Muse draws in its chat: a timer, the weather at a glance, a cart, or the one question an agent needs you to answer. The Charm shows Muse's main chat, so the widget shows there too, and in the Muse app.
