@@ -16,7 +16,7 @@ const CLI = fileURLToPath(new URL('../bin/charm-kit.mjs', import.meta.url));
 const focus = (word) => `<title>Focus timer</title>
 <meta name="description" content="A 25 minute focus timer.">
 <!-- charm-kit -->
-<div class="ck"><p class="ck-title" id="t">${word}</p></div>
+<div class="ck ck-field ck-sea"><p class="ck-title" id="t">${word}</p></div>
 <script>var s = ck.state({ left: 25 }); document.getElementById('t').textContent += ' ' + s.left;</script>`;
 
 function folderWith(files) {

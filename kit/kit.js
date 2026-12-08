@@ -118,20 +118,40 @@ var ck = (function () {
       if (opts.onChange) { opts.onChange(i); }
     }
     cards.forEach(function (c) {
-      var x0 = null, y0 = 0, dx = 0;
-      c.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; dx = 0; c.style.transition = 'none'; });
+      var x0 = null, y0 = 0, dx = 0, t0 = 0, sideways = null;
+      var next = function () { return cards[i + (dx < 0 ? 1 : -1)]; };
+      c.addEventListener('pointerdown', function (e) {
+        x0 = e.clientX; y0 = e.clientY; dx = 0; t0 = Date.now(); sideways = null;
+        if (c.setPointerCapture) { c.setPointerCapture(e.pointerId); }
+        c.style.transition = 'none';
+      });
       c.addEventListener('pointermove', function (e) {
         if (x0 === null) { return; }
         dx = e.clientX - x0;
-        if (Math.abs(dx) > Math.abs(e.clientY - y0)) { c.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 24) + 'deg)'; }
+        if (sideways === null && (Math.abs(dx) > 6 || Math.abs(e.clientY - y0) > 6)) { sideways = Math.abs(dx) > Math.abs(e.clientY - y0); }
+        if (!sideways) { return; }
+        var edge = (dx > 0 && i === 0) || (dx < 0 && i === n - 1);
+        var x = edge ? dx / 3 : dx;
+        c.style.transform = 'translateX(' + x + 'px) rotate(' + (x / 18) + 'deg)';
+        /* The card under it rises as this one leaves. */
+        var u = cards[i + 1];
+        if (u && dx < 0 && !edge) {
+          var k = Math.min(1, -dx / 120);
+          u.style.transition = 'none';
+          u.style.opacity = String(0.8 + 0.2 * k);
+          u.style.transform = 'translateY(' + (10 - 10 * k) + 'px) scale(' + (0.93 + 0.07 * k) + ')';
+        }
       });
       function end() {
         if (x0 === null) { return; }
         x0 = null;
         c.style.transition = '';
-        if (dx < -40 && i < n - 1) { go(i + 1); }
-        else if (dx > 40 && i > 0) { go(i - 1); }
-        else if (Math.abs(dx) < 8 && c.querySelector('.ck-open-part')) { c.classList.toggle('ck-open'); c.style.transform = ''; buzz(6); }
+        var u = cards[i + 1];
+        if (u) { u.style.transition = ''; u.style.opacity = ''; u.style.transform = ''; }
+        var fast = Math.abs(dx) / Math.max(1, Date.now() - t0) > 0.4;
+        if (sideways && (dx < -40 || (fast && dx < -12)) && i < n - 1) { go(i + 1); }
+        else if (sideways && (dx > 40 || (fast && dx > 12)) && i > 0) { go(i - 1); }
+        else if (!sideways && c.querySelector('.ck-open-part')) { c.classList.toggle('ck-open'); c.style.transform = ''; buzz(6); }
         else { c.style.transform = ''; }
       }
       c.addEventListener('pointerup', end);
