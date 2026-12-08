@@ -12,7 +12,7 @@ const noChrome = !browsers().length && 'no Chrome on this machine';
 /* Lays the widget out 225 px wide, as the Charm does, and reads the big number's height and type size. */
 function measure(widget) {
   const page = join(mkdtempSync(join(tmpdir(), 'ck-fit-')), 'p.html');
-  writeFileSync(page, '<!doctype html><html><head><meta name="viewport" content="width=225"></head><body style="margin:0">' + build(widget).html +
+  writeFileSync(page, '<!doctype html><html><head><meta name="viewport" content="width=225"></head><body style="margin:0"><div style="width:225px">' + build(widget).html + '</div>' +
     '<script>setTimeout(function(){var d=document.querySelector(".ck-display");document.body.setAttribute("data-fit",d.getBoundingClientRect().height+" "+getComputedStyle(d).fontSize);document.body.setAttribute("data-dbg",innerWidth+" "+d.clientWidth+" "+d.scrollWidth+" "+(typeof ck))},800)</script></body></html>');
   for (const chrome of browsers()) {
     const r = spawnSync(chrome, ['--headless=new', '--disable-gpu', '--window-size=225,225', '--virtual-time-budget=3000', '--dump-dom', 'file://' + page], { encoding: 'utf8', timeout: 60000 });
