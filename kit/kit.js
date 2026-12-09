@@ -358,6 +358,16 @@ var ck = (function () {
     return function stop() { live = false; clearTimeout(t); document.removeEventListener('visibilitychange', vis); };
   }
 
+  /* The time in a place: its hour (0 to 23), minute, second, weekday and date. tz is a time zone such as "Asia/Tokyo";
+     empty, or one the device does not know, reads the device's own time. Every clock face reads the time through it. */
+  function clockTime(d, tz) {
+    var o = { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: false, weekday: 'short', day: 'numeric', month: 'short' }, p = {};
+    if (tz) { o.timeZone = tz; }
+    try { new Intl.DateTimeFormat('en-US', o).formatToParts(d).forEach(function (x) { p[x.type] = x.value; }); }
+    catch (e) { return clockTime(d, ''); }
+    return { h: +p.hour % 24, m: +p.minute, s: +p.second, weekday: p.weekday, day: +p.day, month: p.month };
+  }
+
   /* A progress ring as an SVG string: part goes from 0 to 1. Size in px; the middle is left for a number. */
   function ring(part, size, width) {
     size = size || 160; width = width || 10;
@@ -409,5 +419,5 @@ var ck = (function () {
     if (document.body) { watchFit(); } else { document.addEventListener('DOMContentLoaded', watchFit); }
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, weather: weather, skyKind: skyKind, skyArt: skyArt, needs: needs, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more, fit: fit };
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, weather: weather, skyKind: skyKind, skyArt: skyArt, needs: needs, spark: spark, mark: mark, now: now, clockTime: clockTime, tick: tick, ring: ring, more: more, fit: fit };
 })();

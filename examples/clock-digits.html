@@ -1,0 +1,43 @@
+<!-- charm-kit -->
+<!-- Digits (T3.1, the default clock face): the hour over the minute, one solid on an orange plate and one hollow, with a glow at the bottom that follows the sky through the day. A tap swaps which one is solid. The time comes from the device; a seed with a city and its time zone shows that city's time. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+.digits{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.digits b{display:block;font-size:88px;line-height:80px;font-weight:800;letter-spacing:-3px;font-variant-numeric:tabular-nums;animation:bob 4.6s ease-in-out infinite}
+.digits b+b{animation-delay:-2.3s}
+.digits .solid{color:var(--ck-paper);-webkit-text-stroke:1.5px var(--ck-ink);paint-order:stroke fill;filter:drop-shadow(4px 5px 0 var(--ck-signal))}
+.digits .hollow{color:var(--ck-ink);--o:var(--ck-paper);text-shadow:2px 0 var(--o),-2px 0 var(--o),0 2px var(--o),0 -2px var(--o),1.4px 1.4px var(--o),-1.4px -1.4px var(--o),1.4px -1.4px var(--o),-1.4px 1.4px var(--o);filter:drop-shadow(3px 4px 0 var(--ck-plate))}
+.digits.named{padding-top:26px}
+.digits.named b{line-height:74px}
+.digits .ck-sticker{position:absolute;left:22px;top:6px;z-index:1;text-transform:uppercase;letter-spacing:.06em;transform:rotate(-8deg);box-shadow:0 0 0 1.5px var(--ck-ink),3px 3px 0 1.5px var(--ck-signal)}
+.digits .sec{position:absolute;right:0;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:3px;background:var(--ck-signal);box-shadow:0 0 0 1.5px var(--ck-ink);transition:transform .25s cubic-bezier(.3,1.8,.45,1)}
+@keyframes bob{50%{translate:0 -2px}}
+</style>
+<script>
+/* city and tz name another place's time, as "Tokyo" and "Asia/Tokyo"; left empty, the face shows the device's own. */
+var S = ck.state({ city: '', tz: '', swap: false, at: '' });
+var SKY = [[0, '#1a2a6b'], [360, '#4a2f7a'], [450, '#f08a5a'], [600, '#3d9bd6'], [960, '#4aa6dc'], [1050, '#ff8a4a'], [1140, '#3b2a6a'], [1320, '#1a2a6b'], [1440, '#1a2a6b']];
+var app = document.getElementById('app');
+
+function mix(a, b, t) {
+  return '#' + [1, 3, 5].map(function (i) { var x = Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t); return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+}
+function two(n) { return (n < 10 ? '0' : '') + n; }
+
+app.innerHTML = '<div class="digits' + (S.city ? ' named' : '') + '">' + (S.city ? '<p class="ck-sticker">' + ck.esc(S.city) + '</p>' : '') +
+  '<b id="hh"></b><b id="mm"></b><i class="sec" id="sec"></i></div>';
+app.onclick = function () { ck.buzz(8); ck.set({ swap: !S.swap }); paint(ck.now()); };
+
+function paint(d) {
+  var t = ck.clockTime(d, S.tz), at = t.h * 60 + t.m, k = 0;
+  while (SKY[k + 1][0] <= at) { k++; }
+  var c = mix(SKY[k][1], SKY[k + 1][1], (at - SKY[k][0]) / (SKY[k + 1][0] - SKY[k][0]));
+  app.style.setProperty('--ck-bg', 'radial-gradient(120% 55% at 50% 118%,' + c + ',transparent 70%),linear-gradient(var(--ck-ink),var(--ck-ink))');
+  var hh = document.getElementById('hh'), mm = document.getElementById('mm');
+  hh.textContent = two(t.h % 12 || 12); mm.textContent = two(t.m);
+  hh.className = S.swap ? 'hollow' : 'solid'; mm.className = S.swap ? 'solid' : 'hollow';
+  document.getElementById('sec').style.transform = 'scale(' + (t.s % 2 ? 0.7 : 1) + ')';
+}
+
+ck.tick(paint);
+</script>
