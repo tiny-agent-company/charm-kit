@@ -69,6 +69,16 @@ Simple never means hiding something. A widget never hides a failure or replaces 
 - Things to compare sit side by side, never one after another.
 - Every pixel is data, a label of data, or the ground.
 
+## 7. Faces: one kind, several designs
+
+Some asks have several finished designs, called faces. The faces of one kind read one data shape, so Muse fills any of them from the same read. Pick the face by the ask's words; when the words pick none, use the face the person said they like, saved in Muse's memory, else the default.
+
+| Ask | Shape | Faces, picked by the words | Default |
+|---|---|---|---|
+| The weather | `ck.weather` | "will it rain", "rain": `weather-rain.html`. "wind": `weather-wind.html`. "this week", "the forecast": `weather-week.html`. A yes-or-no question, such as "do I need an umbrella": `weather-answer.html`. "the sky", "outside": `weather-sky.html` | `weather-now.html` |
+
+When the person says they like a face ("use the sky one for weather"), save it in Muse's memory as their default for that kind.
+
 ## Adding a kind
 
 A new kind of information is a new row in section 2 and, if it needs one, a new component in `kit/` with its rules in [design](../design/SKILL.md). Add the row first, then the component, then use it.

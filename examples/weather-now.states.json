@@ -1,0 +1,6 @@
+{
+  "now": { "place": "San Francisco", "asOf": "5:54 pm", "now": { "temp": 52, "feels": 50, "sky": "Partly cloudy", "wind": { "speed": 3, "from": "NNE" } }, "days": [{ "day": "Today", "hi": 58, "lo": 44 }] },
+  "high-and-low": { "place": "San Francisco", "asOf": "5:54 pm", "now": { "temp": 52, "feels": 50, "sky": "Partly cloudy" }, "days": [{ "day": "Today", "hi": 58, "lo": 44 }], "alt": true },
+  "rain": { "place": "Seattle", "asOf": "9:12 am", "now": { "temp": 47, "sky": "Light rain" } },
+  "no-source": {}
+}

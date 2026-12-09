@@ -1,0 +1,47 @@
+<!-- charm-kit -->
+<!-- Wind (W1.6): the speed, big, an arrow that points where the wind blows to, and streaks that run across the screen. A tap makes the streaks run harder and names the direction in words. Gusts show only when the source has them: Muse's own weather has speed and direction, and no gusts (2026-12-08). -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+.wind{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.wind .top{display:flex;align-items:center;justify-content:space-between}
+.wind .ck-display{transform-origin:0 100%}
+.vane{flex:none;width:48px;height:48px;margin-right:4px;border-radius:50%;background:var(--ck-paper);box-shadow:0 0 0 2px var(--ck-ink),3px 4px 0 2px var(--ck-plate);display:flex;align-items:center;justify-content:center}
+.vane svg{width:28px;height:28px;fill:none;stroke:var(--ck-ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.streaks{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.streaks i{position:absolute;left:0;height:3px;border-radius:2px;background:var(--ck-line);animation:streak linear infinite}
+.streaks i.hot{background:var(--ck-signal)}
+.hard .streaks i{animation-duration:1.1s!important}
+@keyframes streak{from{transform:translateX(-90px)}to{transform:translateX(260px)}}
+</style>
+<script>
+/* Muse fills these from the weather it read this turn (ck.weather in the kit gives the shape). Left empty, the face says it has no source. */
+var S = ck.state({ place: '', asOf: '', unit: '', speed: '', now: null, hours: [], days: [], sun: null, hard: false });
+var POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+var WORDS = { N: 'north', E: 'east', S: 'south', W: 'west' };
+var ROWS = [[4, 60, 2.6, 0], [26, 40, 3.1, 1.1], [58, 70, 2.2, 0.5], [88, 50, 2.9, 1.7], [122, 80, 2.4, 0.9], [150, 45, 3.3, 0.3], [172, 65, 2.7, 1.4]];
+
+function said(from) {
+  var p = String(from || '').toUpperCase();
+  if (POINTS.indexOf(p) < 0) { return from; }
+  var a = p.length === 3 ? [p[0], p.slice(1)] : [p];
+  return 'From the ' + a.map(function (x) { return x.split('').map(function (c) { return WORDS[c]; }).join(''); }).join('-');
+}
+
+function draw(S) {
+  var w = ck.weather(S), app = document.getElementById('app'), wind = w.now.wind;
+  if (wind.speed == null) { app.innerHTML = ck.needs('the wind'); return; }
+  var at = POINTS.indexOf(String(wind.from).toUpperCase());
+  var streaks = ROWS.map(function (r, i) { return '<i class="' + (i === 2 ? 'hot' : '') + '" style="top:' + r[0] + 'px;width:' + r[1] + 'px;animation-duration:' + r[2] + 's;animation-delay:-' + r[3] + 's"></i>'; }).join('');
+  var chip = wind.gust != null ? 'Gusts to ' + Math.round(wind.gust) : (S.hard && wind.from ? said(wind.from) : (wind.from ? 'Tap for the direction' : ''));
+  app.className = 'ck ck-field ck-ink' + (S.hard ? ' hard' : '');
+  app.innerHTML = '<div class="wind"><div class="streaks">' + streaks + '</div>' +
+    '<p class="ck-eyebrow">Wind' + (wind.from ? ', from ' + ck.esc(wind.from) : '') + '</p>' +
+    '<div class="top"><p class="ck-display ck-pop" id="big">' + Math.round(wind.speed) + '</p>' +
+    (at >= 0 ? '<div class="vane" style="transform:rotate(' + (at * 22.5 + 180) + 'deg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M5 10l7-7 7 7"/></svg></div>' : '') + '</div>' +
+    '<p class="ck-cue">' + ck.esc(w.speed) + '</p>' +
+    (chip ? '<p class="ck-sticker">' + ck.esc(chip) + '</p>' : '') + '</div>';
+  app.onclick = function () { ck.set({ hard: !S.hard }); ck.pop(document.getElementById('big')); };
+}
+
+ck.on(draw);
+</script>

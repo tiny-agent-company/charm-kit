@@ -1,0 +1,80 @@
+<!-- charm-kit -->
+<!-- Sky (T3.5): the sky as it is now, drawn from the clock and the day's sunrise and sunset: its color, the sun or moon on its arc, clouds and rain from the weather, stars at night. Drag a finger round the edge to look ahead through the hours Muse read; let go and it comes back to now. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+.band{position:absolute;left:0;right:0;top:0;height:64%;overflow:hidden;border-bottom:1px solid var(--ck-line);transition:background .4s}
+.band .body{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ck-ink),3px 3px 0 1.5px rgba(0,0,0,.45)}
+.band .star{position:absolute;width:2px;height:2px;border-radius:1px;background:var(--ck-paper)}
+.band .ck-sky{position:absolute;width:84px;height:68px}
+.foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.foot .ck-sticker{align-self:center;font-size:15px}
+.dial{position:absolute;inset:8px;border-radius:30%;box-shadow:inset 0 0 0 1.5px var(--ck-signal);opacity:0;transition:opacity .25s;pointer-events:none}
+.dialing .dial{opacity:.6}
+.knob{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ck-signal);box-shadow:0 0 0 1.5px var(--ck-ink);opacity:0}
+.dialing .knob{opacity:1}
+</style>
+<script>
+/* Muse fills these from the weather it read this turn (ck.weather in the kit gives the shape). Left empty, the face says it has no source. */
+var S = ck.state({ place: '', asOf: '', unit: '', speed: '', now: null, hours: [], days: [], sun: null, hour: -1, at: '' });
+var KEYS = [[0, '#02030a', '#0a0f2a'], [300, '#04051a', '#141a40'], [390, '#2a1f5a', '#e0705a'], [450, '#3a6fb0', '#f2b880'], [600, '#1d5fa8', '#8fd6ef'], [900, '#2a6cb5', '#a6dcf0'], [990, '#3b2a6a', '#ff9a52'], [1050, '#1a1440', '#c2456a'], [1140, '#05061a', '#1b2350'], [1440, '#02030a', '#0a0f2a']];
+var app = document.getElementById('app'), w = ck.weather(S), picked = S.hour, back = 0;
+
+function mins(t) {
+  var m = /(\d+)(?::(\d+))?\s*(am|pm)?/i.exec(String(t || ''));
+  if (!m) { return null; }
+  var h = +m[1] % 12 + (/pm/i.test(m[3] || '') ? 12 : 0);
+  return h * 60 + (+m[2] || 0);
+}
+function rnd(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function mix(a, b, t) {
+  return '#' + [1, 3, 5].map(function (i) { var x = Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t); return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+}
+
+function draw() {
+  if (w.none) { app.innerHTML = ck.needs('the weather here'); return; }
+  var d = ck.now(), h = picked >= 0 ? w.hours[picked] : null;
+  var t = h && mins(h.at) != null ? mins(h.at) : d.getHours() * 60 + d.getMinutes();
+  var rise = w.sun ? mins(w.sun.rise) : 420, set = w.sun ? mins(w.sun.set) : 1020;
+  /* The kit's sky colors are keyed to a 7 am sunrise and a 5 pm sunset; the day's own times stretch them. */
+  var s = t < rise ? t / rise * 420 : t < set ? 420 + (t - rise) / (set - rise) * 600 : 1020 + (t - set) / (1440 - set) * 420;
+  var k = 0; while (KEYS[k + 1][0] <= s) { k++; }
+  var f = (s - KEYS[k][0]) / (KEYS[k + 1][0] - KEYS[k][0]);
+  var day = t >= rise && t < set, part = day ? (t - rise) / (set - rise) : ((t - set + 1440) % 1440) / (1440 - (set - rise));
+  var kind = (h && h.kind) || w.now.kind, wet = h ? h.rain >= 40 : /rain|storm/.test(kind);
+  var stars = '';
+  if (!day && !/cloud|rain|storm|snow|fog/.test(kind)) { for (var i = 0; i < 24; i++) { var r1 = rnd(i), r2 = rnd(i + 99); stars += '<i class="star" style="left:' + (14 + r1 * 72).toFixed(1) + '%;top:' + (24 + r2 * 64).toFixed(1) + '%;opacity:' + (0.3 + (i * 7 % 10) / 14).toFixed(2) + '"></i>'; } }
+  var x = 50 - 34 * Math.cos(Math.PI * part), y = 92 - 58 * Math.sin(Math.PI * part);
+  var clouds = /partly|cloud|rain|storm|snow|fog/.test(kind) ? '<span style="position:absolute;left:8%;top:30%">' + ck.skyArt(wet ? 'rain' : (kind === 'partly' ? 'cloud' : kind)) + '</span>' : '';
+  var temp = h ? h.temp : w.now.temp, rain = h ? h.rain : null;
+  var cond = [h ? h.sky : w.now.sky, w.deg(temp), rain != null ? rain + '% rain' : ''].filter(Boolean).join(', ');
+  app.innerHTML = '<div class="band" style="background:linear-gradient(' + mix(KEYS[k][1], KEYS[k + 1][1], f) + ',' + mix(KEYS[k][2], KEYS[k + 1][2], f) + ')">' + stars +
+    '<i class="body" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;background:' + (day ? '#ffd36a' : '#eef1ff') + (clouds ? ';opacity:.55' : '') + '"></i>' + clouds + '</div>' +
+    '<i class="dial"></i><i class="knob" id="knob"></i>' +
+    '<div class="foot"><p class="ck-sticker">' + ck.esc(h ? h.at : 'Now') + '</p><p class="ck-cue">' + ck.esc(cond) + '</p></div>';
+}
+
+function angle(e) {
+  var r = app.getBoundingClientRect();
+  var a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI;
+  return (a + 360) % 360;
+}
+app.onpointerdown = function (e) {
+  if (w.hours.length < 2) { return; }
+  clearTimeout(back); ck.buzz(10); app.classList.add('dialing'); app.setPointerCapture(e.pointerId); app.onpointermove(e);
+};
+app.onpointermove = function (e) {
+  if (!app.classList.contains('dialing')) { return; }
+  var a = angle(e), n = w.hours.length, i = Math.min(n - 1, Math.floor(a / 360 * n));
+  if (i !== picked) { picked = i; ck.buzz(5); draw(); }
+  var r = app.getBoundingClientRect(), knob = document.getElementById('knob');
+  knob.style.left = (r.width / 2 + (r.width / 2 - 12) * Math.sin(a * Math.PI / 180)) + 'px';
+  knob.style.top = (r.height / 2 - (r.height / 2 - 12) * Math.cos(a * Math.PI / 180)) + 'px';
+};
+app.onpointerup = app.onpointercancel = function () {
+  app.classList.remove('dialing');
+  back = setTimeout(function () { picked = -1; draw(); }, 3000);
+};
+
+draw();
+ck.tick(function () { if (picked < 0) { draw(); } }, 60000);
+</script>

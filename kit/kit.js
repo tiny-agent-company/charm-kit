@@ -240,6 +240,77 @@ var ck = (function () {
   }
 
 
+  /* Weather, read the same way by every weather face. A seed carries what Muse read, and any part it has no source for
+     is left out: the faces hide what is missing and never invent it. The shape, with every part optional:
+       { place, asOf, unit: 'F' | 'C', speed: 'mph' | 'km/h',
+         now: { temp, feels, sky, wind: { speed, from, gust } },
+         hours: [{ at: '6 pm', temp, rain, sky }], days: [{ day: 'Today', hi, lo, sky, rain }],
+         sun: { rise: '7:13 am', set: '4:50 pm' } }
+     rain is a chance in percent. sky is the source's own words, such as "Partly cloudy"; skyKind reads them as one of
+     clear, partly, cloud, rain, snow, storm or fog. */
+  function weather(s) {
+    s = s || {};
+    var num = function (x) { return typeof x === 'number' && isFinite(x) ? x : null; };
+    var deg = function (x) { return num(x) == null ? '' : Math.round(x) + '°'; };
+    var n = s.now || {}, wind = n.wind || {};
+    var w = {
+      place: s.place || '', asOf: s.asOf || '', deg: deg, speed: s.speed || (s.unit === 'C' ? 'km/h' : 'mph'),
+      now: { temp: num(n.temp), feels: num(n.feels), sky: n.sky || '', kind: skyKind(n.sky),
+        wind: { speed: num(wind.speed), from: wind.from || '', gust: num(wind.gust) } },
+      hours: (s.hours || []).filter(function (h) { return h && h.at; }).map(function (h) { return { at: h.at, temp: num(h.temp), rain: num(h.rain), sky: h.sky || '', kind: skyKind(h.sky) }; }),
+      days: (s.days || []).filter(function (d) { return d && d.day; }).map(function (d) { return { day: d.day, hi: num(d.hi), lo: num(d.lo), rain: num(d.rain), sky: d.sky || '', kind: skyKind(d.sky) }; }),
+      sun: s.sun && s.sun.rise && s.sun.set ? { rise: s.sun.rise, set: s.sun.set } : null
+    };
+    w.none = w.now.temp == null && !w.hours.length && !w.days.length;
+    w.read = w.asOf ? 'As of ' + w.asOf : '';
+    return w;
+  }
+
+  /* The kind of sky a source's words describe. */
+  function skyKind(words) {
+    var t = String(words || '').toLowerCase();
+    if (/thunder|storm/.test(t)) { return 'storm'; }
+    if (/snow|sleet|flurr/.test(t)) { return 'snow'; }
+    if (/rain|shower|drizzle/.test(t)) { return 'rain'; }
+    if (/fog|mist|haze/.test(t)) { return 'fog'; }
+    if (/partly|mostly sunny|some cloud|few cloud/.test(t)) { return 'partly'; }
+    if (/cloud|overcast/.test(t)) { return 'cloud'; }
+    return t ? 'clear' : '';
+  }
+
+  /* An inked sky to draw beside the weather (ck.skyArt): a sun or a moon, clouds, rain, snow or a bolt, each piece edged in ink. */
+  function skyArt(k, night) {
+    var ink = 'stroke="#000" stroke-width="2.5"', out = '';
+    var cloud = function (x, y, fill) {
+      var parts = '<rect x="' + x + '" y="' + (y + 14) + '" width="54" height="20" rx="10"/><circle cx="' + (x + 20) + '" cy="' + (y + 16) + '" r="12"/><circle cx="' + (x + 36) + '" cy="' + (y + 14) + '" r="15"/>';
+      return '<g fill="#000" stroke="#000" stroke-width="5">' + parts + '</g><g fill="' + fill + '">' + parts + '</g>';
+    };
+    var body = function (x, y) {
+      if (night) { return '<path d="M' + (x + 6) + ' ' + (y - 16) + 'a17 17 0 1 0 14 26a14 14 0 1 1-14-26z" fill="#eef1ff" ' + ink + '/>'; }
+      var rays = '';
+      for (var a = 0; a < 360; a += 45) { rays += '<rect x="' + (x - 2.5) + '" y="' + (y - 27) + '" width="5" height="10" rx="2.5" transform="rotate(' + a + ' ' + x + ' ' + y + ')"/>'; }
+      return '<g class="ck-turn" style="transform-origin:' + x + 'px ' + y + 'px"><g fill="#ffd36a" ' + ink + '>' + rays + '</g><circle cx="' + x + '" cy="' + y + '" r="14" fill="#ffd36a" ' + ink + '/></g>';
+    };
+    if (k === 'clear' || !k) { out = body(50, 38); }
+    else if (k === 'partly') { out = body(62, 28) + cloud(14, 30, '#fff'); }
+    else if (k === 'fog') { out = '<g fill="#c9cde0" ' + ink + '><rect x="14" y="22" width="72" height="9" rx="4.5"/><rect x="24" y="38" width="62" height="9" rx="4.5"/><rect x="14" y="54" width="56" height="9" rx="4.5"/></g>'; }
+    else {
+      out = cloud(22, 8, k === 'cloud' ? '#fff' : '#9aa0ad');
+      if (k === 'rain') { for (var i = 0; i < 4; i++) { out += '<path class="ck-drop" style="animation-delay:-' + (i * 0.27).toFixed(2) + 's" d="M' + (32 + i * 12) + ' 54l-3 8a3.4 3.4 0 1 0 6 0z" fill="#8fc8ff" stroke="#000" stroke-width="1.5"/>'; } }
+      if (k === 'snow') { for (var j = 0; j < 4; j++) { out += '<circle cx="' + (32 + j * 12) + '" cy="' + (60 + (j % 2) * 6) + '" r="3.5" fill="#fff" stroke="#000" stroke-width="1.5"/>'; } }
+      if (k === 'storm') { out += '<path d="M52 48l-10 16h8l-4 12 14-18h-8l5-10z" fill="#ffd36a" ' + ink + ' stroke-linejoin="round"/>'; }
+    }
+    return '<svg class="ck-sky ck-plated" viewBox="0 0 100 80" aria-hidden="true">' + out + '</svg>';
+  }
+
+  /* When Muse has no source for what a widget shows, it says so in one line, with the one thing to do: add a connector
+     that has it. It names the kind of data, never a connector. what reads after "no source for", as in "the 5-day forecast". */
+  function needs(what) {
+    return '<div class="ck-fill ck-needs"><p class="ck-sticker">Needs a source</p>' +
+      '<p class="ck-title">Muse has no source for ' + esc(what) + '.</p>' +
+      '<p class="ck-cue">Add a connector that has it, then ask again.</p></div>';
+  }
+
   /* A word-sized line of numbers, as an SVG string. The last point is marked. */
   function spark(values) {
     var v = (values || []).filter(function (x) { return typeof x === 'number'; });
@@ -338,5 +409,5 @@ var ck = (function () {
     if (document.body) { watchFit(); } else { document.addEventListener('DOMContentLoaded', watchFit); }
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more, fit: fit };
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, weather: weather, skyKind: skyKind, skyArt: skyArt, needs: needs, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more, fit: fit };
 })();

@@ -1,0 +1,36 @@
+<!-- charm-kit -->
+<!-- The answer (W1.5): a weather question answered in one word, big, with why under it and the sky beside it. A tap shows the hours the answer rests on. Muse writes the question, the answer and why from the weather it read; the hours come from the same read. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+.ans{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.ans .top{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.ans .top .ck-sky{flex:none;width:84px;height:68px;margin:-12px -8px -12px 0}
+.ans .ck-display{align-self:flex-start;transform-origin:0 100%}
+.ans .why{font-size:15px;line-height:1.3;max-width:100%}
+.chips{display:flex;gap:6px}
+.chips .ck-sticker{flex:1;align-self:auto;text-align:center;transform:none;padding:4px 0}
+.chips .ck-sticker:nth-child(2){transform:rotate(-2deg)}
+.chips .ck-sticker.most{background:var(--ck-signal)}
+</style>
+<script>
+/* Muse fills these this turn: the question as asked, a one-word answer, why in one line, and the weather it read
+   (ck.weather in the kit gives the shape). Left empty, the face says it has no source. */
+var S = ck.state({ ask: '', answer: '', why: '', place: '', asOf: '', now: null, hours: [], days: [], sun: null, open: false });
+
+function draw(S) {
+  var w = ck.weather(S), app = document.getElementById('app');
+  if (!S.answer || w.none) { app.innerHTML = ck.needs('the weather this answer needs'); return; }
+  var hours = w.hours.filter(function (h) { return h.rain != null; }).slice(0, 3);
+  var most = hours.reduce(function (m, h, i) { return h.rain > hours[m].rain ? i : m; }, 0);
+  var k = (hours[most] && hours[most].rain >= 40) ? 'rain' : w.now.kind;
+  var below = S.open && hours.length
+    ? '<div class="chips">' + hours.map(function (h, i) { return '<p class="ck-sticker' + (i === most ? ' most' : '') + '">' + ck.esc(h.at) + ' ' + h.rain + '%</p>'; }).join('') + '</div>'
+    : '<p class="why">' + ck.esc(S.why) + '</p>' + (hours.length ? '<p class="ck-cue">Tap for the hours</p>' : '');
+  app.innerHTML = '<div class="ans">' +
+    (S.ask ? '<p class="ck-cue">' + ck.esc(S.ask) + '</p>' : '') +
+    '<div class="top"><p class="ck-display ck-pop" id="big">' + ck.esc(S.answer) + '</p>' + ck.skyArt(k) + '</div>' + below + '</div>';
+  app.onclick = function () { if (!hours.length) { return; } ck.set({ open: !S.open }); ck.pop(document.getElementById('big')); };
+}
+
+ck.on(draw);
+</script>

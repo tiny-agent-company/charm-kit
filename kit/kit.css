@@ -189,6 +189,15 @@ body:has(>.ck-field){margin:0}
 /* ck.pop(el) springs a piece when touched. */
 .ck-pop{transition:transform .3s cubic-bezier(.3,1.8,.45,1)}
 .ck-pop.ck-popped{transform:scale(1.08)}
+/* An inked sky (ck.skyArt): its sun turns slowly and its rain falls. */
+.ck-sky{display:block;width:100px;height:80px;overflow:visible}
+.ck-turn{animation:ck-turn 40s linear infinite}
+.ck-drop{animation:ck-drop 1.1s linear infinite}
+@keyframes ck-turn{to{transform:rotate(1turn)}}
+@keyframes ck-drop{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(10px);opacity:0}}
+/* The one line a widget says when Muse has no source for what it shows (ck.needs). */
+.ck-needs{gap:8px;text-align:center}
+.ck-needs .ck-sticker{align-self:center}
 /* On the Charm a widget gets 225 by 225 CSS px of a 233 px screen (measured with examples/probe.html, 2026-12-07); the phone
    gives 349 px. So the Charm's rules key on the widget's own width, with no class or script, and switch on by themselves.
    The camera notch cuts 21 px into the top centre and the corners curve in about 19 px, so content keeps clear of both. */

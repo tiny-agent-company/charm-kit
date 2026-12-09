@@ -1,0 +1,7 @@
+{
+  "evening": { "at": "2026-12-08T17:20:00", "asOf": "5:20 pm", "now": { "temp": 54, "sky": "Partly cloudy" }, "sun": { "rise": "7:13 am", "set": "4:50 pm" }, "hours": [{ "at": "6 pm", "temp": 53, "rain": 1 }, { "at": "7 pm", "temp": 52, "rain": 2 }, { "at": "8 pm", "temp": 51, "rain": 2 }] },
+  "midday": { "at": "2026-12-08T12:30:00", "asOf": "12:30 pm", "now": { "temp": 58, "sky": "Sunny" }, "sun": { "rise": "7:13 am", "set": "4:50 pm" } },
+  "night-clear": { "at": "2026-12-08T22:10:00", "asOf": "10:10 pm", "now": { "temp": 47, "sky": "Clear" }, "sun": { "rise": "7:13 am", "set": "4:50 pm" } },
+  "ahead-rain": { "at": "2026-12-08T13:00:00", "asOf": "1:00 pm", "now": { "temp": 54, "sky": "Cloudy" }, "sun": { "rise": "7:13 am", "set": "4:50 pm" }, "hours": [{ "at": "2 pm", "temp": 54, "rain": 30, "sky": "Cloudy" }, { "at": "3 pm", "temp": 53, "rain": 70, "sky": "Rain" }, { "at": "4 pm", "temp": 52, "rain": 80, "sky": "Rain" }], "hour": 1 },
+  "no-source": {}
+}

@@ -1,0 +1,6 @@
+{
+  "calm": { "asOf": "5:54 pm", "now": { "temp": 52, "wind": { "speed": 3, "from": "NNE" } } },
+  "direction": { "asOf": "5:54 pm", "now": { "temp": 52, "wind": { "speed": 3, "from": "NNE" } }, "hard": true },
+  "gusts": { "asOf": "9:12 am", "speed": "km/h", "now": { "temp": 11, "wind": { "speed": 18, "from": "NW", "gust": 31 } } },
+  "no-source": {}
+}

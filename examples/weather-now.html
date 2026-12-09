@@ -1,0 +1,30 @@
+<!-- charm-kit -->
+<!-- Weather now (W1.1, the default weather face): the temperature, big, on ink, with the sky drawn beside it. A tap turns the line from the sky to the day's high and low. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+.face{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.face .top{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.face .top .ck-sky{flex:none;width:84px;height:68px;margin:-12px -8px -12px 0}
+.face .ck-eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face .ck-display{align-self:flex-start;transform-origin:0 100%}
+</style>
+<script>
+/* Muse fills these from the weather it read this turn (ck.weather in the kit gives the shape). Left empty, the face says it has no source. */
+var S = ck.state({ place: '', asOf: '', unit: '', speed: '', now: null, hours: [], days: [], sun: null, alt: false });
+
+function draw(S) {
+  var w = ck.weather(S), app = document.getElementById('app');
+  if (w.now.temp == null) { app.innerHTML = ck.needs('the weather here'); return; }
+  var today = w.days[0], range = today && today.hi != null ? 'High ' + w.deg(today.hi) + (today.lo != null ? ', low ' + w.deg(today.lo) : '') : '';
+  var sky = [w.now.sky, w.now.feels != null ? 'feels ' + w.deg(w.now.feels) : ''].filter(Boolean).join(', ');
+  var line = S.alt && range ? range : sky || range;
+  app.innerHTML = '<div class="face">' +
+    '<p class="ck-eyebrow">' + ck.esc(w.place || 'Now') + '</p>' +
+    '<div class="top"><p class="ck-display ck-pop" id="big">' + w.deg(w.now.temp) + '</p>' + ck.skyArt(w.now.kind) + '</div>' +
+    (line ? '<p class="ck-sticker">' + ck.esc(line) + '</p>' : '') +
+    (w.read ? '<p class="ck-cue">' + ck.esc(w.read) + '</p>' : '') + '</div>';
+  app.onclick = function () { if (!range) { return; } ck.set({ alt: !S.alt }); ck.pop(document.getElementById('big')); };
+}
+
+ck.on(draw);
+</script>

@@ -26,6 +26,12 @@ The easiest way to start is to copy an example and make it your own:
 | `breathe.html` | Box breathing: a CSS orb, with the words kept in time by the clock |
 | `agent.html` | An agent's steps by status mark, then a question; the tap is saved for the agent's next turn |
 | `glance.html` | One label, one big value, one line, and an optional trend: weather, steps, the next meeting |
+| `weather-now.html` | The weather now, on ink: the temperature, the sky drawn beside it, and a line that turns to the day's high and low. The default weather face |
+| `weather-rain.html` | When rain starts, with a bar for each hour's chance |
+| `weather-week.html` | A row a day, each with its range on one scale; it shows the days Muse has |
+| `weather-answer.html` | A weather question answered in one word, with why and the hours behind it |
+| `weather-wind.html` | The wind's speed and an arrow to where it blows; gusts only when the source has them |
+| `weather-sky.html` | The sky now, from the clock and the day's sunrise and sunset; drag round the edge to look ahead by the hour |
 | `shop.html` | A shopping flow: browse, a cart that scrolls when it runs long, done |
 | `product-list.html` | A list your agent fills in with live results every turn; opencommerce ships it as is |
 | `hello.html` | The smallest useful widget. Copy it to start |
@@ -76,6 +82,7 @@ Every picture here is made from the real components, so it shows you exactly wha
 | [codebook](../gallery/codebook.png) | Each kind of information and its component |
 | [examples](../gallery/examples.png) | What you can build: clock, timer, breathing, agent, glance, cart |
 | [fields](../gallery/fields.png) | Ink and the six field colors |
+| [weather](../gallery/weather.png) | The six weather faces |
 | [charm](../gallery/charm.gif) | The README's picture: the timer, the weather and a network, fields drifting (needs ffmpeg) |
 | [touch](../gallery/touch.gif) | A finger scrolls, swipes and taps, as a GIF (needs ffmpeg) |
 | [flow](../gallery/flow.png) | One flow across turns, step by step |

@@ -4,6 +4,11 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- Six weather faces, each its own example on ink: `weather-now.html`, the default, `weather-rain.html`, `weather-week.html`, `weather-answer.html`, `weather-wind.html` and `weather-sky.html`. They read one shape through `ck.weather(seed)`, so Muse fills any of them from one read, and each hides what the source did not give: Muse's own weather has hours but not minutes, no gusts, and often two days, not five.
+- `ck.needs(what)` is the one line a widget shows when Muse has no source for it: what is missing, and to add a connector that has it. It names no connector. Every weather face shows it when Muse leaves it unfilled.
+- `ck.skyArt(kind)` draws an inked sky, and `ck.skyKind(words)` reads a source's words, such as "Light rain", as a kind of sky.
+- AGENTS.md rule 7 reads Muse's own tools first, then a connector the person added, and says what has no source with `ck.needs`. The show skill gains "Faces": which weather face an ask picks, and the default.
+
 - Ink, a new look: `class="ck ck-field ck-ink"` is true black, with a big number edged in ink on an orange plate. `ck-sticker` sets a word on paper, edged in ink, a little askew; `ck-piece` and `ck-plated` edge a shape in ink and set it on a plate; `ck-pop` with `ck.pop(el)` makes a piece spring and buzz when touched. `examples/glance.html` takes `field: 'ink'`.
 - AGENTS.md rule 8 asks for one of the kit's looks, ink or a color field, where it asked for a color field. `check` takes ink as a look.
 
