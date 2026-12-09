@@ -30,14 +30,14 @@ function hm(x) { return (Math.floor(x / 60) % 12 || 12) + ':' + (x % 60 < 10 ? '
 function span(x) { return Math.floor(x / 60) + ' h ' + x % 60 + ' m'; }
 
 function paint(d) {
-  var t = ck.clockTime(d, S.tz), now = t.h * 60 + t.m, at = scrub == null ? now : scrub;
+  var t = ck.clockTime(d, S.tz), now = t.h * 60 + t.m, ahead = scrub == null ? now : scrub, at = (ahead % 1440 + 1440) % 1440;
   var track = document.getElementById('track'), done = document.getElementById('done'), path = edge();
   track.setAttribute('d', path); track.setAttribute('stroke', 'var(--ck-surface)');
   done.setAttribute('d', path); done.setAttribute('stroke', 'var(--ck-paper)'); done.setAttribute('stroke-dasharray', (now / 1440 * 1000).toFixed(1) + ' 1000');
   var p = track.getPointAtLength(at / 1440 * track.getTotalLength()), rider = document.getElementById('rider');
   rider.style.left = p.x + 'px'; rider.style.top = p.y + 'px';
   document.getElementById('hm').textContent = hm(at);
-  var gap = at - now;
+  var gap = ahead - now;
   document.getElementById('sub').textContent = scrub == null ? Math.round(now / 14.4) + '% of today' : gap === 0 ? 'now' : gap > 0 ? 'in ' + span(gap) : span(-gap) + ' ago';
 }
 
@@ -54,8 +54,8 @@ var down = false, from = 0, lastA = 0, acc = 0, x0 = 0, sideways = false, want =
 function show() {
   cancelAnimationFrame(frame); clearTimeout(timer); frame = 0;
   if (want == null) { return; }
-  var v = ((Math.round(want / 5) * 5) % 1440 + 1440) % 1440; want = null;
-  if (v !== scrub) { if (v % 60 === 0) { ck.buzz(6); } scrub = v; paint(ck.now()); }
+  var v = Math.round(want / 5) * 5; want = null;
+  if (v !== scrub) { if ((v % 60 + 60) % 60 === 0) { ck.buzz(6); } scrub = v; paint(ck.now()); }
 }
 app.addEventListener('pointerdown', function (e) {
   var t = ck.clockTime(ck.now(), S.tz);

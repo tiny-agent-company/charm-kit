@@ -83,10 +83,14 @@ const quarter = (from) => [from, 'down'].concat([0.2, 0.4, 0.6, 0.8, 1].map((k) 
 }));
 
 test('a touch on the ring picks the rider up where it is, and moves nothing', { skip: noChrome }, () => {
-  assert.equal(ringTurned({ at: '2026-12-08T18:40:00', tz: 'UTC' }, [[0.5, 0.9], 'down', [0.5, 0.9]]), 'now');
+  assert.equal(ringTurned({ at: '2026-12-08T18:40:00Z', tz: 'UTC' }, [[0.5, 0.9], 'down', [0.5, 0.9]]), 'now');
 });
 
 test('a quarter turn of the ring looks six hours ahead, wherever the finger starts', { skip: noChrome }, () => {
-  assert.equal(ringTurned({ at: '2026-12-08T18:40:00', tz: 'UTC' }, quarter([0.5, 0.1])), 'in 6 h 0 m');
-  assert.equal(ringTurned({ at: '2026-12-08T18:40:00', tz: 'UTC' }, quarter([0.1, 0.5])), 'in 6 h 0 m');
+  assert.equal(ringTurned({ at: '2026-12-08T10:40:00Z', tz: 'UTC' }, quarter([0.5, 0.1])), 'in 6 h 0 m');
+  assert.equal(ringTurned({ at: '2026-12-08T10:40:00Z', tz: 'UTC' }, quarter([0.1, 0.5])), 'in 6 h 0 m');
+});
+
+test('a turn past midnight looks ahead into tomorrow, not back into today', { skip: noChrome }, () => {
+  assert.equal(ringTurned({ at: '2026-12-08T18:40:00Z', tz: 'UTC' }, quarter([0.5, 0.1])), 'in 6 h 0 m');
 });
