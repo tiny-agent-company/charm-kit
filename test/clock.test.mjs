@@ -56,3 +56,37 @@ test('a time zone the device does not know reads the device\'s own time', { skip
   assert.doesNotThrow(() => words('clock-digits.html', { at: TOKYO.at, tz: 'Not/AZone' }));
   assert.match(words('clock-digits.html', { at: TOKYO.at, tz: 'Not/AZone' }), /\d\d ?\d\d/);
 });
+
+/* Turns the ring with a finger, as on the Charm, and reads what its middle says while the finger is still down.
+   Each move is [x, y] as a share of the face, or 'down'. */
+function ringTurned(seed, moves) {
+  const dir = mkdtempSync(join(tmpdir(), 'ck-ring-'));
+  const page = join(dir, 'w.html');
+  const play = 'var app=document.getElementById("app"),r=app.getBoundingClientRect(),at=[0.5,0.1];' +
+    'function ev(t){app.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,clientX:r.left+at[0]*r.width,clientY:r.top+at[1]*r.height}))}' +
+    JSON.stringify(moves) + '.forEach(function(m){if(m==="down"){ev("pointerdown")}else{at=m;ev("pointermove")}});' +
+    'setTimeout(function(){document.body.setAttribute("data-t",document.getElementById("sub").textContent)},100)';
+  writeFileSync(page, '<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;width:225px;height:225px">' +
+    '<script>window.CK_SEED=' + JSON.stringify(seed) + '</script>' + build(readWidget(EX('clock-ring.html'))).html +
+    '<script>setTimeout(function(){' + play.replace(/<\//g, '<\\/') + '},200)</script></body></html>');
+  for (const chrome of browsers()) {
+    const r = spawnSync(chrome, ['--headless=new', '--disable-gpu', '--virtual-time-budget=1000', '--dump-dom', 'file://' + page], { encoding: 'utf8', timeout: 60000 });
+    const m = /data-t="([^"]*)"/.exec(r.stdout || '');
+    if (m) return m[1];
+  }
+  throw new Error('Chrome could not turn the ring');
+}
+
+const quarter = (from) => [from, 'down'].concat([0.2, 0.4, 0.6, 0.8, 1].map((k) => {
+  const a = Math.atan2(from[0] - 0.5, 0.5 - from[1]) + k * Math.PI / 2;
+  return [0.5 + 0.4 * Math.sin(a), 0.5 - 0.4 * Math.cos(a)];
+}));
+
+test('a touch on the ring picks the rider up where it is, and moves nothing', { skip: noChrome }, () => {
+  assert.equal(ringTurned({ at: '2026-12-08T18:40:00', tz: 'UTC' }, [[0.5, 0.9], 'down', [0.5, 0.9]]), 'now');
+});
+
+test('a quarter turn of the ring looks six hours ahead, wherever the finger starts', { skip: noChrome }, () => {
+  assert.equal(ringTurned({ at: '2026-12-08T18:40:00', tz: 'UTC' }, quarter([0.5, 0.1])), 'in 6 h 0 m');
+  assert.equal(ringTurned({ at: '2026-12-08T18:40:00', tz: 'UTC' }, quarter([0.1, 0.5])), 'in 6 h 0 m');
+});

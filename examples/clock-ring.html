@@ -1,7 +1,8 @@
 <!-- charm-kit -->
-<!-- The edge is the day (T3.3): a line runs round the screen's edge from the top, midnight to midnight, as far as the day has gone, with a rider at now. Drag round the edge to move the rider to any time of day; the middle says how far it is from now, and letting go brings it back. -->
+<!-- The edge is the day (T3.3): a line runs round the screen's edge from the top, midnight to midnight, as far as the day has gone, with a rider at now. A touch picks the rider up where it is, and turning round the face moves it by the same angle to any time of day; the middle says how far it is from now, and letting go brings it back. -->
 <div class="ck ck-field ck-ink" id="app"></div>
 <style>
+#app{touch-action:none;user-select:none;-webkit-user-select:none}
 .ring{position:absolute;inset:0;pointer-events:none}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(2px 3px 0 var(--ck-plate))}
 .ring .rider{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ck-paper);box-shadow:0 0 0 2px var(--ck-ink),2px 3px 0 2px var(--ck-plate);transition:transform .25s cubic-bezier(.3,1.8,.45,1)}
@@ -40,17 +41,42 @@ function paint(d) {
   document.getElementById('sub').textContent = scrub == null ? Math.round(now / 14.4) + '% of today' : gap === 0 ? 'now' : gap > 0 ? 'in ' + span(gap) : span(-gap) + ' ago';
 }
 
-function timeAt(e) {
-  var r = app.getBoundingClientRect(), a = (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI + 360) % 360;
-  return Math.round(a / 360 * 1440 / 5) * 5 % 1440;
+/* The angle of a finger round the middle, clockwise from the top. */
+function angle(e) {
+  var r = app.getBoundingClientRect();
+  return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI + 360) % 360;
 }
-app.onpointerdown = function (e) { ck.buzz(8); app.classList.add('dragging'); app.setPointerCapture(e.pointerId); scrub = timeAt(e); paint(ck.now()); };
-app.onpointermove = function (e) {
-  if (scrub == null) { return; }
-  var v = timeAt(e);
+function nearMiddle(e) { var r = app.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 14; }
+
+/* A touch picks the rider up where it is and moves nothing; turning moves it by the angle turned, so a quarter turn is six hours.
+   A phone's chat keeps its scrolling off the face; if a chat still takes the drag, the rider follows sideways moves instead. */
+var down = false, from = 0, lastA = 0, acc = 0, x0 = 0, sideways = false, want = null, frame = 0, timer = 0;
+function show() {
+  cancelAnimationFrame(frame); clearTimeout(timer); frame = 0;
+  if (want == null) { return; }
+  var v = ((Math.round(want / 5) * 5) % 1440 + 1440) % 1440; want = null;
   if (v !== scrub) { if (v % 60 === 0) { ck.buzz(6); } scrub = v; paint(ck.now()); }
-};
-app.onpointerup = app.onpointercancel = function () { scrub = null; app.classList.remove('dragging'); paint(ck.now()); };
+}
+app.addEventListener('pointerdown', function (e) {
+  var t = ck.clockTime(ck.now(), S.tz);
+  down = true; ck.buzz(8); app.classList.add('dragging');
+  try { app.setPointerCapture(e.pointerId); } catch (err) { }
+  from = scrub = t.h * 60 + t.m; lastA = angle(e); acc = 0; x0 = e.clientX; paint(ck.now());
+});
+app.addEventListener('pointermove', function (e) {
+  if (!down) { return; }
+  if (sideways) { want = from + (e.clientX - x0) / Math.max(1, app.clientWidth - 40) * 720; }
+  else { var a = angle(e), d = ((a - lastA + 540) % 360) - 180; lastA = a; if (!nearMiddle(e)) { acc += d; } want = from + acc / 360 * 1440; }
+  if (!frame) { frame = requestAnimationFrame(show); timer = setTimeout(show, 34); }
+});
+['touchstart', 'touchmove'].forEach(function (t) { app.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+function letGo(e) {
+  if (!down) { return; }
+  if (e.type === 'pointercancel') { sideways = true; }
+  down = false; want = null; scrub = null; app.classList.remove('dragging'); paint(ck.now());
+}
+app.addEventListener('pointerup', letGo);
+app.addEventListener('pointercancel', letGo);
 
 ck.tick(paint, 30000);
 addEventListener('resize', function () { paint(ck.now()); });

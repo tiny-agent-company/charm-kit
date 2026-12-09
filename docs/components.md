@@ -33,7 +33,7 @@ The easiest way to start is to copy an example and make it your own:
 | `weather-wind.html` | The wind's speed and an arrow to where it blows; gusts only when the source has them |
 | `clock-digits.html` | The hour over the minute on ink, one solid and one hollow, with the sky's glow under them. The default clock face |
 | `clock-blocks.html` | The day, midnight to midnight, as 24 blocks: gone, now and to come. A tap names an hour |
-| `clock-ring.html` | The screen's edge is the day, drawn as far as it has gone; drag round it to any time |
+| `clock-ring.html` | The screen's edge is the day, drawn as far as it has gone. A touch picks the rider up where it is, and turning round the face moves it to any time; in a phone's chat the drag stays on the face |
 | `clock-dial.html` | Hands, with the marks along the screen's own outline; hold for the date |
 | `weather-sky.html` | The sky now, from the clock and the day's sunrise and sunset, with the weather in it: rain, snow, fog, clouds and storms. The temperature and the sky in words sit faint above the horizon, and a tap switches F and C. The moon shows its phase. A 24-hour dial picked up where its knob is: turn round the face to look ahead, let go and it unwinds back to now |
 | `shop.html` | A shopping flow: browse, a cart that scrolls when it runs long, done |
