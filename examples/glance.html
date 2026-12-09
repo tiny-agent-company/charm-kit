@@ -1,11 +1,11 @@
 <!-- charm-kit -->
-<!-- One glance: a label, a big value, a line of context, and a sparkline if there is a trend. Muse picks the field color to match the meaning. -->
+<!-- One glance: a label, a big value, a line of context, and a sparkline if there is a trend. Muse picks ink or a field color to match the meaning. -->
 <div class="ck ck-field" id="app"></div>
 <script>
 var S = ck.state({ field: 'sea', motion: 'drift', eyebrow: 'Outside now', big: '18°', cue: 'Clear, light wind from the west', trend: [] });
 var app = document.getElementById('app');
 /* Class names written out in full, so the build knows to keep them. */
-var FIELDS = { sea: 'ck-sea', moss: 'ck-moss', ember: 'ck-ember', night: 'ck-night', dusk: 'ck-dusk', sun: 'ck-sun' };
+var FIELDS = { ink: 'ck-ink', sea: 'ck-sea', moss: 'ck-moss', ember: 'ck-ember', night: 'ck-night', dusk: 'ck-dusk', sun: 'ck-sun' };
 var MOTIONS = { drift: 'ck-drift', breathe: 'ck-breathe' };
 app.className = 'ck ck-field ' + (FIELDS[S.field] || 'ck-sea') + (MOTIONS[S.motion] ? ' ' + MOTIONS[S.motion] : '');
 app.innerHTML = '<div class="ck-fill"><p class="ck-eyebrow">' + ck.esc(S.eyebrow) + '</p>' +

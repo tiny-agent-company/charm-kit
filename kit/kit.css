@@ -171,6 +171,24 @@ body:has(>.ck-field){margin:0}
 .ck-ember{--ck-ink:#4a1400;--ck-bg:linear-gradient(160deg,#7a1d0c,#d9461c 55%,#ffa23a);--ck-glow:radial-gradient(circle at 70% 25%,rgba(255,220,120,.55),transparent 40%),radial-gradient(circle at 20% 80%,rgba(255,60,90,.4),transparent 45%)}
 .ck-moss{--ck-ink:#0f2f12;--ck-bg:linear-gradient(160deg,#123b24,#2f7d46 55%,#9ccf5a);--ck-glow:radial-gradient(circle at 70% 30%,rgba(230,255,150,.4),transparent 40%),radial-gradient(circle at 25% 80%,rgba(20,160,140,.4),transparent 45%)}
 .ck-night{--ck-ink:#0b1030;--ck-bg:linear-gradient(170deg,#05061a,#12193f 60%,#25306b);--ck-glow:radial-gradient(circle at 75% 20%,rgba(140,160,255,.35),transparent 35%),radial-gradient(circle at 20% 85%,rgba(90,60,200,.3),transparent 40%)}
+/* Ink: true black, with every piece edged in ink and set on a hard shadow plate, and one orange signal. Put ck-field and
+   ck-ink on .ck. Chosen on the studio's round 3, 2026-12-08: the clock and weather faces picked there all wear it. */
+.ck-ink{--ck-ink:#000;--ck-bg:linear-gradient(#000,#000);--ck-signal:#ff5a1f;--ck-plate:#2e2e36;--ck-paper:#fff}
+.ck.ck-ink{--ck-muted:rgba(255,255,255,.6);--ck-accent:var(--ck-signal);--ck-on-accent:#000}
+/* The black is drawn as an image, as every field is, so it follows the field's outline and no square color sits behind it. */
+/* Black needs no crystal: a rim would draw a ring round the screen. */
+.ck.ck-ink::before{box-shadow:none;background:none}
+.ck-ink .ck-display{font-weight:900;letter-spacing:-.04em;-webkit-text-stroke:2px var(--ck-ink);paint-order:stroke fill;filter:drop-shadow(4px 5px 0 var(--ck-signal))}
+.ck-ink .ck-btn{box-shadow:0 0 0 2px var(--ck-ink),3px 4px 0 2px var(--ck-plate)}
+/* A sticker: a word on paper, edged in ink, on a plate, set a little askew. */
+.ck-sticker{display:inline-block;align-self:flex-start;padding:3px 9px;border-radius:8px;background:var(--ck-paper,#fff);color:var(--ck-ink,#000);
+  font-size:13px;font-weight:700;line-height:1.3;box-shadow:0 0 0 1.5px var(--ck-ink,#000),2px 3px 0 1.5px var(--ck-plate,#2e2e36);transform:rotate(-2deg)}
+/* An inked piece: a shape edged in ink. Its group sits on a plate. */
+.ck-piece{box-shadow:0 0 0 2px var(--ck-ink,#000)}
+.ck-plated{filter:drop-shadow(3px 3px 0 var(--ck-plate,#2e2e36))}
+/* ck.pop(el) springs a piece when touched. */
+.ck-pop{transition:transform .3s cubic-bezier(.3,1.8,.45,1)}
+.ck-pop.ck-popped{transform:scale(1.08)}
 /* On the Charm a widget gets 225 by 225 CSS px of a 233 px screen (measured with examples/probe.html, 2026-12-07); the phone
    gives 349 px. So the Charm's rules key on the widget's own width, with no class or script, and switch on by themselves.
    The camera notch cuts 21 px into the top centre and the corners curve in about 19 px, so content keeps clear of both. */

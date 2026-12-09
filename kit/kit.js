@@ -57,6 +57,17 @@ var ck = (function () {
     try { if (navigator.vibrate) { navigator.vibrate(pattern || 10); } } catch (e) { }
   }
 
+  /* An inked piece springs when touched: it grows a little past its size, settles back, and buzzes once. */
+  function pop(el) {
+    if (!el) return;
+    buzz(8);
+    el.classList.remove('ck-popped');
+    void el.offsetWidth;
+    el.classList.add('ck-popped');
+    clearTimeout(el.ckPop);
+    el.ckPop = setTimeout(function () { el.classList.remove('ck-popped'); }, 160);
+  }
+
   /* An on/off list that starts on, as navigator.vibrate reads it: each span joins the last when it is the same kind. */
   function spans(list) {
     var out = [];
@@ -327,5 +338,5 @@ var ck = (function () {
     if (document.body) { watchFit(); } else { document.addEventListener('DOMContentLoaded', watchFit); }
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more, fit: fit };
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, spark: spark, mark: mark, now: now, tick: tick, ring: ring, more: more, fit: fit };
 })();

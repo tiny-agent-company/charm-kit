@@ -40,9 +40,24 @@ The Charm's screen is OLED and Muse's chat is dark, so black is the canvas. Use 
 
 Product photos often have a white background. Don't add a white plate behind them: Muse drops it (measured). Let the photo sit on `--ck-tile`.
 
-## Fields
+## Looks
 
-A field puts color behind the whole widget: `class="ck ck-field ck-sea"`. On the Charm every widget sits on a field, picked by its subject: a timer on ember, weather on sea or dusk, a network or a night view on night, a done list on moss. A list of products with pictures is the one exception: the pictures carry the color.
+On the Charm every widget wears one of the kit's looks: ink, or a color field. A list of products with pictures is the one exception: the pictures carry the color.
+
+### Ink
+
+`class="ck ck-field ck-ink"`. True black, with every piece edged in ink and set on a hard shadow plate, and one orange signal (`--ck-signal`). The clock and weather faces wear it. Over ink:
+
+- `ck-display` turns heavy, edged in ink, on an orange plate. It is the signal: nothing else on the screen is orange.
+- `ck-sticker` is a word on paper, edged in ink, on a plate, a little askew: a label, a high and low, a "feels like".
+- `ck-piece` edges a shape in ink, and `ck-plated` sets its group on a plate. Draw a sun, a cloud or a block with them.
+- `ck-pop` on a piece and `ck.pop(el)` on a tap make it spring: it grows past its size, settles back, and buzzes once.
+
+Use the kit's variables for ink colors (`--ck-ink`, `--ck-paper`, `--ck-plate`, `--ck-signal`), never a hard-coded black or white.
+
+### Color fields
+
+A field puts color behind the whole widget: `class="ck ck-field ck-sea"`, picked by its subject: a timer on ember, weather on sea or dusk, a network or a night view on night, a done list on moss.
 
 | Field | Mood | Good for |
 |---|---|---|
