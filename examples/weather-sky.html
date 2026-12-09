@@ -35,9 +35,11 @@
 .ring{position:absolute;inset:0;pointer-events:none}
 .ring .track{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:.16;transition:opacity .35s}
 .ring .arc{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .35s}
-.ring .knob{fill:var(--ck-paper);opacity:.5;transition:opacity .35s,r .25s;transform-box:view-box;will-change:transform}
+.ring .knob{fill:var(--ck-paper);opacity:0;transition:opacity .5s,r .25s;transform-box:view-box;will-change:transform}
 .dialing .ring .track{opacity:.45}
+.turning .ring .arc{opacity:.35}
 .dialing .ring .arc{opacity:.6}
+.turning .ring .knob{opacity:.6}
 .dialing .ring .knob{opacity:1;r:5.5px}
 </style>
 <script>
@@ -164,26 +166,37 @@ function paint() {
 }
 
 /* Where the finger is round the face is a time of day; the sky follows it minute by minute, the words snap to the nearest hour Muse read. */
-var down = false, spin = 0;
+var down = false, spin = 0, hide = 0;
 function angle(e) {
   var r = app.getBoundingClientRect();
   var a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI;
   return (a + 360) % 360;
 }
+/* If the chat around the face still takes a drag for its own scrolling, the face turns the dial with sideways moves from then on:
+   right turns it forward, and a drag across the whole face runs through every hour Muse read. */
+var sideways = false, x0 = 0, off0 = 0;
 /* Finger moves come faster than the screen draws; keep the newest and draw it once a frame. */
 var want = null, frame = 0;
 function follow(e) {
   var last = lastAhead();
-  want = Math.min(last, (angle(e) / 360 * 1440 - nowMin() + 1440) % 1440);
+  want = sideways ? Math.max(0, Math.min(last, off0 + (e.clientX - x0) / Math.max(1, app.clientWidth - 40) * last))
+    : Math.min(last, (angle(e) / 360 * 1440 - nowMin() + 1440) % 1440);
   if (!frame) { frame = requestAnimationFrame(function () { frame = 0; if (want != null) { off = want; want = null; paint(); } }); }
 }
+/* The knob shows only while the dial is in use: it fades in at a touch and out once it is back at now. The dotted ring stays, faint. */
+function showKnob(on) { clearTimeout(hide); app.classList.toggle('turning', on); }
 app.addEventListener('pointerdown', function (e) {
   if (w.none || w.hours.length < 2) { return; }
-  clearTimeout(back); cancelAnimationFrame(spin); down = true; app.classList.add('dialing');
+  clearTimeout(back); cancelAnimationFrame(spin); down = true; app.classList.add('dialing'); showKnob(true);
   if (app.setPointerCapture) { app.setPointerCapture(e.pointerId); }
-  ck.buzz(8); follow(e);
+  x0 = e.clientX; off0 = off;
+  ck.buzz(8); if (!sideways) { follow(e); }
 });
 app.addEventListener('pointermove', function (e) { if (down) { follow(e); } });
+/* In a phone's chat the page scrolls when a drag runs up or down; while a finger is on the dial, the face keeps the drag for itself. */
+['touchstart', 'touchmove'].forEach(function (t) {
+  app.addEventListener(t, function (e) { if (!w.none && w.hours.length > 1) { e.preventDefault(); } }, { passive: false });
+});
 /* Let go and, after a breath, the dial unwinds back to now, the sky running back through the hours with it. */
 function unwind() {
   var from = off, t0 = 0, ms = 900 + from / 1440 * 1300;
@@ -191,20 +204,22 @@ function unwind() {
     if (!t0) { t0 = ts; }
     var k = Math.min(1, (ts - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     off = from * (1 - e); paint();
-    if (k < 1) { spin = requestAnimationFrame(step); } else { off = 0; paint(); }
+    if (k < 1) { spin = requestAnimationFrame(step); } else { off = 0; paint(); hide = setTimeout(function () { showKnob(false); }, 500); }
   }
+  if (from <= 0) { off = 0; paint(); hide = setTimeout(function () { showKnob(false); }, 500); return; }
   spin = requestAnimationFrame(step);
 }
-function done() {
+function done(e) {
   if (!down) { return; }
   down = false; app.classList.remove('dialing');
+  if (e && e.type === 'pointercancel') { sideways = true; }
   back = setTimeout(unwind, 1200);
 }
 app.addEventListener('pointerup', done);
 app.addEventListener('pointercancel', done);
 
 if (build()) {
-  if (picked >= 0 && w.hours[picked]) { off = ahead(w.hours[picked]) || 0; }
+  if (picked >= 0 && w.hours[picked]) { off = ahead(w.hours[picked]) || 0; showKnob(off > 0); }
   paint();
   ck.tick(function () { if (!down && off === 0) { paint(); } }, 60000);
 }
