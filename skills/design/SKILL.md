@@ -53,6 +53,8 @@ On the Charm every widget wears one of the kit's looks: ink, or a color field. A
 - `ck-piece` edges a shape in ink, and `ck-plated` sets its group on a plate. Draw a sun, a cloud or a block with them.
 - `ck-pop` on a piece and `ck.pop(el)` on a tap make it spring: it grows past its size, settles back, and buzzes once.
 
+`ck.skyArt(kind)` draws an inked sky, a sun, a moon, clouds, rain, snow or a bolt, from the kind `ck.weather` reads in the source's words.
+
 Use the kit's variables for ink colors (`--ck-ink`, `--ck-paper`, `--ck-plate`, `--ck-signal`), never a hard-coded black or white.
 
 ### Color fields

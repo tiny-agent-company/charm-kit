@@ -1,0 +1,6 @@
+{
+  "yes": { "ask": "Do I need an umbrella?", "answer": "Yes.", "why": "Rain from 4 pm, heaviest at 5.", "asOf": "1:05 pm", "now": { "temp": 54, "sky": "Cloudy" }, "hours": [{ "at": "4 pm", "rain": 60 }, { "at": "5 pm", "rain": 80 }, { "at": "6 pm", "rain": 40 }] },
+  "the-hours": { "ask": "Do I need an umbrella?", "answer": "Yes.", "why": "Rain from 4 pm, heaviest at 5.", "asOf": "1:05 pm", "now": { "temp": 54, "sky": "Cloudy" }, "hours": [{ "at": "4 pm", "rain": 60 }, { "at": "5 pm", "rain": 80 }, { "at": "6 pm", "rain": 40 }], "open": true },
+  "no": { "ask": "Will it rain tonight?", "answer": "No.", "why": "Under 5% every hour until 1 am.", "asOf": "5:54 pm", "now": { "temp": 52, "sky": "Partly cloudy" }, "hours": [{ "at": "6 pm", "rain": 1 }, { "at": "7 pm", "rain": 2 }, { "at": "8 pm", "rain": 2 }] },
+  "no-source": { "ask": "Do I need an umbrella?" }
+}

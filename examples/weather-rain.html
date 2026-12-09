@@ -1,0 +1,50 @@
+<!-- charm-kit -->
+<!-- Rain soon (W1.3): when rain starts and how likely it is, hour by hour. A bar per hour stands for its chance; wet hours are blue and the wettest is orange. A tap turns "Rain at" to "Dry by". Muse's weather has hours, not minutes, so the bars are hours. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+.rain{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.rain .ck-display{align-self:flex-start;transform-origin:0 100%}
+.bars{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:4px}
+.bars i{flex:1;min-height:3px;border-radius:2px;background:var(--ck-line)}
+.bars i.wet{background:#8fc8ff;box-shadow:0 0 0 1px var(--ck-ink)}
+.bars i.most{background:var(--ck-signal);box-shadow:0 0 0 1px var(--ck-ink)}
+.ends{display:flex;justify-content:space-between}
+</style>
+<script>
+/* Muse fills these from the weather it read this turn (ck.weather in the kit gives the shape). Left empty, the face says it has no source. */
+var S = ck.state({ place: '', asOf: '', unit: '', speed: '', now: null, hours: [], days: [], sun: null, alt: false });
+var WET = 40;
+
+function draw(S) {
+  var w = ck.weather(S), app = document.getElementById('app');
+  var hours = w.hours.filter(function (h) { return h.rain != null; }).slice(0, 12);
+  if (hours.length < 2) { app.innerHTML = ck.needs('the chance of rain by the hour'); return; }
+  var first = -1, most = 0, dry = -1;
+  hours.forEach(function (h, i) {
+    if (h.rain >= WET && first < 0) { first = i; }
+    if (h.rain > hours[most].rain) { most = i; }
+    if (first >= 0 && dry < 0 && i > first && h.rain < WET) { dry = i; }
+  });
+  var tag, big, line;
+  if (first < 0) {
+    tag = 'No rain'; big = 'Dry';
+    line = 'At most ' + hours[most].rain + '% until ' + hours[hours.length - 1].at;
+  } else if (S.alt && dry >= 0) {
+    tag = 'Dry by'; big = hours[dry].at; line = 'Wettest at ' + hours[most].at + ', ' + hours[most].rain + '%';
+  } else {
+    tag = first === 0 ? 'Rain now' : 'Rain at'; big = first === 0 ? hours[0].rain + '%' : hours[first].at;
+    line = hours[first].rain + '% then, ' + hours[most].rain + '% at ' + hours[most].at;
+  }
+  var bars = hours.map(function (h, i) {
+    return '<i class="' + (h.rain >= WET ? (i === most ? 'most' : 'wet') : '') + '" style="height:' + Math.max(3, Math.round(h.rain / 100 * 40)) + 'px"></i>';
+  }).join('');
+  app.innerHTML = '<div class="rain"><p class="ck-sticker">' + tag + '</p>' +
+    '<p class="ck-display ck-pop" id="big">' + ck.esc(big) + '</p>' +
+    '<p class="ck-cue">' + ck.esc(line) + '</p>' +
+    '<div class="bars ck-plated">' + bars + '</div>' +
+    '<div class="ends ck-cue"><span>' + ck.esc(hours[0].at) + '</span><span>' + ck.esc(hours[hours.length - 1].at) + '</span></div></div>';
+  app.onclick = function () { if (dry < 0) { return; } ck.set({ alt: !S.alt }); ck.pop(document.getElementById('big')); };
+}
+
+ck.on(draw);
+</script>

@@ -1,0 +1,42 @@
+<!-- charm-kit -->
+<!-- The week (W1.4): a row a day, each with its sky, its low-to-high bar on one scale for every day, and its high. A tap on a day lifts it and names its sky and rain below. It shows the days Muse has: its weather often gives two, so the line under them says how many. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+.week{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.day{position:relative;display:grid;grid-template-columns:42px 14px 1fr 34px;align-items:center;gap:6px;height:26px;padding:0;border:0;background:none;color:var(--ck-text);font:700 13px system-ui,sans-serif;text-align:left;transition:transform .2s cubic-bezier(.3,1.7,.45,1)}
+.day[aria-pressed="true"]{transform:translate(-2px,-3px) rotate(-1.5deg)}
+.day .dot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ck-ink),1.5px 1.5px 0 1.5px var(--ck-plate)}
+.day .track{position:relative;height:6px;border-radius:3px;background:var(--ck-surface)}
+.day .span{position:absolute;top:-1px;height:8px;border-radius:4px;background:var(--ck-paper);box-shadow:0 0 0 1.5px var(--ck-ink),2px 2px 0 1.5px var(--ck-plate)}
+.day[aria-pressed="true"] .span{background:var(--ck-signal)}
+.day .hi{text-align:right;font-variant-numeric:tabular-nums}
+.week .ck-cue{text-align:center;margin-top:4px}
+</style>
+<script>
+/* Muse fills these from the weather it read this turn (ck.weather in the kit gives the shape). Left empty, the face says it has no source. */
+var S = ck.state({ place: '', asOf: '', unit: '', speed: '', now: null, hours: [], days: [], sun: null, picked: -1 });
+var DOT = { clear: '#ffd36a', partly: '#f5f0dc', cloud: '#9aa0ad', rain: '#8fc8ff', snow: '#eef1ff', storm: '#b48cff', fog: '#c9cde0' };
+
+function draw(S) {
+  var w = ck.weather(S), app = document.getElementById('app');
+  var days = w.days.filter(function (d) { return d.hi != null && d.lo != null; }).slice(0, 5);
+  if (!days.length) { app.innerHTML = ck.needs('the forecast'); return; }
+  var lo = Math.min.apply(null, days.map(function (d) { return d.lo; })), hi = Math.max.apply(null, days.map(function (d) { return d.hi; })), span = (hi - lo) || 1;
+  var rows = days.map(function (d, i) {
+    var left = (d.lo - lo) / span * 100, width = Math.max(6, (d.hi - d.lo) / span * 100);
+    return '<button class="day" data-i="' + i + '" aria-pressed="' + (S.picked === i) + '">' +
+      '<span>' + ck.esc(d.day) + '</span><span class="dot" style="background:' + (DOT[d.kind] || DOT.partly) + '"></span>' +
+      '<span class="track"><span class="span" style="left:' + left.toFixed(1) + '%;width:' + Math.min(width, 100 - left).toFixed(1) + '%"></span></span>' +
+      '<span class="hi">' + w.deg(d.hi) + '</span></button>';
+  }).join('');
+  var p = days[S.picked];
+  var foot = p ? [p.day, p.sky, p.rain != null ? p.rain + '% rain' : '', w.deg(p.lo) + ' to ' + w.deg(p.hi)].filter(Boolean).join(', ')
+    : (days.length < 5 ? 'Muse has ' + days.length + (days.length === 1 ? ' day' : ' days') : days.length + ' days') + ', tap one';
+  app.innerHTML = '<div class="week">' + rows + '<p class="ck-cue">' + ck.esc(foot) + '</p></div>';
+  [].forEach.call(app.querySelectorAll('.day'), function (b) {
+    b.onclick = function () { ck.buzz(8); var i = +b.getAttribute('data-i'); ck.set({ picked: S.picked === i ? -1 : i }); };
+  });
+}
+
+ck.on(draw);
+</script>

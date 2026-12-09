@@ -1,0 +1,6 @@
+{
+  "two-days": { "asOf": "5:54 pm", "days": [{ "day": "Today", "lo": 44, "hi": 58, "sky": "Partly cloudy", "rain": 5 }, { "day": "Wed", "lo": 44, "hi": 61, "sky": "Sunny", "rain": 1 }] },
+  "five-days": { "asOf": "9:12 am", "days": [{ "day": "Today", "lo": 6, "hi": 15, "sky": "Clear" }, { "day": "Wed", "lo": 8, "hi": 16, "sky": "Partly cloudy", "rain": 10 }, { "day": "Thu", "lo": 9, "hi": 12, "sky": "Rain", "rain": 80 }, { "day": "Fri", "lo": 7, "hi": 11, "sky": "Cloudy", "rain": 30 }, { "day": "Sat", "lo": 4, "hi": 13, "sky": "Clear" }] },
+  "picked": { "asOf": "9:12 am", "days": [{ "day": "Today", "lo": 6, "hi": 15, "sky": "Clear" }, { "day": "Wed", "lo": 8, "hi": 16, "sky": "Partly cloudy", "rain": 10 }, { "day": "Thu", "lo": 9, "hi": 12, "sky": "Rain", "rain": 80 }, { "day": "Fri", "lo": 7, "hi": 11, "sky": "Cloudy", "rain": 30 }, { "day": "Sat", "lo": 4, "hi": 13, "sky": "Clear" }], "picked": 2 },
+  "no-source": {}
+}
