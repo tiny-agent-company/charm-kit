@@ -47,7 +47,7 @@ A widget is done when every screen it can show passes all of these. Say which sc
 5. **Each widget stands alone.** Muse renders a new widget every turn. Seeded with any state, a widget draws the right screen at once.
 6. **Look before you claim.** Never say a widget works until you have seen its screenshot, and say where it was seen: the preview, a phone, or the Charm.
 7. **Live data is read, never made up.** Fill a widget's values from a tool or connector you called this turn, and show the time you read them ("As of 9:12 pm"). A value you have no source for stays blank or says so.
-8. **On the Charm, a widget sits on a field.** `class="ck ck-field ck-<color>"`, the color picked by its subject ([design](skills/design/SKILL.md)). A list of products with pictures is the one exception.
+8. **On the Charm, a widget wears one of the kit's looks, never its own.** Ink, `class="ck ck-field ck-ink"`: true black, every piece edged in ink on a hard shadow plate, one orange signal. Or a color field picked by its subject, `class="ck ck-field ck-sea"` ([design](skills/design/SKILL.md)). A list of products with pictures is the one exception.
 
 ## Skills
 

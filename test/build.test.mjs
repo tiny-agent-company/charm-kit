@@ -78,7 +78,17 @@ test('a built widget declares its own dark look, so the WebView keeps a light fi
 
 test('a Charm widget off a field, or one that sets its own frame, does not build', async () => {
   const { build } = await import('../lib/build.mjs');
-  assert.match(build('<!-- charm-kit --><div class="ck"><p>Hi</p></div>').errors.map((e) => e.msg).join(' '), /sits on a field/);
+  assert.match(build('<!-- charm-kit --><div class="ck"><p>Hi</p></div>').errors.map((e) => e.msg).join(' '), /one of the kit's looks/);
   assert.match(build('<!-- charm-kit --><style>.ck{padding:4px}</style><div class="ck ck-field ck-sea"><p>Hi</p></div>').errors.map((e) => e.msg).join(' '), /frame belongs to the kit/);
   assert.equal(build('<!-- charm-kit --><div class="ck ck-field ck-sea"><p>Hi</p></div>').errors.length, 0);
+  assert.equal(build('<!-- charm-kit --><div class="ck ck-field ck-ink"><p>Hi</p></div>').errors.length, 0);
+});
+
+test('an ink widget carries ink and its pieces, and none of the color fields', () => {
+  const b = build('<!-- charm-kit --><div class="ck ck-field ck-ink" id="a"><p class="ck-display">14°</p><p class="ck-sticker ck-pop" id="s">Feels like 12°</p></div><script>document.getElementById("s").onclick = function () { ck.pop(this); };</script>');
+  assert.equal(b.errors.length, 0, b.errors.map((e) => e.msg).join(' '));
+  assert.match(b.html, /\.ck-ink\{/);
+  assert.match(b.html, /\.ck-sticker\{/);
+  assert.match(b.html, /ck-popped/);
+  assert.doesNotMatch(b.html, /\.ck-sea\{/);
 });

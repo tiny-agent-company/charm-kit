@@ -59,11 +59,13 @@ On the Charm, a cart longer than the screen keeps the rows that fit and says the
 
 ![Touch: a finger buys from a cart, swipes a carousel and adds, and answers an agent](../gallery/touch.gif)
 
-## Fields
+## Looks
 
-To add color, put `ck-field` on the widget and pick one: `ck-sea`, `ck-moss`, `ck-ember`, `ck-night`, `ck-dusk`, or `ck-sun`. Text, rows, and buttons turn to glass over it. Add `ck-drift` or `ck-breathe` for slow motion. The motion stops if someone has asked for reduced motion.
+Every Charm widget wears one look. Ink is `ck-field ck-ink`: true black, the big number edged in ink on an orange plate, and `ck-sticker`, `ck-piece`, `ck-plated` and `ck-pop` for words and shapes drawn the same way.
 
-![Fields: six colors](../gallery/fields.png)
+To add color instead, put `ck-field` on the widget and pick one: `ck-sea`, `ck-moss`, `ck-ember`, `ck-night`, `ck-dusk`, or `ck-sun`. Text, rows, and buttons turn to glass over it. Add `ck-drift` or `ck-breathe` for slow motion. The motion stops if someone has asked for reduced motion.
+
+![Looks: ink and six colors](../gallery/fields.png)
 
 ## The gallery
 
@@ -73,7 +75,7 @@ Every picture here is made from the real components, so it shows you exactly wha
 |---|---|
 | [codebook](../gallery/codebook.png) | Each kind of information and its component |
 | [examples](../gallery/examples.png) | What you can build: clock, timer, breathing, agent, glance, cart |
-| [fields](../gallery/fields.png) | The six field colors |
+| [fields](../gallery/fields.png) | Ink and the six field colors |
 | [charm](../gallery/charm.gif) | The README's picture: the timer, the weather and a network, fields drifting (needs ffmpeg) |
 | [touch](../gallery/touch.gif) | A finger scrolls, swipes and taps, as a GIF (needs ffmpeg) |
 | [flow](../gallery/flow.png) | One flow across turns, step by step |

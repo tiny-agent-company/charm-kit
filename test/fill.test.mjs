@@ -31,7 +31,8 @@ test('a widget only carries the bits of the kit it uses', () => {
     for (const [, name] of src.matchAll(/\bck\.(\w+)\(/g)) assert.equal(typeof ck[name], 'function', f + ' calls ck.' + name);
   }
   const glance = build(readWidget(EX('glance.html')));
-  assert.ok(glance.bytes < 8200, 'glance is ' + glance.bytes + ' bytes');
+  /* Glance carries ink and the six colors, since Muse picks one by the seed. */
+  assert.ok(glance.bytes < 8700, 'glance is ' + glance.bytes + ' bytes');
   assert.doesNotMatch(glance.html, /ck-carousel/);
 });
 
