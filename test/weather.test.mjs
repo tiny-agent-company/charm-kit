@@ -29,7 +29,7 @@ function words(file, seed) {
 }
 
 const SF = { place: 'San Francisco', asOf: '5:54 pm', now: { temp: 52, feels: 50, sky: 'Partly cloudy', wind: { speed: 3, from: 'NNE' } },
-  hours: [{ at: '6 pm', temp: 53, rain: 1 }, { at: '7 pm', temp: 52, rain: 2 }], days: [{ day: 'Today', hi: 58, lo: 44 }, { day: 'Tue', hi: 61, lo: 44 }],
+  hours: [{ at: '6 pm', temp: 53, rain: 1 }, { at: '7 pm', temp: 52, rain: 2 }], days: [{ day: 'Today', hi: 58, lo: 44 }, { day: 'Wed', hi: 61, lo: 44 }],
   sun: { rise: '7:13 am', set: '4:50 pm' } };
 
 test('every weather face Muse leaves unfilled says it has no source, and shows no weather', { skip: noChrome }, () => {
@@ -56,11 +56,51 @@ test('the wind shows no gusts when its source has none', { skip: noChrome }, () 
 test('the week shows only the days Muse has, and says how many', { skip: noChrome }, () => {
   const t = words('weather-week.html', SF);
   assert.match(t, /Today/);
-  assert.match(t, /Tue/);
+  assert.match(t, /Wed/);
   assert.match(t, /Muse has 2 days/);
 });
 
 test('rain soon reads the hours and says when the rain starts', { skip: noChrome }, () => {
   assert.match(words('weather-rain.html', SF), /No rain Dry At most 2% until 7 pm/);
   assert.match(words('weather-rain.html', { hours: [{ at: '3 pm', rain: 20 }, { at: '4 pm', rain: 60 }, { at: '5 pm', rain: 80 }] }), /Rain at 4 pm/);
+});
+
+/* Turns the sky face's dial with a finger, as on the Charm, and reads the hour its sticker names after each move.
+   Each move is [x, y] as a share of the face, or 'down' and 'up'. */
+function turned(seed, moves) {
+  const dir = mkdtempSync(join(tmpdir(), 'ck-dial-'));
+  const page = join(dir, 'w.html');
+  const play = 'var app=document.getElementById("app"),r=app.getBoundingClientRect(),seen=[],at=[0.5,0.1];' +
+    'function ev(t){app.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,clientX:r.left+at[0]*r.width,clientY:r.top+at[1]*r.height}))}' +
+    JSON.stringify(moves) + '.forEach(function(m){if(m==="down"){ev("pointerdown")}else if(m==="up"){ev("pointerup")}else{at=m;ev("pointermove")}});' +
+    'setTimeout(function(){document.body.setAttribute("data-t",app.querySelector(".ck-sticker").textContent)},100)';
+  writeFileSync(page, '<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;width:225px">' +
+    '<script>window.CK_SEED=' + JSON.stringify(seed) + '</script>' + build(readWidget(EX('weather-sky.html'))).html +
+    '<script>setTimeout(function(){' + play.replace(/<\//g, '<\\/') + '},200)</script></body></html>');
+  for (const chrome of browsers()) {
+    const r = spawnSync(chrome, ['--headless=new', '--disable-gpu', '--virtual-time-budget=1000', '--dump-dom', 'file://' + page], { encoding: 'utf8', timeout: 60000 });
+    const m = /data-t="([^"]*)"/.exec(r.stdout || '');
+    if (m) return m[1];
+  }
+  throw new Error('Chrome could not turn the dial');
+}
+
+const DAY = { place: 'San Francisco', asOf: '7:34 pm', at: '2026-12-08T19:34:00', now: { temp: 50, sky: 'Clear' }, sun: { rise: '7:12 am', set: '4:50 pm' },
+  hours: Array.from({ length: 24 }, (_, i) => { const h = (20 + i) % 24; return { at: (h % 12 || 12) + (h < 12 ? ' am' : ' pm'), temp: 50, rain: 1, sky: 'Clear' }; }) };
+
+test('a touch on the sky dial picks it up where the knob is, and moves nothing', { skip: noChrome }, () => {
+  assert.equal(turned(DAY, [[0.5, 0.9], 'down', [0.5, 0.9]]), 'Now');
+});
+
+test('a quarter turn clockwise looks six hours ahead, wherever the finger starts', { skip: noChrome }, () => {
+  const quarter = (from) => [from, 'down'].concat([0.2, 0.4, 0.6, 0.8, 1].map((k) => {
+    const a = Math.atan2(from[0] - 0.5, 0.5 - from[1]) + k * Math.PI / 2;
+    return [0.5 + 0.4 * Math.sin(a), 0.5 - 0.4 * Math.cos(a)];
+  }));
+  assert.equal(turned(DAY, quarter([0.5, 0.1])), '2 am');
+  assert.equal(turned(DAY, quarter([0.1, 0.5])), '2 am');
+});
+
+test('turning the sky dial back from now stays at now', { skip: noChrome }, () => {
+  assert.equal(turned(DAY, [[0.5, 0.1], 'down', [0.3, 0.15], [0.15, 0.3], [0.1, 0.5]]), 'Now');
 });

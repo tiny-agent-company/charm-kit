@@ -165,32 +165,52 @@ function paint() {
   }
 }
 
-/* Where the finger is round the face is a time of day; the sky follows it minute by minute, the words snap to the nearest hour Muse read. */
-var down = false, spin = 0, hide = 0;
+/* The dial turns like a real one: a touch anywhere picks it up where the knob is, and turning round the middle moves the knob
+   by the same angle, a full turn for 24 hours. It stops at now and at the last hour Muse read. The sky follows minute by minute,
+   the words snap to the nearest hour. */
+var down = false, spin = 0, hide = 0, lastA = 0, acc = 0;
 function angle(e) {
   var r = app.getBoundingClientRect();
   var a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI;
   return (a + 360) % 360;
 }
+function nearMiddle(e) {
+  var r = app.getBoundingClientRect();
+  return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 14;
+}
 /* If the chat around the face still takes a drag for its own scrolling, the face turns the dial with sideways moves from then on:
    right turns it forward, and a drag across the whole face runs through every hour Muse read. */
 var sideways = false, x0 = 0, off0 = 0;
 /* Finger moves come faster than the screen draws; keep the newest and draw it once a frame. */
-var want = null, frame = 0;
+var want = null, frame = 0, tm = 0;
 function follow(e) {
   var last = lastAhead();
-  want = sideways ? Math.max(0, Math.min(last, off0 + (e.clientX - x0) / Math.max(1, app.clientWidth - 40) * last))
-    : Math.min(last, (angle(e) / 360 * 1440 - nowMin() + 1440) % 1440);
-  if (!frame) { frame = requestAnimationFrame(function () { frame = 0; if (want != null) { off = want; want = null; paint(); } }); }
+  if (sideways) { want = off0 + (e.clientX - x0) / Math.max(1, app.clientWidth - 40) * last; }
+  else {
+    /* Near the middle the angle swings wildly, so a finger there turns nothing. */
+    var a = angle(e), d = ((a - lastA + 540) % 360) - 180;
+    lastA = a;
+    if (!nearMiddle(e)) { acc += d; }
+    want = off0 + acc / 360 * 1440;
+  }
+  want = Math.max(0, Math.min(last, want));
+  /* At a stop the turn past it is dropped, so turning back moves the knob at once. */
+  if (!sideways) { acc = (want - off0) / 1440 * 360; }
+  if (!frame) {
+    /* A web view that holds frames back still draws: a short timer stands in for the frame. */
+    var go = function () { cancelAnimationFrame(frame); clearTimeout(tm); frame = 0; if (want != null) { off = want; want = null; paint(); } };
+    frame = requestAnimationFrame(go); tm = setTimeout(go, 34);
+  }
 }
 /* The knob shows only while the dial is in use: it fades in at a touch and out once it is back at now. The dotted ring stays, faint. */
 function showKnob(on) { clearTimeout(hide); app.classList.toggle('turning', on); }
 app.addEventListener('pointerdown', function (e) {
   if (w.none || w.hours.length < 2) { return; }
   clearTimeout(back); cancelAnimationFrame(spin); down = true; app.classList.add('dialing'); showKnob(true);
-  if (app.setPointerCapture) { app.setPointerCapture(e.pointerId); }
-  x0 = e.clientX; off0 = off;
-  ck.buzz(8); if (!sideways) { follow(e); }
+  try { app.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the page cannot hold still turns the dial */ }
+  /* Picked up where the knob is: a fresh touch moves nothing, and a touch before the unwind carries on from there. */
+  x0 = e.clientX; off0 = off; lastA = angle(e); acc = 0;
+  ck.buzz(8);
 });
 app.addEventListener('pointermove', function (e) { if (down) { follow(e); } });
 /* In a phone's chat the page scrolls when a drag runs up or down; while a finger is on the dial, the face keeps the drag for itself. */
