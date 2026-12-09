@@ -67,7 +67,7 @@ $ charm-kit shot examples/components.html --state '{"show":"approve"}'
 
 On the Charm, a cart longer than the screen keeps the rows that fit and says the rest in one line: call `ck.more(rows)` once the rows are drawn, and it adds "and 2 more". In the animation below, the gray dot is a finger, drawn as Android's Show taps option draws it.
 
-![Touch: a finger buys from a cart, swipes a carousel and adds, and answers an agent](../gallery/touch.gif)
+<img src="../gallery/touch.gif" width="939" alt="Touch: a finger buys from a cart, swipes a carousel and adds, and answers an agent">
 
 ## Looks
 
