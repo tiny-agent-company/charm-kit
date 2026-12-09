@@ -67,13 +67,13 @@ test('rain soon reads the hours and says when the rain starts', { skip: noChrome
 
 /* Turns the sky face's dial with a finger, as on the Charm, and reads the hour its sticker names after each move.
    Each move is [x, y] as a share of the face, or 'down' and 'up'. */
-function turned(seed, moves) {
+function turned(seed, moves, read) {
   const dir = mkdtempSync(join(tmpdir(), 'ck-dial-'));
   const page = join(dir, 'w.html');
   const play = 'var app=document.getElementById("app"),r=app.getBoundingClientRect(),seen=[],at=[0.5,0.1];' +
     'function ev(t){app.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,clientX:r.left+at[0]*r.width,clientY:r.top+at[1]*r.height}))}' +
     JSON.stringify(moves) + '.forEach(function(m){if(m==="down"){ev("pointerdown")}else if(m==="up"){ev("pointerup")}else{at=m;ev("pointermove")}});' +
-    'setTimeout(function(){document.body.setAttribute("data-t",app.querySelector(".ck-sticker").textContent)},100)';
+    'setTimeout(function(){document.body.setAttribute("data-t",' + (read || 'app.querySelector(".ck-sticker").textContent') + ')},100)';
   writeFileSync(page, '<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;width:225px">' +
     '<script>window.CK_SEED=' + JSON.stringify(seed) + '</script>' + build(readWidget(EX('weather-sky.html'))).html +
     '<script>setTimeout(function(){' + play.replace(/<\//g, '<\\/') + '},200)</script></body></html>');
@@ -103,4 +103,17 @@ test('a quarter turn clockwise looks six hours ahead, wherever the finger starts
 
 test('turning the sky dial back from now stays at now', { skip: noChrome }, () => {
   assert.equal(turned(DAY, [[0.5, 0.1], 'down', [0.3, 0.15], [0.15, 0.3], [0.1, 0.5]]), 'Now');
+});
+
+test('a tap on the sky face switches the temperature between F and C', { skip: noChrome }, () => {
+  const temp = 'app.querySelector(".air b").textContent';
+  assert.equal(turned(DAY, [], temp), '50\u00b0F');
+  assert.equal(turned(DAY, [[0.5, 0.4], 'down', 'up'], temp), '10\u00b0C');
+});
+
+test('the sky face draws the moon at its phase for the night shown', { skip: noChrome }, () => {
+  /* The lit side's inner edge bulges out past the middle when the moon is more than half lit, and in when it is less. */
+  const past = 'app.querySelector(".body path").getAttribute("d").split(" ").slice(-3)[0]';
+  assert.equal(turned(Object.assign({}, DAY, { at: '2026-12-24T21:00:00' }), [], past), '1', 'the full moon on Dec 24 is lit across');
+  assert.equal(turned(Object.assign({}, DAY, { at: '2026-12-09T21:00:00' }), [], past), '0', 'the moon near new on Dec 9 is a thin crescent');
 });
