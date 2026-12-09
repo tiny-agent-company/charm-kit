@@ -1,0 +1,83 @@
+<!-- charm-kit -->
+<!-- The edge is the day (T3.3): a line runs round the screen's edge from the top, midnight to midnight, as far as the day has gone, with a rider at now. A touch picks the rider up where it is, and turning round the face moves it by the same angle to any time of day; the middle says how far it is from now, and letting go brings it back. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+#app{touch-action:none;user-select:none;-webkit-user-select:none}
+.ring{position:absolute;inset:0;pointer-events:none}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(2px 3px 0 var(--ck-plate))}
+.ring .rider{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ck-paper);box-shadow:0 0 0 2px var(--ck-ink),2px 3px 0 2px var(--ck-plate);transition:transform .25s cubic-bezier(.3,1.8,.45,1)}
+.dragging .ring .rider{background:var(--ck-signal);transform:scale(1.35)}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none}
+.mid b{font-size:50px;line-height:54px;font-weight:800;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;color:var(--ck-paper);-webkit-text-stroke:1.5px var(--ck-ink);paint-order:stroke fill;filter:drop-shadow(4px 5px 0 var(--ck-plate));animation:bob 4.6s ease-in-out infinite}
+.dragging .mid b{filter:drop-shadow(4px 5px 0 var(--ck-signal))}
+@keyframes bob{50%{translate:0 -2px}}
+</style>
+<script>
+/* tz names another place's day, as "Asia/Tokyo"; left empty, the face follows the device's own. */
+var S = ck.state({ tz: '', at: '' });
+var app = document.getElementById('app'), scrub = null, IN = 9, R = 52;
+app.innerHTML = '<div class="ring"><svg aria-hidden="true"><path id="track" fill="none" stroke-width="5"/><path id="done" fill="none" stroke-width="5" stroke-linecap="round" pathLength="1000"/></svg><i class="rider" id="rider"></i></div>' +
+  '<div class="mid"><b id="hm"></b><p class="ck-cue" id="sub"></p></div>';
+
+/* The edge as a rounded rectangle a little inside the screen, starting at the top middle and running clockwise. */
+function edge() {
+  var w = app.clientWidth, h = app.clientHeight, r = Math.min(R, (Math.min(w, h) - 2 * IN) / 2);
+  var l = IN, t = IN, rt = w - IN, b = h - IN, mid = w / 2;
+  return 'M' + mid + ' ' + t + 'H' + (rt - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + rt + ' ' + (t + r) + 'V' + (b - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (rt - r) + ' ' + b +
+    'H' + (l + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + l + ' ' + (b - r) + 'V' + (t + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (l + r) + ' ' + t + 'Z';
+}
+function hm(x) { return (Math.floor(x / 60) % 12 || 12) + ':' + (x % 60 < 10 ? '0' : '') + x % 60; }
+function span(x) { return Math.floor(x / 60) + ' h ' + x % 60 + ' m'; }
+
+function paint(d) {
+  var t = ck.clockTime(d, S.tz), now = t.h * 60 + t.m, ahead = scrub == null ? now : scrub, at = (ahead % 1440 + 1440) % 1440;
+  var track = document.getElementById('track'), done = document.getElementById('done'), path = edge();
+  track.setAttribute('d', path); track.setAttribute('stroke', 'var(--ck-surface)');
+  done.setAttribute('d', path); done.setAttribute('stroke', 'var(--ck-paper)'); done.setAttribute('stroke-dasharray', (now / 1440 * 1000).toFixed(1) + ' 1000');
+  var p = track.getPointAtLength(at / 1440 * track.getTotalLength()), rider = document.getElementById('rider');
+  rider.style.left = p.x + 'px'; rider.style.top = p.y + 'px';
+  document.getElementById('hm').textContent = hm(at);
+  var gap = ahead - now;
+  document.getElementById('sub').textContent = scrub == null ? Math.round(now / 14.4) + '% of today' : gap === 0 ? 'now' : gap > 0 ? 'in ' + span(gap) : span(-gap) + ' ago';
+}
+
+/* The angle of a finger round the middle, clockwise from the top. */
+function angle(e) {
+  var r = app.getBoundingClientRect();
+  return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI + 360) % 360;
+}
+function nearMiddle(e) { var r = app.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 14; }
+
+/* A touch picks the rider up where it is and moves nothing; turning moves it by the angle turned, so a quarter turn is six hours.
+   A phone's chat keeps its scrolling off the face; if a chat still takes the drag, the rider follows sideways moves instead. */
+var down = false, from = 0, lastA = 0, acc = 0, x0 = 0, sideways = false, want = null, frame = 0, timer = 0;
+function show() {
+  cancelAnimationFrame(frame); clearTimeout(timer); frame = 0;
+  if (want == null) { return; }
+  var v = Math.round(want / 5) * 5; want = null;
+  if (v !== scrub) { if ((v % 60 + 60) % 60 === 0) { ck.buzz(6); } scrub = v; paint(ck.now()); }
+}
+app.addEventListener('pointerdown', function (e) {
+  var t = ck.clockTime(ck.now(), S.tz);
+  down = true; ck.buzz(8); app.classList.add('dragging');
+  try { app.setPointerCapture(e.pointerId); } catch (err) { }
+  from = scrub = t.h * 60 + t.m; lastA = angle(e); acc = 0; x0 = e.clientX; paint(ck.now());
+});
+app.addEventListener('pointermove', function (e) {
+  if (!down) { return; }
+  if (sideways) { want = from + (e.clientX - x0) / Math.max(1, app.clientWidth - 40) * 720; }
+  else { var a = angle(e), d = ((a - lastA + 540) % 360) - 180; lastA = a; if (!nearMiddle(e)) { acc += d; } want = from + acc / 360 * 1440; }
+  if (!frame) { frame = requestAnimationFrame(show); timer = setTimeout(show, 34); }
+});
+['touchstart', 'touchmove'].forEach(function (t) { app.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+function letGo(e) {
+  if (!down) { return; }
+  if (e.type === 'pointercancel') { sideways = true; }
+  down = false; want = null; scrub = null; app.classList.remove('dragging'); paint(ck.now());
+}
+app.addEventListener('pointerup', letGo);
+app.addEventListener('pointercancel', letGo);
+
+ck.tick(paint, 30000);
+addEventListener('resize', function () { paint(ck.now()); });
+</script>

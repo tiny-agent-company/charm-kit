@@ -1,0 +1,55 @@
+<!-- charm-kit -->
+<!-- Edge dial, inked (T3.6): an analog clock whose marks follow the screen's own outline, with white hands and an orange second that runs round inside the marks. Hold it and the hands lift and the date shows; let go and they settle. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+.dial{position:absolute;left:50%;top:50%;width:225px;height:225px;margin:-112.5px 0 0 -112.5px;touch-action:none}
+.dial .marks{position:absolute;inset:0;filter:drop-shadow(1.5px 1.5px 0 var(--ck-plate))}
+.dial .marks i{position:absolute;border-radius:2px;background:var(--ck-muted)}
+.dial .marks i.big{background:var(--ck-paper);box-shadow:0 0 0 1px var(--ck-ink)}
+.dial .hand{position:absolute;inset:0;transition:transform .2s}
+.dial .hand i{position:absolute;left:50%;bottom:50%;border-radius:3px;background:var(--ck-paper)}
+.dial .hour i{width:9px;height:56px;margin:0 0 -9px -4.5px;transform-origin:50% calc(100% - 9px);filter:drop-shadow(3px 3px 0 var(--ck-plate))}
+.dial .min i{width:6px;height:90px;margin:0 0 -11px -3px;transform-origin:50% calc(100% - 11px);filter:drop-shadow(5px 6px 0 var(--ck-plate))}
+.dial .pin{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--ck-paper)}
+.dial .sec{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--ck-signal);box-shadow:0 0 0 1.5px var(--ck-ink)}
+.dial .ck-sticker{position:absolute;left:50%;top:50%;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 0 0 1.5px var(--ck-ink),3px 3px 0 1.5px var(--ck-signal);transform:translate(-50%,-8px) rotate(-5deg) scale(0);transition:transform .4s cubic-bezier(.3,1.7,.45,1)}
+.held .dial .ck-sticker{transform:translate(-50%,30px) rotate(-5deg) scale(1)}
+.held .dial .hand{transform:translate(-3px,-3px)}
+</style>
+<script>
+/* city and tz name another place's time, as "Tokyo" and "Asia/Tokyo"; left empty, the face shows the device's own. */
+var S = ck.state({ city: '', tz: '', at: '' });
+var app = document.getElementById('app'), N = 4.5, C = 112.5;
+
+/* A point on the screen's own outline, a superellipse, at an angle from the top and a reach from the centre. */
+function edge(deg, reach) {
+  var t = deg * Math.PI / 180, s = Math.sin(t), c = Math.cos(t);
+  var r = reach / Math.pow(Math.pow(Math.abs(s), N) + Math.pow(Math.abs(c), N), 1 / N);
+  return [C + r * s, C - r * c];
+}
+
+var marks = '';
+for (var i = 0; i < 60; i++) {
+  /* The minutes either side of twelve would sit under the camera notch, so they are left out. */
+  if (i === 1 || i === 2 || i === 58 || i === 59) { continue; }
+  var big = i % 5 === 0, w = i === 0 ? 8 : big ? 6 : 2, len = i === 0 ? 16 : big ? 15 : 6;
+  /* The twelve sits lower, clear of the camera notch. */
+  var p = edge(i * 6, (i === 0 ? 80 : 94) - len / 2);
+  marks += '<i class="' + (big ? 'big' : '') + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;width:' + w + 'px;height:' + len + 'px;margin:' + (-len / 2) + 'px 0 0 ' + (-w / 2) + 'px;transform:rotate(' + i * 6 + 'deg)"></i>';
+}
+app.innerHTML = '<div class="dial"><div class="marks">' + marks + '</div><p class="ck-sticker" id="date"></p>' +
+  '<div class="hand hour"><i id="hh"></i></div><div class="hand min"><i id="mh"></i></div><i class="pin"></i><i class="sec" id="sec"></i></div>';
+app.onpointerdown = function () { ck.buzz(8); app.classList.add('held'); };
+app.onpointerup = app.onpointercancel = app.onpointerleave = function () { app.classList.remove('held'); };
+
+function paint(d) {
+  var t = ck.clockTime(d, S.tz), sp = edge(t.s * 6, 74);
+  document.getElementById('hh').style.transform = 'rotate(' + ((t.h % 12) * 30 + t.m / 2) + 'deg)';
+  document.getElementById('mh').style.transform = 'rotate(' + (t.m * 6 + t.s / 10) + 'deg)';
+  var sec = document.getElementById('sec');
+  sec.style.left = sp[0].toFixed(1) + 'px'; sec.style.top = sp[1].toFixed(1) + 'px';
+  document.getElementById('date').textContent = t.weekday + ' ' + t.day + ' ' + t.month + (S.city ? ', ' + S.city : '');
+}
+
+ck.tick(paint);
+</script>

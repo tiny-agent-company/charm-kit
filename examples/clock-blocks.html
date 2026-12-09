@@ -1,0 +1,43 @@
+<!-- charm-kit -->
+<!-- The day left (T3.2): the day, midnight to midnight, as 24 blocks. Hours gone are pressed flat, the hour now is orange and drains as it runs, and the hours to come stand on their plates. A tap on a block names its hour and how far it is from now, then the face comes back to the time left. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<style>
+.blocks{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.blocks .ck-sticker{align-self:center;font-size:18px;font-variant-numeric:tabular-nums}
+.grid{width:100%;max-width:200px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:4px}
+.grid button{position:relative;height:24px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--ck-paper);box-shadow:0 0 0 1.5px var(--ck-ink),2px 3px 0 1.5px var(--ck-plate);transition:transform .12s}
+.grid button.gone{background:var(--ck-surface);box-shadow:inset 1px 1px 0 var(--ck-ink)}
+.grid button.now{background:var(--ck-signal);box-shadow:0 0 0 1.5px var(--ck-ink),3px 4px 0 1.5px var(--ck-plate)}
+.grid button.now i{position:absolute;left:0;right:0;bottom:0;background:var(--ck-paper)}
+.grid button[aria-pressed="true"]{transform:translateY(-3px) rotate(-4deg)}
+</style>
+<script>
+/* tz names another place's day, as "Asia/Tokyo"; left empty, the face counts the device's own. */
+var S = ck.state({ tz: '', at: '' });
+var app = document.getElementById('app'), picked = -1, back = 0;
+
+function ampm(h) { return (h % 12 || 12) + (h < 12 || h === 24 ? ' am' : ' pm'); }
+
+function paint(d) {
+  var t = ck.clockTime(d, S.tz), left = 1440 - (t.h * 60 + t.m), head, sub, cells = '';
+  for (var i = 0; i < 24; i++) {
+    cells += '<button data-i="' + i + '" class="' + (i < t.h ? 'gone' : i === t.h ? 'now' : '') + '" aria-pressed="' + (i === picked) + '" aria-label="' + ampm(i) + ' to ' + ampm(i + 1) + '">' +
+      (i === t.h ? '<i style="height:' + Math.round((60 - t.m) / 60 * 100) + '%"></i>' : '') + '</button>';
+  }
+  if (picked < 0) { head = Math.floor(left / 60) + ' h ' + (left % 60) + ' m left'; sub = 'today'; }
+  else {
+    var gap = picked - t.h;
+    head = ampm(picked) + ' to ' + ampm(picked + 1);
+    sub = gap === 0 ? 'this hour' : gap > 0 ? 'in ' + gap + (gap === 1 ? ' hour' : ' hours') : -gap + (gap === -1 ? ' hour' : ' hours') + ' ago';
+  }
+  app.innerHTML = '<div class="blocks"><p class="ck-sticker">' + head + '</p><p class="ck-cue">' + sub + '</p><div class="grid">' + cells + '</div></div>';
+  [].forEach.call(app.querySelectorAll('.grid button'), function (b) {
+    b.onclick = function () {
+      ck.buzz(8); clearTimeout(back); picked = +b.getAttribute('data-i'); paint(ck.now());
+      back = setTimeout(function () { picked = -1; paint(ck.now()); }, 2500);
+    };
+  });
+}
+
+ck.tick(paint, 60000);
+</script>

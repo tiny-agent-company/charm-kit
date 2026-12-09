@@ -31,6 +31,10 @@ The easiest way to start is to copy an example and make it your own:
 | `weather-week.html` | A row a day, each with its range on one scale; it shows the days Muse has |
 | `weather-answer.html` | A weather question answered in one word, with why and the hours behind it |
 | `weather-wind.html` | The wind's speed and an arrow to where it blows; gusts only when the source has them |
+| `clock-digits.html` | The hour over the minute on ink, one solid and one hollow, with the sky's glow under them. The default clock face |
+| `clock-blocks.html` | The day, midnight to midnight, as 24 blocks: gone, now and to come. A tap names an hour |
+| `clock-ring.html` | The screen's edge is the day, drawn as far as it has gone. A touch picks the rider up where it is, and turning round the face moves it to any time; in a phone's chat the drag stays on the face |
+| `clock-dial.html` | Hands, with the marks along the screen's own outline; hold for the date |
 | `weather-sky.html` | The sky now, from the clock and the day's sunrise and sunset, with the weather in it: rain, snow, fog, clouds and storms. The temperature and the sky in words sit faint above the horizon, and a tap switches F and C. The moon shows its phase. A 24-hour dial picked up where its knob is: turn round the face to look ahead, let go and it unwinds back to now |
 | `shop.html` | A shopping flow: browse, a cart that scrolls when it runs long, done |
 | `product-list.html` | A list your agent fills in with live results every turn; opencommerce ships it as is |
@@ -63,7 +67,7 @@ $ charm-kit shot examples/components.html --state '{"show":"approve"}'
 
 On the Charm, a cart longer than the screen keeps the rows that fit and says the rest in one line: call `ck.more(rows)` once the rows are drawn, and it adds "and 2 more". In the animation below, the gray dot is a finger, drawn as Android's Show taps option draws it.
 
-![Touch: a finger buys from a cart, swipes a carousel and adds, and answers an agent](../gallery/touch.gif)
+<img src="../gallery/touch.gif" width="939" alt="Touch: a finger buys from a cart, swipes a carousel and adds, and answers an agent">
 
 ## Looks
 
@@ -83,6 +87,7 @@ Every picture here is made from the real components, so it shows you exactly wha
 | [examples](../gallery/examples.png) | What you can build: clock, timer, breathing, agent, glance, cart |
 | [fields](../gallery/fields.png) | Ink and the six field colors |
 | [weather](../gallery/weather.png) | The six weather faces |
+| [clocks](../gallery/clocks.png) | The four clock faces |
 | [charm](../gallery/charm.gif) | The README's picture: the timer, the weather and a network, fields drifting (needs ffmpeg) |
 | [touch](../gallery/touch.gif) | A finger scrolls, swipes and taps, as a GIF (needs ffmpeg) |
 | [flow](../gallery/flow.png) | One flow across turns, step by step |

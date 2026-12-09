@@ -76,6 +76,7 @@ Some asks have several finished designs, called faces. The faces of one kind rea
 | Ask | Shape | Faces, picked by the words | Default |
 |---|---|---|---|
 | The weather | `ck.weather` | "will it rain", "rain": `weather-rain.html`. "wind": `weather-wind.html`. "this week", "the forecast": `weather-week.html`. A yes-or-no question, such as "do I need an umbrella": `weather-answer.html`. "the sky", "outside": `weather-sky.html` | `weather-now.html` |
+| The time, a clock | `ck.clockTime`, and a city and its time zone in the seed for another place | "how much of the day is left": `clock-blocks.html`. "the day", "how far through the day": `clock-ring.html`. "a dial", "hands", "analog": `clock-dial.html` | `clock-digits.html` |
 
 When the person says they like a face ("use the sky one for weather"), save it in Muse's memory as their default for that kind.
 
