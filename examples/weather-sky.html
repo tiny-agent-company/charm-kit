@@ -1,17 +1,44 @@
 <!-- charm-kit -->
-<!-- Sky (T3.5): the sky as it is now, drawn from the clock and the day's sunrise and sunset: its color, the sun or moon on its arc, clouds and rain from the weather, stars at night. Drag a finger round the edge to look ahead through the hours Muse read; let go and it comes back to now. -->
+<!-- Sky (T3.5): the sky as it is now, drawn from the clock and the day's sunrise and sunset: its color, the sun or moon on its arc, clouds and rain from the weather, stars at night. Rain, snow, fog, clouds and storms fill the sky for the hour shown. Turn a finger round the face to look ahead through the hours Muse read, clockwise from now at the top; let go and it comes back to now. -->
 <div class="ck ck-field ck-ink" id="app"></div>
 <style>
-.band{position:absolute;left:0;right:0;top:0;height:64%;overflow:hidden;border-bottom:1px solid var(--ck-line);transition:background .4s}
-.band .body{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ck-ink),3px 3px 0 1.5px rgba(0,0,0,.45)}
-.band .star{position:absolute;width:2px;height:2px;border-radius:1px;background:var(--ck-paper)}
+#app{touch-action:none;user-select:none;-webkit-user-select:none}
+.band{position:absolute;left:0;right:0;top:0;height:64%;overflow:hidden;border-bottom:1px solid var(--ck-line);}
+.band .body{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;will-change:transform;border-radius:50%;box-shadow:0 0 0 1.5px var(--ck-ink),3px 3px 0 1.5px rgba(0,0,0,.45)}
+.stars{position:absolute;inset:0;transition:opacity .4s}
+.band .star{position:absolute;width:2px;height:2px;margin:-1px 0 0 -1px;border-radius:1px;background:var(--ck-paper);animation:twinkle var(--d) ease-in-out var(--w) infinite}
+.band .spark{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;fill:var(--ck-paper);animation:sparkle var(--d) ease-in-out var(--w) infinite}
+@keyframes twinkle{0%,100%{opacity:var(--o);transform:scale(1)}50%{opacity:calc(var(--o) * .25);transform:scale(.6)}}
+@keyframes sparkle{0%,100%{opacity:var(--o);transform:scale(1) rotate(0)}45%{opacity:calc(var(--o) * .35);transform:scale(.55) rotate(20deg)}}
+@media (prefers-reduced-motion:reduce){.band .star,.band .spark{animation:none}}
 .band .ck-sky{position:absolute;width:84px;height:68px}
 .foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
 .foot .ck-sticker{align-self:center;font-size:15px}
-.dial{position:absolute;inset:8px;border-radius:30%;box-shadow:inset 0 0 0 1.5px var(--ck-signal);opacity:0;transition:opacity .25s;pointer-events:none}
-.dialing .dial{opacity:.6}
-.knob{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ck-signal);box-shadow:0 0 0 1.5px var(--ck-ink);opacity:0}
-.dialing .knob{opacity:1}
+.wx{position:absolute;inset:0;opacity:0;transition:opacity .6s;pointer-events:none}
+.wx.on{opacity:1}
+.dim{background:rgba(120,128,140,.38)}
+.rain i{position:absolute;top:-16px;width:1.5px;height:13px;border-radius:1px;background:var(--ck-paper);opacity:.55;animation:fall var(--d) linear var(--w) infinite}
+@keyframes fall{from{transform:translate(0,0) rotate(14deg)}to{transform:translate(-30px,190px) rotate(14deg)}}
+.snow i{position:absolute;top:-8px;width:4px;height:4px;border-radius:50%;background:var(--ck-paper);opacity:.85;animation:drift var(--d) linear var(--w) infinite}
+@keyframes drift{0%{transform:translate(0,0)}25%{transform:translate(6px,45px)}50%{transform:translate(-4px,95px)}75%{transform:translate(5px,140px)}100%{transform:translate(0,190px)}}
+.fog i{position:absolute;left:-60%;width:220%;height:34%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(235,238,242,.55),rgba(235,238,242,0) 70%);animation:roll var(--d) ease-in-out var(--w) infinite alternate}
+@keyframes roll{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.clouds span,.more span{position:absolute;animation:sail var(--d) linear var(--w) infinite}
+.clouds .ck-sky,.more .ck-sky{width:70px;height:56px}
+@keyframes sail{from{transform:translateX(-90px)}to{transform:translateX(330px)}}
+.flash{background:var(--ck-paper);animation:flash 7s linear infinite}
+.flash.on{opacity:1}
+@keyframes flash{0%,91%,95%,100%{opacity:0}92%,94%{opacity:.5}93%{opacity:.1}}
+/* Hidden layers stop moving, so only what shows costs the screen anything. */
+.wx:not(.on) i,.wx:not(.on) span,.flash:not(.on),.stars.off .star,.stars.off .spark{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.wx i,.wx span,.flash{animation:none}}
+.ring{position:absolute;inset:0;pointer-events:none}
+.ring .track{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:.16;transition:opacity .35s}
+.ring .arc{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .35s}
+.ring .knob{fill:var(--ck-paper);opacity:.5;transition:opacity .35s,r .25s;transform-box:view-box;will-change:transform}
+.dialing .ring .track{opacity:.45}
+.dialing .ring .arc{opacity:.6}
+.dialing .ring .knob{opacity:1;r:5.5px}
 </style>
 <script>
 /* Muse fills these from the weather it read this turn (ck.weather in the kit gives the shape). Left empty, the face says it has no source. */
@@ -30,51 +57,155 @@ function mix(a, b, t) {
   return '#' + [1, 3, 5].map(function (i) { var x = Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t); return (x < 16 ? '0' : '') + x.toString(16); }).join('');
 }
 
-function draw() {
-  if (w.none) { app.innerHTML = ck.needs('the weather here'); return; }
-  var d = ck.now(), h = picked >= 0 ? w.hours[picked] : null;
-  var t = h && mins(h.at) != null ? mins(h.at) : d.getHours() * 60 + d.getMinutes();
+function look(t) {
   var rise = w.sun ? mins(w.sun.rise) : 420, set = w.sun ? mins(w.sun.set) : 1020;
   /* The kit's sky colors are keyed to a 7 am sunrise and a 5 pm sunset; the day's own times stretch them. */
   var s = t < rise ? t / rise * 420 : t < set ? 420 + (t - rise) / (set - rise) * 600 : 1020 + (t - set) / (1440 - set) * 420;
   var k = 0; while (KEYS[k + 1][0] <= s) { k++; }
   var f = (s - KEYS[k][0]) / (KEYS[k + 1][0] - KEYS[k][0]);
   var day = t >= rise && t < set, part = day ? (t - rise) / (set - rise) : ((t - set + 1440) % 1440) / (1440 - (set - rise));
-  var kind = (h && h.kind) || w.now.kind, wet = h ? h.rain >= 40 : /rain|storm/.test(kind);
-  var stars = '';
-  if (!day && !/cloud|rain|storm|snow|fog/.test(kind)) { for (var i = 0; i < 24; i++) { var r1 = rnd(i), r2 = rnd(i + 99); stars += '<i class="star" style="left:' + (14 + r1 * 72).toFixed(1) + '%;top:' + (24 + r2 * 64).toFixed(1) + '%;opacity:' + (0.3 + (i * 7 % 10) / 14).toFixed(2) + '"></i>'; } }
-  var x = 50 - 34 * Math.cos(Math.PI * part), y = 92 - 58 * Math.sin(Math.PI * part);
-  var clouds = /partly|cloud|rain|storm|snow|fog/.test(kind) ? '<span style="position:absolute;left:8%;top:30%">' + ck.skyArt(wet ? 'rain' : (kind === 'partly' ? 'cloud' : kind)) + '</span>' : '';
-  var temp = h ? h.temp : w.now.temp, rain = h ? h.rain : null;
-  var cond = [h ? h.sky : w.now.sky, w.deg(temp), rain != null ? rain + '% rain' : ''].filter(Boolean).join(', ');
-  app.innerHTML = '<div class="band" style="background:linear-gradient(' + mix(KEYS[k][1], KEYS[k + 1][1], f) + ',' + mix(KEYS[k][2], KEYS[k + 1][2], f) + ')">' + stars +
-    '<i class="body" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;background:' + (day ? '#ffd36a' : '#eef1ff') + (clouds ? ';opacity:.55' : '') + '"></i>' + clouds + '</div>' +
-    '<i class="dial"></i><i class="knob" id="knob"></i>' +
-    '<div class="foot"><p class="ck-sticker">' + ck.esc(h ? h.at : 'Now') + '</p><p class="ck-cue">' + ck.esc(cond) + '</p></div>';
+  return { top: mix(KEYS[k][1], KEYS[k + 1][1], f), low: mix(KEYS[k][2], KEYS[k + 1][2], f), day: day, x: 50 - 34 * Math.cos(Math.PI * part), y: 114 - 80 * Math.sin(Math.PI * part) };
+  /* At sunrise and sunset the sun or moon sits below the band's bottom edge, so it sinks behind the horizon. */
 }
 
+/* Built once; turning the dial only repaints the sky, the sun or moon, the clouds and the words. */
+var band, body, layers, label, cue, starsEl, ring, arc, knob;
+var CX = 0, CY = 0, R = 0, LEN = 0;
+function build() {
+  if (w.none) { app.innerHTML = ck.needs('the weather here'); return false; }
+  var st = '';
+  for (var i = 0; i < 26; i++) {
+    var r1 = rnd(i), r2 = rnd(i + 99), r3 = rnd(i + 7);
+    var at = 'left:' + (12 + r1 * 76).toFixed(1) + '%;top:' + (22 + r2 * 66).toFixed(1) + '%;--o:' + (0.35 + r3 * 0.65).toFixed(2) + ';--d:' + (2.4 + r2 * 3).toFixed(1) + 's;--w:-' + (r1 * 5).toFixed(1) + 's';
+    /* One star in five is a storybook sparkle that turns as it fades. */
+    st += i % 5 === 2 ? '<svg class="spark" viewBox="0 0 10 10" style="' + at + '"><path d="M5 0L6 4L10 5L6 6L5 10L4 6L0 5L4 4Z"/></svg>' : '<i class="star" style="' + at + '"></i>';
+  }
+  function bits(n, f) { var o = ''; for (var k = 0; k < n; k++) { o += f(k, rnd(k + 31), rnd(k + 57)); } return o; }
+  var cloud = ck.skyArt('cloud');
+  var sail = function (k, a, b) { return '<span style="top:' + (6 + b * 46).toFixed(0) + '%;--d:' + (34 + a * 26).toFixed(0) + 's;--w:-' + (a * 50 + k * 13).toFixed(0) + 's">' + cloud + '</span>'; };
+  /* The weather fills the sky itself, one layer for each kind, faded in for the hour on the dial. */
+  var wx = '<div class="wx dim"></div>' +
+    '<div class="wx clouds">' + bits(1, sail) + '</div><div class="wx more">' + bits(3, function (k, a, b) { return sail(k + 1, a, b); }) + '</div>' +
+    '<div class="wx fog">' + bits(3, function (k, a) { return '<i style="top:' + (8 + k * 28) + '%;--d:' + (9 + a * 6).toFixed(1) + 's;--w:-' + (a * 8).toFixed(1) + 's"></i>'; }) + '</div>' +
+    '<div class="wx rain">' + bits(22, function (k, a, b) { return '<i style="left:' + (a * 110).toFixed(1) + '%;--d:' + (0.6 + b * 0.4).toFixed(2) + 's;--w:-' + (a * 1.2).toFixed(2) + 's"></i>'; }) + '</div>' +
+    '<div class="wx snow">' + bits(20, function (k, a, b) { return '<i style="left:' + (a * 100).toFixed(1) + '%;--d:' + (4 + b * 3).toFixed(1) + 's;--w:-' + (a * 7).toFixed(1) + 's"></i>'; }) + '</div>' +
+    '<div class="wx flash"></div>';
+  app.innerHTML = '<div class="band"><div class="stars">' + st + '</div><i class="body"></i>' + wx + '</div>' +
+    '<div class="foot"><p class="ck-sticker"></p><p class="ck-cue"></p></div>' + ringSvg();
+  band = app.querySelector('.band'); body = app.querySelector('.body');
+  layers = {}; ['dim', 'clouds', 'more', 'fog', 'rain', 'snow', 'flash'].forEach(function (k) { layers[k] = app.querySelector('.' + k); });
+  starsEl = app.querySelector('.stars'); label = app.querySelector('.ck-sticker'); cue = app.querySelector('.ck-cue');
+  ring = app.querySelector('.ring'); arc = app.querySelector('.arc'); knob = app.querySelector('.knob');
+  return true;
+}
+/* The ring is a 24-hour clock, midnight at the top: the knob rests at the time now, and every hour Muse read sits at its own place. */
+function ringSvg() {
+  if (w.hours.length < 2) { return ''; }
+  var W = app.clientWidth || 233, H = app.clientHeight || 233;
+  CX = W / 2; CY = H / 2; R = Math.min(CX, CY) - 33; LEN = 2 * Math.PI * R;
+  var dot = (LEN / 72).toFixed(2);
+  return '<svg class="ring" viewBox="0 0 ' + W + ' ' + H + '"><circle class="track" cx="' + CX + '" cy="' + CY + '" r="' + R + '" stroke-dasharray="0 ' + dot + '"/>' +
+    '<circle class="arc" cx="' + CX + '" cy="' + CY + '" r="' + R + '"/><circle class="knob" r="4" cx="' + CX + '" cy="' + (CY - R) + '" style="transform-origin:' + CX + 'px ' + CY + 'px"/></svg>';
+}
+
+function nowMin() { var d = ck.now(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; }
+/* How far ahead of now each hour Muse read is, in minutes, taken in order so a read from a few hours ago still lines up:
+   an hour already past comes out below zero, and the dial never turns back to it. */
+function offsets() {
+  var n = Math.floor(nowMin()), out = [], prev = null, acc = 0;
+  w.hours.forEach(function (h, i) {
+    var m = mins(h.at);
+    if (m == null) { out.push(null); return; }
+    if (prev == null) { acc = ((m - n + 720 + 1440) % 1440) - 720; } else { acc += (m - prev + 1440) % 1440 || 1440; }
+    prev = m; out.push(acc);
+  });
+  return out;
+}
+function ahead(h) { return offsets()[w.hours.indexOf(h)]; }
+function lastAhead() { return Math.max.apply(null, offsets().map(function (a) { return a == null ? 0 : a; }).concat([0])); }
+/* The hour Muse read nearest a point ahead of now, or none when the point is nearer now than any hour still to come. */
+function hourAt(off) {
+  var best = -1, gap = 1e9, first = 1e9, os = offsets();
+  os.forEach(function (a, i) {
+    if (a == null || a < 0) { return; }
+    first = Math.min(first, a);
+    if (Math.abs(a - off) < gap) { gap = Math.abs(a - off); best = i; }
+  });
+  return off < Math.max(10, first === 1e9 ? 0 : first / 2) ? -1 : best;
+}
+
+var off = 0, was = {}, BW = 0, BH = 0;
+function paint() {
+  if (!BW) { BW = band.clientWidth || 233; BH = band.clientHeight || 150; }
+  var t = (nowMin() + off) % 1440, i = off > 0 ? hourAt(off) : -1, h = i >= 0 ? w.hours[i] : null;
+  var v = look(t);
+  var kind = (h && h.kind) || w.now.kind, wet = h ? h.rain >= 40 : /rain|storm/.test(kind);
+  var cloudy = /partly|cloud|rain|storm|snow|fog/.test(kind), clear = !v.day && !/cloud|rain|storm|snow|fog/.test(kind);
+  var show = { dim: /cloud|rain|storm|snow|fog/.test(kind) || wet, clouds: kind === 'partly', more: /cloud|rain|storm|snow/.test(kind) || wet,
+    fog: kind === 'fog', rain: /rain|storm/.test(kind) || (wet && kind !== 'snow'), snow: kind === 'snow', flash: kind === 'storm' };
+  var lay = JSON.stringify(show);
+  if (lay !== was.lay) { was.lay = lay; for (var k in show) { layers[k].classList.toggle('on', show[k]); } }
+  var bg = 'linear-gradient(' + v.top + ',' + v.low + ')';
+  if (bg !== was.bg) { band.style.background = was.bg = bg; }
+  body.style.transform = 'translate3d(' + (v.x / 100 * BW).toFixed(1) + 'px,' + (v.y / 100 * BH).toFixed(1) + 'px,0)';
+  var face = (v.day ? '#ffd36a' : '#eef1ff') + (show.more || show.fog ? '|.35' : '|1');
+  if (face !== was.face) { was.face = face; body.style.background = face.split('|')[0]; body.style.opacity = face.split('|')[1]; }
+  if (clear !== was.clear) { was.clear = clear; starsEl.style.opacity = clear ? '1' : '0'; starsEl.classList.toggle('off', !clear); }
+  if (i !== picked) { if (down) { ck.buzz(4); } picked = i; }
+  var temp = h ? h.temp : w.now.temp, rain = h ? h.rain : null;
+  var words = (h ? h.at : 'Now') + '|' + [h ? h.sky : w.now.sky, w.deg(temp), rain != null ? rain + '% rain' : ''].filter(Boolean).join(', ');
+  if (words !== was.words) { was.words = words; label.textContent = words.split('|')[0]; cue.textContent = words.split('|')[1]; }
+  if (knob) {
+    var g0 = nowMin() / 1440 * 360, g = g0 + off / 1440 * 360;
+    knob.style.transform = 'rotate(' + g.toFixed(2) + 'deg)';
+    arc.setAttribute('stroke-dasharray', (off / 1440 * LEN).toFixed(1) + ' ' + LEN.toFixed(1));
+    arc.setAttribute('transform', 'rotate(' + (g0 - 90).toFixed(2) + ' ' + CX + ' ' + CY + ')');
+  }
+}
+
+/* Where the finger is round the face is a time of day; the sky follows it minute by minute, the words snap to the nearest hour Muse read. */
+var down = false, spin = 0;
 function angle(e) {
   var r = app.getBoundingClientRect();
   var a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI;
   return (a + 360) % 360;
 }
-app.onpointerdown = function (e) {
-  if (w.hours.length < 2) { return; }
-  clearTimeout(back); ck.buzz(10); app.classList.add('dialing'); app.setPointerCapture(e.pointerId); app.onpointermove(e);
-};
-app.onpointermove = function (e) {
-  if (!app.classList.contains('dialing')) { return; }
-  var a = angle(e), n = w.hours.length, i = Math.min(n - 1, Math.floor(a / 360 * n));
-  if (i !== picked) { picked = i; ck.buzz(5); draw(); }
-  var r = app.getBoundingClientRect(), knob = document.getElementById('knob');
-  knob.style.left = (r.width / 2 + (r.width / 2 - 12) * Math.sin(a * Math.PI / 180)) + 'px';
-  knob.style.top = (r.height / 2 - (r.height / 2 - 12) * Math.cos(a * Math.PI / 180)) + 'px';
-};
-app.onpointerup = app.onpointercancel = function () {
-  app.classList.remove('dialing');
-  back = setTimeout(function () { picked = -1; draw(); }, 3000);
-};
+/* Finger moves come faster than the screen draws; keep the newest and draw it once a frame. */
+var want = null, frame = 0;
+function follow(e) {
+  var last = lastAhead();
+  want = Math.min(last, (angle(e) / 360 * 1440 - nowMin() + 1440) % 1440);
+  if (!frame) { frame = requestAnimationFrame(function () { frame = 0; if (want != null) { off = want; want = null; paint(); } }); }
+}
+app.addEventListener('pointerdown', function (e) {
+  if (w.none || w.hours.length < 2) { return; }
+  clearTimeout(back); cancelAnimationFrame(spin); down = true; app.classList.add('dialing');
+  if (app.setPointerCapture) { app.setPointerCapture(e.pointerId); }
+  ck.buzz(8); follow(e);
+});
+app.addEventListener('pointermove', function (e) { if (down) { follow(e); } });
+/* Let go and, after a breath, the dial unwinds back to now, the sky running back through the hours with it. */
+function unwind() {
+  var from = off, t0 = 0, ms = 900 + from / 1440 * 1300;
+  function step(ts) {
+    if (!t0) { t0 = ts; }
+    var k = Math.min(1, (ts - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    off = from * (1 - e); paint();
+    if (k < 1) { spin = requestAnimationFrame(step); } else { off = 0; paint(); }
+  }
+  spin = requestAnimationFrame(step);
+}
+function done() {
+  if (!down) { return; }
+  down = false; app.classList.remove('dialing');
+  back = setTimeout(unwind, 1200);
+}
+app.addEventListener('pointerup', done);
+app.addEventListener('pointercancel', done);
 
-draw();
-ck.tick(function () { if (picked < 0) { draw(); } }, 60000);
+if (build()) {
+  if (picked >= 0 && w.hours[picked]) { off = ahead(w.hours[picked]) || 0; }
+  paint();
+  ck.tick(function () { if (!down && off === 0) { paint(); } }, 60000);
+}
 </script>

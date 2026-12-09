@@ -31,7 +31,7 @@ The easiest way to start is to copy an example and make it your own:
 | `weather-week.html` | A row a day, each with its range on one scale; it shows the days Muse has |
 | `weather-answer.html` | A weather question answered in one word, with why and the hours behind it |
 | `weather-wind.html` | The wind's speed and an arrow to where it blows; gusts only when the source has them |
-| `weather-sky.html` | The sky now, from the clock and the day's sunrise and sunset; drag round the edge to look ahead by the hour |
+| `weather-sky.html` | The sky now, from the clock and the day's sunrise and sunset, with the weather in it: rain, snow, fog, clouds and storms. A 24-hour dial: turn a finger round the face to look ahead, let go and it unwinds back to now |
 | `shop.html` | A shopping flow: browse, a cart that scrolls when it runs long, done |
 | `product-list.html` | A list your agent fills in with live results every turn; opencommerce ships it as is |
 | `hello.html` | The smallest useful widget. Copy it to start |
