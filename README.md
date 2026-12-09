@@ -40,12 +40,24 @@ Then say it to your Charm, in your own words. Typing it in the Muse app works to
 
 A widget can show live data from anything Muse can reach: its own tools, such as the weather, or any connector you've added. Muse fills the widget in when it shows it, with the time it read the data.
 
-- "Show the weather here on my Charm." The temperature in big type and a line on the sky, on a sea field.
+- "Show the weather here on my Charm." The temperature in big type and a line on the sky.
 - "What's on my Tailscale network?" A deck of your devices: swipe through them, tap one for its details. Needs the Tailscale connector.
 
 Each of these was asked on a Charm and drew with the kit (2026-12-08).
 
 A widget never guesses: a value Muse has no source for stays blank.
+
+### Weather and clocks
+
+The kit carries six weather faces and four clocks, and Muse picks one by what you ask. Each reads one shape, so one read of the weather or the time draws any of them.
+
+- "Will it rain?" The hour rain starts, with a bar for each hour's chance. "This week" lines up the days on one scale, "Do I need an umbrella?" answers in one word, and "wind" shows its speed and where it blows from.
+- "Show me the sky." The sky as it is now, with its rain, snow, fog or stars and the moon at its phase. Turn round the face to look ahead through the day; a tap switches F and C.
+- "What time is it in Tokyo?" The hour over the minute, for here or any city. "How much of the day is left" counts it in blocks, "the day" runs it round the screen's edge, and "a dial" draws hands.
+
+![The six weather faces: now, rain soon, the week, the answer, wind and the sky](gallery/weather.png)
+
+![The four clock faces: digits, the day left in blocks, the edge as the day, and a dial](gallery/clocks.png)
 
 Muse writes the widget in its own workspace, checks it with `charm-kit build`, and shows it. Nothing runs on your computer.
 
