@@ -59,9 +59,9 @@ In motion, three clocks and three weather faces, each on a Charm:
 
 | | | |
 |:-:|:-:|:-:|
-| <img src="gallery/face-dial.gif" width="240" alt="The dial runs a whole minute, a tick a second, then the minute hand steps on"> | <img src="gallery/face-blocks.gif" width="240" alt="The day left in blocks: the hour now drains, then the next hour turns orange"> | <img src="gallery/face-ring.gif" width="240" alt="The line round the screen's edge runs from midnight to midnight"> |
+| <img src="gallery/face-dial.webp" width="240" alt="The dial runs a whole minute, a tick a second, then the minute hand steps on"> | <img src="gallery/face-blocks.webp" width="240" alt="The day left in blocks: the hour now drains, then the next hour turns orange"> | <img src="gallery/face-ring.webp" width="240" alt="The line round the screen's edge runs from midnight to midnight"> |
 | **Dial** (T3.6): a whole minute, then the minute hand steps on | **The day left** (T3.2): the hour now drains, then the next takes over | **The edge is the day** (T3.3): midnight to midnight round the edge |
-| <img src="gallery/face-sky.gif" width="240" alt="The sky through every hour of the forecast, from now to the next afternoon"> | <img src="gallery/face-answer.gif" width="240" alt="Do I need an umbrella? Yes, and a tap shows the hours it rests on"> | <img src="gallery/face-rain.gif" width="240" alt="Rain at 4 pm, and a tap turns it to dry by 7 pm"> |
+| <img src="gallery/face-sky.webp" width="240" alt="The sky through every hour of the forecast, from now to the next afternoon"> | <img src="gallery/face-answer.webp" width="240" alt="Do I need an umbrella? Yes, and a tap shows the hours it rests on"> | <img src="gallery/face-rain.webp" width="240" alt="Rain at 4 pm, and a tap turns it to dry by 7 pm"> |
 | **Sky** (T3.5): every hour of the forecast, then back to now | **The answer** (W1.5): a tap shows the hours behind it | **Rain soon** (W1.3): a tap turns "Rain at" to "Dry by" |
 
 `charm-kit gallery --only faces` draws these again from the examples.
