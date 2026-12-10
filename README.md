@@ -55,6 +55,17 @@ The kit carries six weather faces and four clocks, and Muse picks one by what yo
 - "Show me the sky." The sky as it is now, with its rain, snow, fog or stars and the moon at its phase. Turn round the face to look ahead through the day; a tap switches F and C.
 - "What time is it in Tokyo?" The hour over the minute, for here or any city. "How much of the day is left" counts it in blocks, "the day" runs it round the screen's edge, and "a dial" draws hands.
 
+In motion, three clocks and three weather faces, each on a Charm:
+
+| | | |
+|:-:|:-:|:-:|
+| <img src="gallery/face-dial.gif" width="240" alt="The dial runs a whole minute, a tick a second, then the minute hand steps on"> | <img src="gallery/face-blocks.gif" width="240" alt="The day left in blocks: the hour now drains, then the next hour turns orange"> | <img src="gallery/face-ring.gif" width="240" alt="The line round the screen's edge runs from midnight to midnight"> |
+| **Dial** (T3.6): a whole minute, then the minute hand steps on | **The day left** (T3.2): the hour now drains, then the next takes over | **The edge is the day** (T3.3): midnight to midnight round the edge |
+| <img src="gallery/face-sky.gif" width="240" alt="The sky through every hour of the forecast, from now to the next afternoon"> | <img src="gallery/face-answer.gif" width="240" alt="Do I need an umbrella? Yes, and a tap shows the hours it rests on"> | <img src="gallery/face-rain.gif" width="240" alt="Rain at 4 pm, and a tap turns it to dry by 7 pm"> |
+| **Sky** (T3.5): every hour of the forecast, then back to now | **The answer** (W1.5): a tap shows the hours behind it | **Rain soon** (W1.3): a tap turns "Rain at" to "Dry by" |
+
+`charm-kit gallery --only faces` draws these again from the examples.
+
 ![The six weather faces: now, rain soon, the week, the answer, wind and the sky](gallery/weather.png)
 
 ![The four clock faces: digits, the day left in blocks, the edge as the day, and a dial](gallery/clocks.png)

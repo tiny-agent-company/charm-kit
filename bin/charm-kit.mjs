@@ -28,6 +28,7 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
                                      once per state in FILE.states.json if there is one
         [--state JSON] [--phone]   start from a state, or use the phone's width
   charm-kit gallery [-o DIR]         render the component gallery as PNGs (default: gallery/)
+        [--only faces]               only the faces in motion: a GIF each for the README
   charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone (adb)
   charm-kit flow FILE.flow.json      play a conversation: each widget, its taps and the state
         [-o DIR] [--phone]           it should save, with a picture of every step
@@ -50,6 +51,7 @@ function flags(argv) {
     else if (a === '--into') out.into = argv[++i];
     else if (a === '--name') out.name = argv[++i];
     else if (a === '--check') out.check = true;
+    else if (a === '--only') out.only = argv[++i];
     else if (a === '--host') out.host = argv[++i];
     else if (a === '--ref') out.ref = argv[++i];
     else if (a === '--repo') out.repo = argv[++i];
@@ -199,7 +201,7 @@ async function main() {
     process.exitCode = r.ok ? 0 : 1;
   } else if (cmd === 'gallery') {
     const { gallery } = await import('../lib/gallery.mjs');
-    for (const p of gallery(f.out || 'gallery')) console.log(p);
+    for (const p of gallery(f.out || 'gallery', f.only)) console.log(p);
   } else if (cmd === 'emulator') {
     const emu = await import('../lib/emulator.mjs');
     const { watch } = await import('node:fs');
