@@ -16,7 +16,19 @@ Everything before this step runs on the developer's computer. Nothing leaves it 
 
    When you ask the developer to do this, name the file and say to attach it: "Attach widget.txt (the file) to your Muse message." Don't write "the file or paste it" or "the widget": they read as an invitation to copy the text.
 
-3. The widget shows in the chat on the phone and on the Charm. Muse renders it as written only if nothing was retyped: never type a widget through a keyboard, since autocorrect changes code.
+3. The widget shows in the thread the message went to, in the Muse app, and on the Charm when the Charm has that thread open (see "Which thread the Charm shows"). Muse renders it as written only if nothing was retyped: never type a widget through a keyboard, since autocorrect changes code.
+
+## Which thread the Charm shows
+
+Muse keeps a main chat and side chats, and the Charm shows one of them at a time. A widget drawn in another thread never reaches the Charm, though the Muse app shows it.
+
+- **The Charm picks its own thread.** Pan left from a chat on the Charm to reach its THREADS screen: the main chat, then each side chat by name, and a + that starts a new one. Tap a thread to open it.
+- **The thread stays open.** The Charm keeps the thread it was left on, across calls and days, until someone picks another. Typing in the main chat on the phone doesn't move it.
+- **Voice goes to that thread.** Each voice call on the Charm is sent to the thread the Charm has open, and every turn of the call stays there. Muse answers in that thread, and a widget it draws there shows on the Charm.
+- **Nothing tells you which one is open.** The Muse app doesn't show which thread the Charm has open, and Muse's own active-chat setting can name the main chat while the Charm sits on a side chat. To find out, look at the Charm, or ask Muse which chat your last Charm turn landed in.
+
+Before handing a widget over, send it into the thread the Charm shows, or have the developer open the main chat on the Charm first. When a widget renders on the phone and not on the Charm, check the thread before anything else.
+
 
 ## The next turn
 

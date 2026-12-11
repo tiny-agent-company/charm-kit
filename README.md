@@ -11,7 +11,7 @@ Build widgets for the Meta Muse Charm.
 
 <img src="gallery/charm.gif" width="891" alt="A focus timer, the weather and a network, as Muse draws them on a Charm with the kit">
 
-A widget is a small HTML card Muse draws in its chat: a timer, the weather at a glance, a cart, or the one question an agent needs you to answer. The Charm shows Muse's main chat, so the widget shows there too, and in the Muse app.
+A widget is a small HTML card Muse draws in its chat: a timer, the weather at a glance, a cart, or the one question an agent needs you to answer. The Charm shows one of Muse's threads at a time, the main chat or a side chat, and a widget shows on the Charm when Muse draws it in that thread. The same widget shows in the Muse app.
 
 ## What's in it
 
