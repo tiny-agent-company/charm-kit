@@ -1,0 +1,29 @@
+<!-- charm-kit -->
+<!-- A carousel the dial drives: swipe the cards, or run a finger round the screen's edge to turn through them, a card a
+     tick, the way a watch's bezel steps. Letting go settles on the nearest card. Here records to pick from. -->
+<div class="ck ck-field ck-night" id="app"></div>
+<script>
+var S = ck.state({ i: 0, path: 'oval', show: 'knob', items: [
+  { name: 'Kind of Blue', by: 'Miles Davis', year: 1959 },
+  { name: 'Blue Train', by: 'John Coltrane', year: 1958 },
+  { name: 'Moanin’', by: 'Art Blakey', year: 1958 },
+  { name: 'Mingus Ah Um', by: 'Charles Mingus', year: 1959 },
+  { name: 'Time Out', by: 'Dave Brubeck', year: 1959 },
+  { name: 'Saxophone Colossus', by: 'Sonny Rollins', year: 1957 }
+] });
+var app = document.getElementById('app');
+app.innerHTML = '<div class="wrap"><div class="ck-carousel" id="car"><div class="ck-track">' + S.items.map(function (it) {
+  return '<div class="ck-card"><p class="ck-cue">' + it.year + '</p><p class="ck-title">' + ck.esc(it.name) + '</p><p class="ck-cue">' + ck.esc(it.by) + '</p></div>';
+}).join('') + '</div><span class="ck-count"></span></div></div>';
+ck.carousel(document.getElementById('car'), {
+  start: S.i,
+  dial: { path: S.path, show: S.show },
+  onChange: function (i) { S.i = i; }
+});
+</script>
+<style>
+#app{user-select:none;-webkit-user-select:none}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:28px 30px}
+.ck-card{text-align:center;padding:14px 8px}
+.ck-count{text-align:center}
+</style>

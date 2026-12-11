@@ -186,7 +186,8 @@ var ck = (function () {
     return { go: go, index: function () { return i; } };
   }
 
-  /* A swipeable list. opts: { auto: ms between moves, onChange: function (i) }. Returns { go, index, stop }. */
+  /* A swipeable list. opts: { auto: ms between moves, onChange: function (i), dial: true or ck.dial's options }.
+     Returns { go, index, stop, dial }. */
   function carousel(el, opts) {
     opts = opts || {};
     var track = el.querySelector('.ck-track');
@@ -204,7 +205,7 @@ var ck = (function () {
     }
     function go(k, smooth) {
       k = Math.max(0, Math.min(n - 1, k));
-      track.scrollTo({ left: k * track.clientWidth, behavior: smooth === false ? 'auto' : 'smooth' });
+      track.scrollTo({ left: track.children[k].offsetLeft - track.children[0].offsetLeft, behavior: smooth === false ? 'auto' : 'smooth' });
       show(k);
       plan();
     }
@@ -239,7 +240,27 @@ var ck = (function () {
     }
     if (!auto && bar) { bar.parentNode.classList.add('ck-hide'); }
     go(opts.start || 0, false);
-    return { go: go, index: function () { return i; }, stop: stop };
+    /* With opts.dial, a finger turning round the screen moves through the cards as well as a swipe does: the cards follow
+       the turn, each one ticks as it lands, and letting go settles on the nearest. opts.dial is true or ck.dial's own
+       options; by default the path is an oval round the widget, shown as a knob while turning, and only a touch near it
+       turns, so a swipe across the cards stays a swipe. */
+    var turner = null, turning = false;
+    if (opts.dial) {
+      var d = opts.dial === true ? {} : opts.dial;
+      turner = dial(d.el || el.closest('.ck') || el, Object.assign({ path: 'oval', show: 'knob', zone: 30, perTurn: 8, inset: 12 }, d, {
+        value: i, min: 0, max: n - 1, home: 0, step: 1, letGo: 'snap',
+        onTurn: function (v) {
+          if (!turning) { turning = true; if (auto) { stop(); } track.style.scrollSnapType = 'none'; }
+          var k = Math.floor(v), c = track.children, a = c[k].offsetLeft - c[0].offsetLeft, b = c[Math.min(n - 1, k + 1)].offsetLeft - c[0].offsetLeft;
+          track.scrollTo({ left: a + (b - a) * (v - k), behavior: 'auto' });
+          show(Math.round(v));
+        },
+        onEnd: function (v) { turning = false; track.style.scrollSnapType = ''; go(Math.round(v), false); }
+      }));
+      var shown = show;
+      show = function (k) { shown(k); if (turner && !turning && turner.value() !== k) { turner.set(k); } };
+    }
+    return { go: go, index: function () { return i; }, stop: stop, dial: turner };
   }
 
   /* A dial: a finger turning round the middle of el steps a value, the way a watch's crown or bezel does. The dial is the
@@ -329,7 +350,7 @@ var ck = (function () {
     var down = false, id = detent(value), lastF = 0, acc = 0, v0 = 0, x0 = 0, y0 = 0, moved = 0, sideways = false;
     var stopped = '', want = null, frame = 0, tm = 0, spin = 0, back = 0, pid = null;
     function clamp(v) { return Math.max(min, Math.min(max, v)); }
-    function move(v, touching) {
+    function move(v, touching, quiet) {
       var c = clamp(v), end = v > max ? 'max' : v < min ? 'min' : '';
       if (touching && end && end !== stopped) { feel('stop'); }
       stopped = end;
@@ -337,7 +358,7 @@ var ck = (function () {
       var k = detent(value);
       if (k !== id) { id = k; if (touching) { feel(opts.mark && opts.mark(k) ? 'mark' : 'tick'); } }
       paint();
-      if (opts.onTurn) { opts.onTurn(value, id); }
+      if (opts.onTurn && !quiet) { opts.onTurn(value, id); }
       return c;
     }
     /* Finger moves come faster than the screen draws: keep the newest and draw it once a frame, with a short timer standing
@@ -435,7 +456,7 @@ var ck = (function () {
     return {
       value: function () { return value; },
       paint: paint,
-      set: function (v, smooth) { halt(); if (smooth) { glide(clamp(v)); } else { id = detent(clamp(v)); move(v, false); } },
+      set: function (v, smooth) { halt(); if (smooth) { glide(clamp(v)); } else { id = detent(clamp(v)); move(v, false, true); } },
       destroy: function () {
         ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (t, k) { el.removeEventListener(t, [onDown, onMove, onUp, onUp][k]); });
         el.removeEventListener('touchstart', hold); el.removeEventListener('touchmove', hold);

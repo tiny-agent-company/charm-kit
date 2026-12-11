@@ -53,7 +53,7 @@ $ charm-kit shot examples/components.html --state '{"show":"approve"}'
 | `value` | `ck-amount` | One number, with a line of context |
 | `values` | `ck-values` | Two or three numbers read together |
 | `thing` | `ck-card` | One item to look at |
-| `which` | `ck-carousel` | A set to choose from; can move by itself until touched |
+| `which` | `ck-carousel` | A set to choose from; can move by itself until touched. With `dial`, a finger round the screen steps through it too. `examples/carousel-dial.html` |
 | `browse` | `ck-deck` | A set to look through one card at a time: swipe to move, tap to unfold details. `examples/deck.html` |
 | `turn` | `ck.dial` | A value set by turning a finger round the face, as a watch's crown or bezel. Circle, oval or the screen's edge; shown as a ring, a knob or nothing. `examples/dial.html` |
 | `list` | `ck-rows` | A set to review, such as a cart |
