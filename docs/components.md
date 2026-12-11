@@ -55,6 +55,7 @@ $ charm-kit shot examples/components.html --state '{"show":"approve"}'
 | `thing` | `ck-card` | One item to look at |
 | `which` | `ck-carousel` | A set to choose from; can move by itself until touched |
 | `browse` | `ck-deck` | A set to look through one card at a time: swipe to move, tap to unfold details. `examples/deck.html` |
+| `turn` | `ck.dial` | A value set by turning a finger round the face, as a watch's crown or bezel. Circle, oval or the screen's edge; shown as a ring, a knob or nothing. `examples/dial.html` |
 | `list` | `ck-rows` | A set to review, such as a cart |
 | `change` | `ck-spark` | One measure over time, word-sized |
 | `status` | `ck-mark` | Where a task stands, read by shape |
