@@ -112,6 +112,8 @@ The user mostly talks to Muse. The screen confirms what they hear and gives a th
   - `ck.rhythm(notes, bpm)` writes one as music: `w h q e s` for whole to sixteenth notes, a dot adds half, `r` before a note makes it a rest. `'e q rh'` at 90 is a heartbeat.
   - Lists join with `concat`, so a swell then a knock is `ck.wave(...).concat(ck.rhythm('s s'))`.
   - `examples/haptics.html` plays six on the Charm.
+- A control you turn or step through feels with `ck.feel(kind)`, never a hand-picked buzz: `tick` for each step, `mark` at a landmark such as now or midnight, `stop` once at an end the control will not pass, `settle` when it comes to rest, `home` when it lands back where it started. Ticks come at most once every 40 ms, so a fast turn skips ticks rather than humming. No buzz on touch-down: the first tick comes when the control moves.
+- Chrome plays a vibration only after the widget has had a tap, so a turn before any tap is silent. `examples/haptic-probe.html` shows what a device does.
 
 ## Adding a component
 

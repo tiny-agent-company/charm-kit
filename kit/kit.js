@@ -57,6 +57,19 @@ var ck = (function () {
     try { if (navigator.vibrate) { navigator.vibrate(pattern || 10); } } catch (e) { }
   }
 
+  /* A control's touch, tuned like a fine watch's crown: short ticks of one length, firmer marks at the places that matter.
+     The Charm sets a buzz's length, not its strength, so a lighter feel is a shorter one. A tick comes at most once every
+     40 ms, so a fast turn skips ticks instead of running them together into a hum; a mark, a stop or a settle always plays.
+     kind: tick (a step), mark (a landmark such as now or midnight), stop (an end the control will not pass),
+     settle (the control comes to rest), home (it lands back where it started). Returns whether the device took it. */
+  var FEEL = { tick: 4, mark: 9, stop: 14, settle: 5, home: [4, 46, 7] }, felt = 0;
+  function feel(kind) {
+    var p = FEEL[kind] || FEEL.tick, t = Date.now();
+    if (kind === 'tick' && t - felt < 40) { return false; }
+    felt = t;
+    try { return navigator.vibrate ? navigator.vibrate(p) : false; } catch (e) { return false; }
+  }
+
   /* An inked piece springs when touched: it grows a little past its size, settles back, and buzzes once. */
   function pop(el) {
     if (!el) return;
@@ -443,5 +456,5 @@ var ck = (function () {
     if (document.body) { watchFit(); } else { document.addEventListener('DOMContentLoaded', watchFit); }
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, weather: weather, skyKind: skyKind, skyArt: skyArt, needs: needs, spark: spark, mark: mark, now: now, asOf: asOf, clockTime: clockTime, tick: tick, ring: ring, more: more, fit: fit };
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, weather: weather, skyKind: skyKind, skyArt: skyArt, needs: needs, spark: spark, mark: mark, now: now, asOf: asOf, clockTime: clockTime, tick: tick, ring: ring, more: more, fit: fit, feel: feel };
 })();
