@@ -348,16 +348,19 @@ var ck = (function () {
       var go = function () { cancelAnimationFrame(frame); clearTimeout(tm); frame = 0; if (want != null) { var w = want; want = null; move(w, down); } };
       frame = requestAnimationFrame(go); tm = setTimeout(go, 34);
     }
+    /* A glide runs on frames, with a short timer standing in for a web view that holds frames back. */
+    var spinT = 0;
+    function halt() { cancelAnimationFrame(spin); clearTimeout(spinT); }
     function glide(to, done) {
-      var from = value, t0 = 0, ms = Math.min(1600, 260 + Math.abs(to - from) / perTurn * 1300);
-      function stepper(ts) {
-        if (!t0) { t0 = ts; }
-        var k = Math.min(1, (ts - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      var from = value, t0 = Date.now(), ms = Math.min(1600, 260 + Math.abs(to - from) / perTurn * 1300);
+      function stepper() {
+        halt();
+        var k = Math.min(1, (Date.now() - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         move(from + (to - from) * e, false);
-        if (k < 1) { spin = requestAnimationFrame(stepper); } else { move(to, false); if (done) { done(); } }
+        if (k < 1) { spin = requestAnimationFrame(stepper); spinT = setTimeout(stepper, 20); } else { move(to, false); if (done) { done(); } }
       }
       if (from === to) { move(to, false); if (done) { done(); } return; }
-      spin = requestAnimationFrame(stepper);
+      stepper();
     }
     function rest(kind) {
       el.classList.toggle('ck-turning', value !== home);
@@ -373,7 +376,7 @@ var ck = (function () {
     function onDown(e) {
       if (!near(e)) { return; }
       var r = el.getBoundingClientRect();
-      clearTimeout(back); cancelAnimationFrame(spin);
+      clearTimeout(back); halt();
       down = true; pid = e.pointerId; moved = 0; acc = 0; v0 = value; stopped = '';
       x0 = e.clientX; y0 = e.clientY; lastF = share(e.clientX - r.left, e.clientY - r.top);
       el.classList.add('ck-turning', 'ck-dialing');
@@ -400,6 +403,9 @@ var ck = (function () {
     }
     function onUp(e) {
       if (!down || (e && e.pointerId !== pid)) { return; }
+      /* A move still waiting for its frame lands now, so it never comes after the dial settles. */
+      cancelAnimationFrame(frame); clearTimeout(tm); frame = 0;
+      if (want != null) { var last = want; want = null; move(last, true); }
       down = false; el.classList.remove('ck-dialing');
       if (e && e.type === 'pointercancel') { sideways = true; }
       if (e && e.type === 'pointerup' && moved < 6 && opts.onTap) { opts.onTap(e); }
@@ -422,7 +428,7 @@ var ck = (function () {
     return {
       value: function () { return value; },
       paint: paint,
-      set: function (v, smooth) { cancelAnimationFrame(spin); if (smooth) { glide(clamp(v)); } else { id = detent(clamp(v)); move(v, false); } },
+      set: function (v, smooth) { halt(); if (smooth) { glide(clamp(v)); } else { id = detent(clamp(v)); move(v, false); } },
       destroy: function () {
         ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (t, k) { el.removeEventListener(t, [onDown, onMove, onUp, onUp][k]); });
         el.removeEventListener('touchstart', hold); el.removeEventListener('touchmove', hold);
