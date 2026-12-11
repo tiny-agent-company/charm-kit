@@ -6,7 +6,8 @@ import { Script } from 'node:vm';
 // The kit on a fake page: one 233 px box, pointer events sent by hand, frames run at once.
 function page() {
   const sent = [], handlers = {}, classes = new Set();
-  const svg = { setAttribute() {}, querySelector: () => ({ setAttribute() {} }), querySelectorAll: () => [], remove() {}, set innerHTML(v) {} };
+  const box = {};
+  const svg = { setAttribute: (k, v) => { box[k] = v; }, querySelector: () => ({ setAttribute() {} }), querySelectorAll: () => [], remove() {}, set innerHTML(v) {} };
   const el = {
     clientWidth: 233, clientHeight: 233, style: {},
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 233, height: 233 }),
@@ -15,7 +16,7 @@ function page() {
     classList: { add: (...c) => c.forEach((x) => classes.add(x)), remove: (...c) => c.forEach((x) => classes.delete(x)), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }
   };
   const ctx = {
-    window: { addEventListener() {} },
+    window: { addEventListener: (t, f) => { handlers['window:' + t] = f; }, removeEventListener() {} },
     document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => ({}), addEventListener() {}, createElementNS: () => svg },
     navigator: { vibrate: (p) => { sent.push(p); return true; } },
     getComputedStyle: () => ({ position: 'relative' }),
@@ -31,7 +32,7 @@ function page() {
     for (let d = from; from < to ? d <= to : d >= to; d += from < to ? 1 : -1) handlers.pointermove(at(d, r));
     handlers.pointerup({ ...at(to, r), type: 'pointerup' });
   };
-  return { ck: ctx.ck, el, sent, turn, handlers, at, classes };
+  return { ck: ctx.ck, el, sent, turn, handlers, at, classes, box };
 }
 
 test('a quarter turn of a circle moves a quarter of a turn\'s worth, from wherever the finger lands', () => {
@@ -82,4 +83,14 @@ test('with a zone, a touch away from the path is left to the page', () => {
   assert.equal(d.value(), 0);
   p.turn(0, 90, 92);
   assert.ok(d.value() > 10);
+});
+
+test('a dial first drawn in a sliver of a frame redraws at full size once the frame opens', () => {
+  const p = page();
+  p.el.clientWidth = 60; p.el.clientHeight = 60;
+  p.ck.dial(p.el, { value: 25, perTurn: 60 });
+  assert.equal(p.box.viewBox, '0 0 60 60');
+  p.el.clientWidth = 349; p.el.clientHeight = 225;
+  p.handlers['window:resize']();
+  assert.equal(p.box.viewBox, '0 0 349 225');
 });

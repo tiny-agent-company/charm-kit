@@ -424,6 +424,13 @@ var ck = (function () {
     el.addEventListener('touchmove', hold, { passive: false });
     if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; }
     measure(); draw(); paint();
+    /* Muse can draw a widget again while its frame is still opening, so the box a dial first reads can be a sliver of its
+       size (on 2026-12-10 a timer turned in the phone app came back as a ring 16 px wide). It measures again whenever the
+       box changes. */
+    function resize() { if (el.clientWidth !== W || el.clientHeight !== H) { measure(); draw(); paint(); } }
+    var sized = window.ResizeObserver ? new ResizeObserver(resize) : null;
+    if (sized) { sized.observe(el); }
+    window.addEventListener('resize', resize);
     el.classList.toggle('ck-turning', value !== home);
     return {
       value: function () { return value; },
@@ -432,6 +439,8 @@ var ck = (function () {
       destroy: function () {
         ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (t, k) { el.removeEventListener(t, [onDown, onMove, onUp, onUp][k]); });
         el.removeEventListener('touchstart', hold); el.removeEventListener('touchmove', hold);
+        if (sized) { sized.disconnect(); }
+        window.removeEventListener('resize', resize);
         if (svg) { svg.remove(); }
       }
     };
