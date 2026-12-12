@@ -88,7 +88,7 @@ Every picture here is made from the real components, so it shows you exactly wha
 | [fields](../gallery/fields.png) | Ink and the six field colors |
 | [weather](../gallery/weather.png) | The six weather faces |
 | [clocks](../gallery/clocks.png) | The four clock faces |
-| [charm](../gallery/charm.gif) | The README's picture: the timer, the weather and a network, fields drifting (needs ffmpeg) |
+| [charm](../gallery/charm.gif) | The timer, the weather and a network, fields drifting (needs ffmpeg) |
 | [touch](../gallery/touch.gif) | A finger scrolls, swipes and taps, as a GIF (needs ffmpeg) |
 | [flow](../gallery/flow.png) | One flow across turns, step by step |
 | [states](../gallery/states.png) | Loading, empty, an older turn beside the newer one |
