@@ -1,6 +1,6 @@
 # Charm Kit: what every agent reads first
 
-Charm Kit helps you build widgets for the Meta Muse Charm. The Charm shows Muse's chat, and a widget is an HTML fragment Muse renders inside it. Read this file before any skill. It holds the rules for every task; each job has a skill under `skills/`, loaded when the task needs it.
+Charm Kit helps you build widgets for the Meta Muse Charm. The Charm shows one of Muse's threads at a time, and a widget is an HTML fragment Muse renders inside a thread. It reaches the Charm only in the thread the Charm has open. Read this file before any skill. It holds the rules for every task; each job has a skill under `skills/`, loaded when the task needs it.
 
 ## The bar
 
@@ -45,7 +45,7 @@ A widget is done when every screen it can show passes all of these. Say which sc
 3. **Show by the codebook.** The kind of information picks the component. A new kind is added to the codebook before any widget shows it.
 4. **Shape first, color second.** Every status reads by its shape alone. Color repeats it and never carries it.
 5. **Each widget stands alone.** Muse renders a new widget every turn. Seeded with any state, a widget draws the right screen at once.
-6. **Look before you claim.** Never say a widget works until you have seen its screenshot, and say where it was seen: the preview, a phone, or the Charm.
+6. **Look before you claim.** Never say a widget works until you have seen its screenshot, and say where it was seen: the preview, a phone, or the Charm. A widget missing from the Charm is first a question of thread: check which thread the Charm has open ([deliver-to-muse](skills/deliver-to-muse/SKILL.md), "Which thread the Charm shows").
 7. **Live data is read, never made up.** Fill a widget's values from a tool or connector you called this turn, and show the time you read them ("As of 9:12 pm"). Read Muse's own tools first, then a connector the person added. A value you have no source for stays blank, and a widget with nothing to show says so with `ck.needs`: one line naming the kind of data and asking for a connector that has it, never naming a connector.
 8. **On the Charm, a widget wears one of the kit's looks, never its own.** Ink, `class="ck ck-field ck-ink"`: true black, every piece edged in ink on a hard shadow plate, one orange signal. Or a color field picked by its subject, `class="ck ck-field ck-sea"` ([design](skills/design/SKILL.md)). A list of products with pictures is the one exception.
 

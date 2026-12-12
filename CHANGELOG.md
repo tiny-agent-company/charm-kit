@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- The README and the deliver-to-muse skill say the Charm shows one Muse thread at a time, picked on its own THREADS screen, and that a widget reaches the Charm only in that thread. They said the Charm shows the main chat; a Charm left on a side chat showed none of the widgets sent to the main chat. They also say a share from `charm-kit phone show` always lands in the main chat, a tap on the Charm stays in the thread it was made in, and a reminder lands in the thread it was set from without waking the Charm.
+
 - Four clock faces, each its own example on ink: `clock-digits.html`, the default, `clock-blocks.html`, `clock-ring.html` and `clock-dial.html`. The day runs midnight to midnight. Each reads the device's time through `ck.clockTime(date, timeZone)`, or a city's time when the seed names one, and a time zone the device does not know falls back to its own. The show skill's faces table picks one by the ask.
 - The ring clock turns like the sky dial: a touch picks the rider up where it is and moves nothing, and turning round the face moves it by the same angle, a quarter turn for six hours. In a phone's chat the drag stays on the face, and if a chat still takes it, the rider follows sideways moves.
 
