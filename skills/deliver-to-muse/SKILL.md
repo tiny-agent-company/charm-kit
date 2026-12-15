@@ -43,6 +43,28 @@ Muse can read a widget's state but cannot change a widget already in the chat. T
 
 Tell Muse this once, in the same message as the first widget, so it knows how to seed later turns.
 
+## A glance with a store behind it
+
+A glance whose data lives somewhere else reaches the Charm the same way as any widget, as a widget Muse draws in a thread. Where the data lives decides who reads it.
+
+**From a connector.** A server built with `glanceTools` (see [MCP servers](../../docs/mcp-servers.md)) gives Muse `show_glance` and `glance_act`. Tell Muse once, in the message that connects it:
+
+> To show my errands, call show_glance with name errands and render what it returns exactly as written. When I change the list, such as "add stamps" or "2 is done", call glance_act with that change and render what it returns. If glance_act says the change was kept, don't make it again.
+
+Each glance ends on "As of" and the time its data was read, and dims once that is older than the server's ttl. A glance on the Charm never fetches anything itself, so a fresh one comes only from the next call.
+
+**From a Muse space.** A space is an app Muse runs on its own servers, with storage of its own. It can be a glance's store, wired from Muse's side, since a space can't call your connector: a space takes only connectors from Muse's own list, never a custom one.
+
+1. Have Muse give the space an action that returns its data as `{ version, asOf, ttl, data }`, the `ck.glance/1` shape.
+2. Tell Muse: "To show the glance, run the space's state action and render the widget with what it returns as its seed, under ckGlance, beside the data."
+3. A change goes to the space through its own actions, and Muse draws the glance again from the state action.
+
+What a space does on the Charm today:
+
+- A tap inside a space opened on the Charm saves to the space's storage, and the change is still there after the space is opened again. A tap in a widget in the chat saves nothing.
+- A space's small widget view doesn't show on the Charm. Draw the glance in the chat instead.
+- Nothing reaches a Charm whose screen is off: a notice to it times out. The glance updates when the person next asks.
+
 ## Hearing back
 
 - Ask Muse to read the widget's state aloud or as JSON: "What is the widget's state?"
