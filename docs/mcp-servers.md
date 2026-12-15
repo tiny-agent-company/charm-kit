@@ -44,6 +44,66 @@ return { products, widget: { html: fill({ title: 'Pour-over coffee', products })
 
 `fill` escapes every value and turns it into the plain ASCII Muse accepts, so the result is the same as `build` makes from that data. Your skill then says one thing: pass `widget.html` to `widget.create_html_widget` as it is. Commit the module and add `charm-kit bundle product-list.html --out server/product-list.widget.mjs --check` to your tests, so a stale copy fails them.
 
+## Glances with a store behind them
+
+A glance whose data lives somewhere else, such as a cart, an order or a balance, gets three tools from `glanceTools`:
+
+```js
+import { folder } from 'charm-kit/lib/widgets.mjs';
+import { glanceTools } from 'charm-kit/lib/glance-tools.mjs';
+import { fileStore } from 'charm-kit/lib/stores/file.mjs';
+
+const tools = glanceTools(folder('widgets'), {
+  cart: { widget: 'cart', description: 'The cart', store: fileStore('cart.json', { ttl: 300, actions: { add: (d, a) => ({ items: [...d.items, a.item] }) } }) },
+});
+```
+
+- `show_glance` reads the store and returns the glance for `widget.create_html_widget`.
+- `glance_read` returns the data alone.
+- `glance_act` applies a change, such as when the person says "add the filters", and returns the changed glance.
+
+A store is anything with `read(args)`, and `act(action, args)` when the glance takes changes. Each returns `{ version, asOf, ttl, data }`, the `ck.glance/1` shape in `lib/glance.mjs`, and a store that returns anything else never reaches the Charm. `fileStore` is for local work and tests. A real glance reads your own API or another MCP server, such as one in front of Claude, Codex or Gemini:
+
+```js
+import { apiStore } from 'charm-kit/lib/stores/api.mjs';
+import { mcpStore } from 'charm-kit/lib/stores/mcp.mjs';
+
+apiStore({ url: 'https://api.example.com/cart', headers: { authorization: 'Bearer ' + process.env.CART_KEY } });
+mcpStore({ url: 'https://agent.example.com/mcp', read: 'get_cart', act: { add: 'add_item' } });
+```
+
+`apiStore` reads with GET and the args in the query, and sends a change as one POST of `{ action, args }`. `mcpStore` calls the tool `read` names, and the tool `act` names for each change. Either takes `toState(answer, args)` when the answer is not already `ck.glance/1`. Both need an https address, except on this computer. Stores speak an API or MCP only: a database sits behind your own API. The glance shows when its data was read with `ck.asOf`. See [the glance servers plan](glance-servers-plan.md).
+
+### An agent as the store
+
+The kit has no store for Claude, Codex or Gemini on its own. An agent keeps a glance's data the way any service does, behind an MCP server or an HTTP API that you run, and `mcpStore` or `apiStore` reads it there:
+
+```js
+// An agent that keeps a reading list behind its own MCP server, with get_list and update_list tools.
+mcpStore({
+  url: 'https://reading-agent.example.com/mcp',
+  headers: { authorization: 'Bearer ' + process.env.READING_AGENT_KEY },
+  read: 'get_list',
+  act: 'update_list',
+  toState: (list) => ({ version: list.revision, asOf: list.updated_at, ttl: 600, data: { books: list.books } }),
+});
+```
+
+- The agent owns the data, and the glance shows what it last wrote. `asOf` is when the agent read or wrote it, never when the glance was drawn.
+- A change the person says goes to the agent's own tool, and the agent decides what it means. The glance draws what comes back.
+- Keys come from the environment through `headers`. The kit stores none, and no key reaches the Charm.
+- Muse waits on the glance tools. A model call that takes many seconds belongs in the agent's own time, so read tools answer from what the agent already keeps.
+
+### A glance server you can run
+
+`examples/glances/server.mjs` serves an errands list kept in a file. Run it with `node examples/glances/server.mjs`, put it behind HTTPS, and run `charm-kit connect` with its address. Muse then shows the list on the Charm, and "add stamps" or "2 is done" reaches `glance_act` and comes back as the next glance:
+
+| Fresh | Past its ttl |
+|---|---|
+| ![The errands glance, as of 2:42 PM](../gallery/glance-errands.png) | ![The same glance dimmed, old: as of 2:42 PM](../gallery/glance-errands-old.png) |
+
+Its changes are plain functions of the list, so swapping `fileStore` for `apiStore` or `mcpStore` keeps the widget and the tools as they are. When a store keeps a change but the glance then fails to draw, `glance_act` says the change was kept and gives its version, so Muse doesn't make it twice.
+
 ## Test a whole conversation
 
 A real conversation is more than one widget. The person taps a few things, says something to Muse, and your agent shows the next widget, seeded from what the last one saved. A flow file plays that out on your computer, with no phone and no agent:

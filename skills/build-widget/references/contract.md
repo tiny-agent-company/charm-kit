@@ -46,3 +46,5 @@ Muse renders an inline HTML widget: a fragment it places in an iframe inside a c
 ## Time
 
 There is no network, but the device has a clock. `ck.now()` is the time; a seed with `at` (an ISO time) freezes it, so a preview, a test or a gallery frame shows the same moment every time. `ck.tick(fn, ms)` calls `fn(now)` on every whole step of the clock, pauses while the widget is off screen, and returns `stop()`. Time zones work offline through `Intl.DateTimeFormat`. Save an end time, never a count, so a reload or a new turn keeps counting (see `examples/timer.html`).
+
+Data from outside the device is only as fresh as the read behind it. A glance served from a store carries `ckGlance` in its seed: the state's `version`, `asOf` and `ttl` ([the glance servers plan](../../../docs/glance-servers-plan.md)). `ck.asOf(fn)` reads it and calls `fn({ at, fresh, label })`, where `label` is "As of 10:02" or, once `asOf` plus `ttl` has passed, "Old: as of 10:02". At that moment the root dims with `ck-old` and `fn` runs again. Show the label on every glance with outside data, so an old number never reads as current.

@@ -358,6 +358,30 @@ var ck = (function () {
     return function stop() { live = false; clearTimeout(t); document.removeEventListener('visibilitychange', vis); };
   }
 
+  /* When a glance's data was read, from the ckGlance its seed carries: { at, fresh, label }. Once asOf plus ttl has
+     passed, the root dims (ck-old) and fn runs again, so the label can say the data is old. fn gets the same object. */
+  function asOf(fn, root) {
+    root = root || document.querySelector('.ck');
+    var g = S.ckGlance || (window.CK_SEED && window.CK_SEED.ckGlance) || null;
+    var t = null;
+    function read() {
+      if (!g || !g.asOf) { return { at: null, fresh: true, label: '' }; }
+      var at = new Date(g.asOf), left = g.ttl ? at.getTime() + g.ttl * 1000 - now().getTime() : Infinity;
+      var hm = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      return { at: at, fresh: left > 0, left: left, label: (left > 0 ? 'As of ' : 'Old: as of ') + hm };
+    }
+    function run() {
+      var r = read();
+      if (root) { root.classList.toggle('ck-old', !r.fresh); }
+      if (fn) { fn(r); }
+      if (r.fresh && r.left !== Infinity && !(window.CK_SEED && window.CK_SEED.at)) { t = setTimeout(run, Math.min(r.left + 50, 2147483000)); }
+      return r;
+    }
+    var first = run();
+    first.stop = function () { clearTimeout(t); };
+    return first;
+  }
+
   /* The time in a place: its hour (0 to 23), minute, second, weekday and date. tz is a time zone such as "Asia/Tokyo";
      empty, or one the device does not know, reads the device's own time. Every clock face reads the time through it. */
   function clockTime(d, tz) {
@@ -419,5 +443,5 @@ var ck = (function () {
     if (document.body) { watchFit(); } else { document.addEventListener('DOMContentLoaded', watchFit); }
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, weather: weather, skyKind: skyKind, skyArt: skyArt, needs: needs, spark: spark, mark: mark, now: now, clockTime: clockTime, tick: tick, ring: ring, more: more, fit: fit };
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, weather: weather, skyKind: skyKind, skyArt: skyArt, needs: needs, spark: spark, mark: mark, now: now, asOf: asOf, clockTime: clockTime, tick: tick, ring: ring, more: more, fit: fit };
 })();

@@ -4,6 +4,22 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- `charm-kit connect` writes the Muse message for glance servers too (`show_glance`, then `glance_act` for each spoken change), says the key goes in Muse's own form when Muse asks for it, and prints the key for that form.
+- The README describes serving glances from your MCP server, and the plan records the run on a Charm.
+
+- The deliver-to-muse skill tells Muse how to show a glance from a connector (`show_glance`, then `glance_act` for each spoken change), and from a Muse space, through an action that returns the space's data as `ck.glance/1`.
+
+- `docs/mcp-servers.md` shows an agent, such as Claude, Codex or Gemini, as a glance's store through `mcpStore` or `apiStore`. The kit adds no store per provider.
+
+- `examples/glances/server.mjs` is a glance server you can run: an errands list in a file, shown with its as-of time and changed by voice through `glance_act`.
+- `glance_act` says a change was kept, with its version, when the store kept it but the glance failed to draw, so the change isn't made twice.
+
+- A glance's store can be your own HTTP API (`apiStore`) or another MCP server (`mcpStore`), such as one in front of Claude, Codex or Gemini. Each turns its answer into `ck.glance/1`, needs an https address off this computer, and leaves keys to the server that runs it.
+
+- A server serves glances with a store behind them: `glanceTools` in `lib/glance-tools.mjs` gives `show_glance`, `glance_read` and `glance_act`, and `fileStore` keeps a glance's data in a JSON file for local work. A store returns `ck.glance/1`, so the glance draws the same whatever holds its data.
+
+- A glance's data has one shape whatever store holds it, `ck.glance/1`: `{ version, asOf, ttl, data }`, checked by `lib/glance.mjs`. `ck.asOf(fn)` reads when a glance's data was read, labels it "As of 10:02", and dims the glance once its `ttl` has passed, so old data never reads as current.
+
 - The README and the deliver-to-muse skill say the Charm shows one Muse thread at a time, picked on its own THREADS screen, and that a widget reaches the Charm only in that thread. They said the Charm shows the main chat; a Charm left on a side chat showed none of the widgets sent to the main chat. They also say a share from `charm-kit phone show` always lands in the main chat, a tap on the Charm stays in the thread it was made in, and a reminder lands in the thread it was set from without waking the Charm.
 
 - Four clock faces, each its own example on ink: `clock-digits.html`, the default, `clock-blocks.html`, `clock-ring.html` and `clock-dial.html`. The day runs midnight to midnight. Each reads the device's time through `ck.clockTime(date, timeZone)`, or a city's time when the seed names one, and a time zone the device does not know falls back to its own. The show skill's faces table picks one by the ask.
