@@ -1,0 +1,21 @@
+<!-- charm-kit -->
+<title>Errands</title>
+<meta name="description" content="Today's errands, numbered, with the ones done crossed out">
+<!-- A glance whose list lives on the server. The server seeds it with the list and when it read it; the last line says "As of 3:42", and the whole glance dims once the list is older than the server said it stays fresh. The person changes the list by voice ("add stamps", "2 is done"), and Muse calls glance_act. -->
+<style>
+#app .ck-row s{color:var(--ck-muted)}
+#app .n{flex:0 0 auto;min-width:16px;font-weight:700;color:var(--ck-muted);text-align:center}
+#app .ck-cue{margin-top:8px}
+</style>
+<div class="ck ck-field ck-ink" id="app"><p class="ck-eyebrow">Errands</p><div class="ck-rows" id="rows"></div><p class="ck-cue" id="as-of"></p></div>
+<script>
+var S = ck.state({ items: [] });
+var rows = document.getElementById('rows');
+rows.innerHTML = S.items.length
+  ? S.items.map(function (it, i) {
+      var name = it.done ? '<s>' + ck.esc(it.text) + '</s>' : ck.esc(it.text);
+      return '<div class="ck-row"><span class="n">' + (i + 1) + '</span><span class="ck-name">' + name + '</span></div>';
+    }).join('')
+  : '<div class="ck-row"><span class="ck-name">Nothing left to do</span></div>';
+ck.asOf(function (a) { document.getElementById('as-of').textContent = a.label; }, document.getElementById('app'));
+</script>
