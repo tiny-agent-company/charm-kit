@@ -74,6 +74,26 @@ mcpStore({ url: 'https://agent.example.com/mcp', read: 'get_cart', act: { add: '
 
 `apiStore` reads with GET and the args in the query, and sends a change as one POST of `{ action, args }`. `mcpStore` calls the tool `read` names, and the tool `act` names for each change. Either takes `toState(answer, args)` when the answer is not already `ck.glance/1`. Both need an https address, except on this computer. Stores speak an API or MCP only: a database sits behind your own API. The glance shows when its data was read with `ck.asOf`. See [the glance servers plan](glance-servers-plan.md).
 
+### An agent as the store
+
+The kit has no store for Claude, Codex or Gemini on its own. An agent keeps a glance's data the way any service does, behind an MCP server or an HTTP API that you run, and `mcpStore` or `apiStore` reads it there:
+
+```js
+// An agent that keeps a reading list behind its own MCP server, with get_list and update_list tools.
+mcpStore({
+  url: 'https://reading-agent.example.com/mcp',
+  headers: { authorization: 'Bearer ' + process.env.READING_AGENT_KEY },
+  read: 'get_list',
+  act: 'update_list',
+  toState: (list) => ({ version: list.revision, asOf: list.updated_at, ttl: 600, data: { books: list.books } }),
+});
+```
+
+- The agent owns the data, and the glance shows what it last wrote. `asOf` is when the agent read or wrote it, never when the glance was drawn.
+- A change the person says goes to the agent's own tool, and the agent decides what it means. The glance draws what comes back.
+- Keys come from the environment through `headers`. The kit stores none, and no key reaches the Charm.
+- Muse waits on the glance tools. A model call that takes many seconds belongs in the agent's own time, so read tools answer from what the agent already keeps.
+
 ### A glance server you can run
 
 `examples/glances/server.mjs` serves an errands list kept in a file. Run it with `node examples/glances/server.mjs`, put it behind HTTPS, and run `charm-kit connect` with its address. Muse then shows the list on the Charm, and "add stamps" or "2 is done" reaches `glance_act` and comes back as the next glance:
