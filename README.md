@@ -122,7 +122,6 @@ Writing a server's widgets is work for your computer and a coding agent, such as
 | [The screen](docs/screen.md) | The Charm's 233 px screen, the 225 px widget box, the notch, the corners, touch and type |
 | [Components](docs/components.md) | Every component, the examples to copy, the field colors and the gallery |
 | [Widgets from an MCP server](docs/mcp-servers.md) | Glances with a store behind them, slots, `template`, `bundle`, and testing a whole conversation with `flow` |
-| [Voice install plan](docs/voice-install-plan.md) | For later: set up the kit by saying "Set up Charm Kit by Agentcard" to the Charm |
 | [Glance servers plan](docs/glance-servers-plan.md) | Why glances come from a connector, the layers, `ck.glance/1`, and what a run on a Charm showed |
 | [Build on your computer](docs/build-on-your-computer.md) | Install, your first widget, the Charm's emulator, working with a coding agent, and every command |
 
