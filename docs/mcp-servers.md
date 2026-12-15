@@ -62,7 +62,17 @@ const tools = glanceTools(folder('widgets'), {
 - `glance_read` returns the data alone.
 - `glance_act` applies a change, such as when the person says "add the filters", and returns the changed glance.
 
-A store is anything with `read(args)`, and `act(action, args)` when the glance takes changes. Each returns `{ version, asOf, ttl, data }`, the `ck.glance/1` shape in `lib/glance.mjs`, and a store that returns anything else never reaches the Charm. `fileStore` is for local work and tests; a real glance reads your own MCP server or API. The glance shows when its data was read with `ck.asOf`. See [the glance servers plan](glance-servers-plan.md).
+A store is anything with `read(args)`, and `act(action, args)` when the glance takes changes. Each returns `{ version, asOf, ttl, data }`, the `ck.glance/1` shape in `lib/glance.mjs`, and a store that returns anything else never reaches the Charm. `fileStore` is for local work and tests. A real glance reads your own API or another MCP server, such as one in front of Claude, Codex or Gemini:
+
+```js
+import { apiStore } from 'charm-kit/lib/stores/api.mjs';
+import { mcpStore } from 'charm-kit/lib/stores/mcp.mjs';
+
+apiStore({ url: 'https://api.example.com/cart', headers: { authorization: 'Bearer ' + process.env.CART_KEY } });
+mcpStore({ url: 'https://agent.example.com/mcp', read: 'get_cart', act: { add: 'add_item' } });
+```
+
+`apiStore` reads with GET and the args in the query, and sends a change as one POST of `{ action, args }`. `mcpStore` calls the tool `read` names, and the tool `act` names for each change. Either takes `toState(answer, args)` when the answer is not already `ck.glance/1`. Both need an https address, except on this computer. Stores speak an API or MCP only: a database sits behind your own API. The glance shows when its data was read with `ck.asOf`. See [the glance servers plan](glance-servers-plan.md).
 
 ## Test a whole conversation
 
