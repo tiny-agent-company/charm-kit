@@ -1,0 +1,4 @@
+{
+  "today": { "items": [{ "text": "Post office", "done": true }, { "text": "Pick up the dry cleaning", "done": false }, { "text": "Stamps", "done": false }], "ckGlance": { "version": 2, "asOf": "2026-12-15T22:42:00Z", "ttl": 300 }, "at": "2026-12-15T22:44:00Z" },
+  "old": { "items": [{ "text": "Post office", "done": true }, { "text": "Pick up the dry cleaning", "done": false }, { "text": "Stamps", "done": false }], "ckGlance": { "version": 2, "asOf": "2026-12-15T22:42:00Z", "ttl": 300 }, "at": "2026-12-15T23:10:00Z" }
+}

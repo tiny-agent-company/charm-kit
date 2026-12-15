@@ -74,6 +74,16 @@ mcpStore({ url: 'https://agent.example.com/mcp', read: 'get_cart', act: { add: '
 
 `apiStore` reads with GET and the args in the query, and sends a change as one POST of `{ action, args }`. `mcpStore` calls the tool `read` names, and the tool `act` names for each change. Either takes `toState(answer, args)` when the answer is not already `ck.glance/1`. Both need an https address, except on this computer. Stores speak an API or MCP only: a database sits behind your own API. The glance shows when its data was read with `ck.asOf`. See [the glance servers plan](glance-servers-plan.md).
 
+### A glance server you can run
+
+`examples/glances/server.mjs` serves an errands list kept in a file. Run it with `node examples/glances/server.mjs`, put it behind HTTPS, and run `charm-kit connect` with its address. Muse then shows the list on the Charm, and "add stamps" or "2 is done" reaches `glance_act` and comes back as the next glance:
+
+| Fresh | Past its ttl |
+|---|---|
+| ![The errands glance, as of 2:42 PM](../gallery/glance-errands.png) | ![The same glance dimmed, old: as of 2:42 PM](../gallery/glance-errands-old.png) |
+
+Its changes are plain functions of the list, so swapping `fileStore` for `apiStore` or `mcpStore` keeps the widget and the tools as they are. When a store keeps a change but the glance then fails to draw, `glance_act` says the change was kept and gives its version, so Muse doesn't make it twice.
+
 ## Test a whole conversation
 
 A real conversation is more than one widget. The person taps a few things, says something to Muse, and your agent shows the next widget, seeded from what the last one saved. A flow file plays that out on your computer, with no phone and no agent:

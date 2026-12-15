@@ -4,6 +4,9 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- `examples/glances/server.mjs` is a glance server you can run: an errands list in a file, shown with its as-of time and changed by voice through `glance_act`.
+- `glance_act` says a change was kept, with its version, when the store kept it but the glance failed to draw, so the change isn't made twice.
+
 - A glance's store can be your own HTTP API (`apiStore`) or another MCP server (`mcpStore`), such as one in front of Claude, Codex or Gemini. Each turns its answer into `ck.glance/1`, needs an https address off this computer, and leaves keys to the server that runs it.
 
 - A server serves glances with a store behind them: `glanceTools` in `lib/glance-tools.mjs` gives `show_glance`, `glance_read` and `glance_act`, and `fileStore` keeps a glance's data in a JSON file for local work. A store returns `ck.glance/1`, so the glance draws the same whatever holds its data.
