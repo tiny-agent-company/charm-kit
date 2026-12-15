@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- A glance's data has one shape whatever store holds it, `ck.glance/1`: `{ version, asOf, ttl, data }`, checked by `lib/glance.mjs`. `ck.asOf(fn)` reads when a glance's data was read, labels it "As of 10:02", and dims the glance once its `ttl` has passed, so old data never reads as current.
+
 - The README and the deliver-to-muse skill say the Charm shows one Muse thread at a time, picked on its own THREADS screen, and that a widget reaches the Charm only in that thread. They said the Charm shows the main chat; a Charm left on a side chat showed none of the widgets sent to the main chat. They also say a share from `charm-kit phone show` always lands in the main chat, a tap on the Charm stays in the thread it was made in, and a reminder lands in the thread it was set from without waking the Charm.
 
 - Four clock faces, each its own example on ink: `clock-digits.html`, the default, `clock-blocks.html`, `clock-ring.html` and `clock-dial.html`. The day runs midnight to midnight. Each reads the device's time through `ck.clockTime(date, timeZone)`, or a city's time when the seed names one, and a time zone the device does not know falls back to its own. The show skill's faces table picks one by the ask.

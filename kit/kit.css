@@ -144,6 +144,7 @@
 
 /* An older widget of the same list */
 .ck.ck-stale{opacity:.5;pointer-events:none}
+.ck.ck-old{opacity:.6}
 .ck-banner{font-size:13px;color:var(--ck-muted);text-align:center}
 .ck:not(.ck-stale) .ck-banner{display:none}
 
