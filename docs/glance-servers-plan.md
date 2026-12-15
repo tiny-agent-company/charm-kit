@@ -68,7 +68,7 @@ Stores are for agents, so an adapter speaks MCP or an HTTP API. There is no dire
 |---|---|
 | Your own MCP | Tools on another MCP server |
 | Your own API | HTTP calls you name in a small config |
-| Claude, Codex, Gemini | Each provider's API, holding state the agent keeps |
+| Claude, Codex, Gemini | The agent's own MCP server or API, through the two adapters above |
 | A file | Local development and tests only |
 | A Muse space | Wired from Muse's side, not inside the connector: Muse reads the space's state action and passes it as the seed. A space is the one store where a tap on the Charm saves directly. |
 
@@ -84,8 +84,8 @@ Each step is its own pull request, and each shows the result on the Charm.
 2. **`ck.glance/1` and `ck.asOf`.** The contract, the freshness helper, and a test that a stale glance dims.
 3. **The server library.** `show_glance`, `glance_read` and `glance_act` on top of `widget-tools`, with the file adapter.
 4. **The API and MCP adapters.**
-5. **OpenCommerce's cart glance**, in OpenCommerce's repo, as the worked example.
-6. **The agent adapters** for Claude, Codex and Gemini.
-7. **The Muse space adapter**, as instructions in the deliver-to-muse skill.
+5. **A worked example in the kit**: an errands glance server, with no product behind it. OpenCommerce's cart glance comes later, in its own repo.
+6. **Agents as stores**, as docs: Claude, Codex or Gemini keep a glance's data behind an MCP server or API, and `mcpStore` or `apiStore` reads it. No store per provider.
+7. **A Muse space as a store**, as instructions in the deliver-to-muse skill: Muse reads the space's state action and seeds the glance with it.
 
-**Done when:** a cart glance served by OpenCommerce's connector shows on the Charm with its as-of time, and a spoken change to the cart comes back through `glance_act` and shows in the next glance.
+**Done when:** a glance served by a connector shows on the Charm with its as-of time, and a spoken change comes back through `glance_act` and shows in the next glance.

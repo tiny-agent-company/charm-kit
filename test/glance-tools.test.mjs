@@ -59,3 +59,10 @@ test('an unknown glance names the ones the server shows', async () => {
   const { run } = server();
   await assert.rejects(run('show_glance', { name: 'orders' }), /No glance named orders\. This server shows: cart/);
 });
+
+test('a change kept by the store but not drawn says it was kept, so it is not made twice', async () => {
+  const { dir, run } = server();
+  writeFileSync(join(dir, 'cart.html'), '<!-- charm-kit -->\n<div class="ck" id="app"></div>\n');
+  await assert.rejects(run('glance_act', { name: 'cart', action: 'add', args: { item: 'filters' } }), /The change was kept \(version 1\), but the glance could not be drawn, so do not make it again/);
+  assert.equal(JSON.parse(readFileSync(join(dir, 'cart.json'), 'utf8')).version, 1);
+});
