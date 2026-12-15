@@ -1,5 +1,5 @@
 <!-- charm-kit -->
-<!-- Sky (T3.5): the sky as it is now, drawn from the clock and the day's sunrise and sunset: its color, the sun or moon on its arc, clouds and rain from the weather, stars at night. Rain, snow, fog, clouds and storms fill the sky for the hour shown. Turn a finger round the face to look ahead through the hours Muse read, clockwise from now at the top; let go and it comes back to now. -->
+<!-- Sky (T3.5): the sky as it is now, drawn from the clock and the day's sunrise and sunset: its color, the sun or moon on its arc, clouds and rain from the weather, stars at night. Rain, snow, fog, clouds and storms fill the sky for the hour shown. Turn a finger round the face to look ahead through the hours Muse read: the knob starts at the time now on a 12-hour clock, one turn looks 12 hours ahead and a second turn, drawn as an inner trail, the 12 after that. Let go and it comes back to now. -->
 <div class="ck ck-field ck-ink" id="app"></div>
 <style>
 #app{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -50,11 +50,11 @@
 .dialing .air{opacity:.85}
 .ring{position:absolute;inset:0;pointer-events:none}
 .ring .track{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:.16;transition:opacity .35s}
-.ring .arc{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .35s}
+.ring .arc,.ring .arc2{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .35s}
 .ring .knob{fill:var(--ck-paper);opacity:0;transition:opacity .5s,r .25s;transform-box:view-box;will-change:transform}
 .dialing .ring .track{opacity:.45}
-.turning .ring .arc{opacity:.35}
-.dialing .ring .arc{opacity:.6}
+.turning .ring .arc,.turning .ring .arc2{opacity:.35}
+.dialing .ring .arc,.dialing .ring .arc2{opacity:.6}
 .turning .ring .knob{opacity:.6}
 .dialing .ring .knob{opacity:1;r:5.5px}
 </style>
@@ -109,7 +109,7 @@ function snowFlake(g, px, py, lean, seed) {
 
 /* Built once; turning the dial only repaints the sky, the sun or moon, the clouds and the words. */
 var big, band, body, layers, label, cue, starsEl, ring, arc, knob;
-var CX = 0, CY = 0, R = 0, LEN = 0;
+var CX = 0, CY = 0, R = 0, LEN = 0, R2 = 0, LEN2 = 0, TURN = 720, arc2;
 function build() {
   if (w.none) { app.innerHTML = ck.needs('the weather here'); return false; }
   /* The stars sit still in three groups, and each group twinkles as one, so the night sky moves three layers, not twenty. */
@@ -143,17 +143,18 @@ function build() {
   band = app.querySelector('.band'); body = app.querySelector('.body');
   layers = {}; ['dim', 'clouds', 'more', 'fog', 'rain', 'snow', 'flash'].forEach(function (k) { layers[k] = app.querySelector('.' + k); });
   starsEl = app.querySelector('.stars'); label = app.querySelector('.ck-sticker'); cue = app.querySelector('.air span'); big = app.querySelector('.air b');
-  ring = app.querySelector('.ring'); arc = app.querySelector('.arc'); knob = app.querySelector('.knob');
+  ring = app.querySelector('.ring'); arc = app.querySelector('.arc'); arc2 = app.querySelector('.arc2'); knob = app.querySelector('.knob');
   return true;
 }
-/* The ring is a 24-hour clock, midnight at the top: the knob rests at the time now, and every hour Muse read sits at its own place. */
+/* The ring is a 12-hour clock, 12 at the top: the knob rests at the time now, as a clock's hour hand does. The first turn's trail
+   runs round the ring, and the second turn's runs inside it, so the hours after the first twelve never sit on top of them. */
 function ringSvg() {
   if (w.hours.length < 2) { return ''; }
   var W = app.clientWidth || 233, H = app.clientHeight || 233;
-  CX = W / 2; CY = H / 2; R = Math.min(CX, CY) - 33; LEN = 2 * Math.PI * R;
+  CX = W / 2; CY = H / 2; R = Math.min(CX, CY) - 33; LEN = 2 * Math.PI * R; R2 = R - 7; LEN2 = 2 * Math.PI * R2;
   var dot = (LEN / 72).toFixed(2);
   return '<svg class="ring" viewBox="0 0 ' + W + ' ' + H + '"><circle class="track" cx="' + CX + '" cy="' + CY + '" r="' + R + '" stroke-dasharray="0 ' + dot + '"/>' +
-    '<circle class="arc" cx="' + CX + '" cy="' + CY + '" r="' + R + '"/><circle class="knob" r="4" cx="' + CX + '" cy="' + (CY - R) + '" style="transform-origin:' + CX + 'px ' + CY + 'px"/></svg>';
+    '<circle class="arc" cx="' + CX + '" cy="' + CY + '" r="' + R + '"/><circle class="arc2" cx="' + CX + '" cy="' + CY + '" r="' + R2 + '"/><circle class="knob" r="4" cx="' + CX + '" cy="' + (CY - R) + '" style="transform-origin:' + CX + 'px ' + CY + 'px"/></svg>';
 }
 
 function nowMin() { var d = ck.now(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; }
@@ -168,6 +169,11 @@ function offsets() {
     prev = m; out.push(acc);
   });
   return out;
+}
+/* An hour that falls on a later day says which: "2 am tomorrow", or the weekday after that. */
+function dayOf(a) {
+  var d = Math.floor((nowMin() + (a || 0)) / 1440);
+  return d <= 0 ? '' : d === 1 ? ' tomorrow' : ' ' + new Date(ck.now().getTime() + a * 60000).toLocaleDateString('en-US', { weekday: 'short' });
 }
 function ahead(h) { return offsets()[w.hours.indexOf(h)]; }
 function lastAhead() { return Math.max.apply(null, offsets().map(function (a) { return a == null ? 0 : a; }).concat([0])); }
@@ -223,18 +229,22 @@ function paint() {
   if (clear !== was.clear) { was.clear = clear; starsEl.style.opacity = clear ? '1' : '0'; starsEl.classList.toggle('off', !clear); }
   if (i !== picked) { if (down) { ck.buzz(4); } picked = i; }
   var temp = h ? h.temp : w.now.temp, rain = h ? h.rain : null;
-  var words = (h ? h.at : 'Now') + '|' + [h ? h.sky : w.now.sky, rain != null ? rain + '% rain' : ''].filter(Boolean).join(', ') + '|' + temps(temp);
+  var words = (h ? h.at + dayOf(ahead(h)) : 'Now') + '|' + [h ? h.sky : w.now.sky, rain != null ? rain + '% rain' : ''].filter(Boolean).join(', ') + '|' + temps(temp);
   if (words !== was.words) { was.words = words; var p = words.split('|'); label.textContent = p[0]; cue.textContent = p[1]; big.innerHTML = p[2]; }
   if (knob) {
-    var g0 = nowMin() / 1440 * 360, g = g0 + off / 1440 * 360;
+    var g0 = nowMin() % TURN / TURN * 360, g = g0 + off / TURN * 360, lap = off >= TURN ? 1 : 0, turn = 'rotate(' + (g0 - 90).toFixed(2) + ' ' + CX + ' ' + CY + ')';
     knob.style.transform = 'rotate(' + g.toFixed(2) + 'deg)';
-    arc.setAttribute('stroke-dasharray', (off / 1440 * LEN).toFixed(1) + ' ' + LEN.toFixed(1));
-    arc.setAttribute('transform', 'rotate(' + (g0 - 90).toFixed(2) + ' ' + CX + ' ' + CY + ')');
+    arc.setAttribute('stroke-dasharray', (Math.min(off, TURN) / TURN * LEN).toFixed(1) + ' ' + LEN.toFixed(1));
+    arc.setAttribute('transform', turn);
+    arc2.setAttribute('stroke-dasharray', (Math.max(0, off - TURN) / TURN * LEN2).toFixed(1) + ' ' + LEN2.toFixed(1));
+    arc2.setAttribute('transform', turn);
+    /* Into the second turn the knob steps in onto the inner trail, with a firmer buzz, so a finger feels the lap. */
+    if (lap !== was.lap) { if (down && was.lap != null) { ck.buzz(lap ? 18 : 10); } was.lap = lap; knob.setAttribute('cy', CY - (lap ? R2 : R)); }
   }
 }
 
 /* The dial turns like a real one: a touch anywhere picks it up where the knob is, and turning round the middle moves the knob
-   by the same angle, a full turn for 24 hours. It stops at now and at the last hour Muse read. The sky follows minute by minute,
+   by the same angle, a full turn for 12 hours. It stops at now and at the last hour Muse read. The sky follows minute by minute,
    the words snap to the nearest hour. */
 var down = false, spin = 0, hide = 0, lastA = 0, acc = 0;
 var rect = null;
@@ -260,11 +270,11 @@ function follow(e) {
     var a = angle(e), d = ((a - lastA + 540) % 360) - 180;
     lastA = a;
     if (!nearMiddle(e)) { acc += d; }
-    want = off0 + acc / 360 * 1440;
+    want = off0 + acc / 360 * TURN;
   }
   want = Math.max(0, Math.min(last, want));
   /* At a stop the turn past it is dropped, so turning back moves the knob at once. */
-  if (!sideways) { acc = (want - off0) / 1440 * 360; }
+  if (!sideways) { acc = (want - off0) / TURN * 360; }
   if (!frame) {
     /* A web view that holds frames back still draws: a short timer stands in for the frame. */
     var go = function () { cancelAnimationFrame(frame); clearTimeout(tm); frame = 0; if (want != null) { off = want; want = null; paint(); } };
