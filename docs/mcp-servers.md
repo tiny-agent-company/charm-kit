@@ -44,6 +44,26 @@ return { products, widget: { html: fill({ title: 'Pour-over coffee', products })
 
 `fill` escapes every value and turns it into the plain ASCII Muse accepts, so the result is the same as `build` makes from that data. Your skill then says one thing: pass `widget.html` to `widget.create_html_widget` as it is. Commit the module and add `charm-kit bundle product-list.html --out server/product-list.widget.mjs --check` to your tests, so a stale copy fails them.
 
+## Glances with a store behind them
+
+A glance whose data lives somewhere else, such as a cart, an order or a balance, gets three tools from `glanceTools`:
+
+```js
+import { folder } from 'charm-kit/lib/widgets.mjs';
+import { glanceTools } from 'charm-kit/lib/glance-tools.mjs';
+import { fileStore } from 'charm-kit/lib/stores/file.mjs';
+
+const tools = glanceTools(folder('widgets'), {
+  cart: { widget: 'cart', description: 'The cart', store: fileStore('cart.json', { ttl: 300, actions: { add: (d, a) => ({ items: [...d.items, a.item] }) } }) },
+});
+```
+
+- `show_glance` reads the store and returns the glance for `widget.create_html_widget`.
+- `glance_read` returns the data alone.
+- `glance_act` applies a change, such as when the person says "add the filters", and returns the changed glance.
+
+A store is anything with `read(args)`, and `act(action, args)` when the glance takes changes. Each returns `{ version, asOf, ttl, data }`, the `ck.glance/1` shape in `lib/glance.mjs`, and a store that returns anything else never reaches the Charm. `fileStore` is for local work and tests; a real glance reads your own MCP server or API. The glance shows when its data was read with `ck.asOf`. See [the glance servers plan](glance-servers-plan.md).
+
 ## Test a whole conversation
 
 A real conversation is more than one widget. The person taps a few things, says something to Muse, and your agent shows the next widget, seeded from what the last one saved. A flow file plays that out on your computer, with no phone and no agent:

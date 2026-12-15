@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- A server serves glances with a store behind them: `glanceTools` in `lib/glance-tools.mjs` gives `show_glance`, `glance_read` and `glance_act`, and `fileStore` keeps a glance's data in a JSON file for local work. A store returns `ck.glance/1`, so the glance draws the same whatever holds its data.
+
 - A glance's data has one shape whatever store holds it, `ck.glance/1`: `{ version, asOf, ttl, data }`, checked by `lib/glance.mjs`. `ck.asOf(fn)` reads when a glance's data was read, labels it "As of 10:02", and dims the glance once its `ttl` has passed, so old data never reads as current.
 
 - The README and the deliver-to-muse skill say the Charm shows one Muse thread at a time, picked on its own THREADS screen, and that a widget reaches the Charm only in that thread. They said the Charm shows the main chat; a Charm left on a side chat showed none of the widgets sent to the main chat. They also say a share from `charm-kit phone show` always lands in the main chat, a tap on the Charm stays in the thread it was made in, and a reminder lands in the thread it was set from without waking the Charm.
