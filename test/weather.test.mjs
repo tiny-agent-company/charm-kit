@@ -92,13 +92,26 @@ test('a touch on the sky dial picks it up where the knob is, and moves nothing',
   assert.equal(turned(DAY, [[0.5, 0.9], 'down', [0.5, 0.9]]), 'Now');
 });
 
-test('a quarter turn clockwise looks six hours ahead, wherever the finger starts', { skip: noChrome }, () => {
-  const quarter = (from) => [from, 'down'].concat([0.2, 0.4, 0.6, 0.8, 1].map((k) => {
-    const a = Math.atan2(from[0] - 0.5, 0.5 - from[1]) + k * Math.PI / 2;
-    return [0.5 + 0.4 * Math.sin(a), 0.5 - 0.4 * Math.cos(a)];
-  }));
-  assert.equal(turned(DAY, quarter([0.5, 0.1])), '2 am');
-  assert.equal(turned(DAY, quarter([0.1, 0.5])), '2 am');
+/* A finger that starts at `from` and turns clockwise round the middle through `quarters` quarter turns. */
+const turn = (from, quarters) => [from, 'down'].concat(Array.from({ length: quarters * 5 }, (_, i) => {
+  const a = Math.atan2(from[0] - 0.5, 0.5 - from[1]) + (i + 1) / 5 * Math.PI / 2;
+  return [0.5 + 0.4 * Math.sin(a), 0.5 - 0.4 * Math.cos(a)];
+}));
+
+test('a quarter turn clockwise looks three hours ahead, wherever the finger starts', { skip: noChrome }, () => {
+  assert.equal(turned(DAY, turn([0.5, 0.1], 1)), '11 pm');
+  assert.equal(turned(DAY, turn([0.1, 0.5], 1)), '11 pm');
+});
+
+test('a full turn looks twelve hours ahead and names the next day', { skip: noChrome }, () => {
+  assert.equal(turned(DAY, turn([0.5, 0.1], 4)), '8 am tomorrow');
+});
+
+test('a second turn draws its trail inside the ring and stops at the last hour Muse read', { skip: noChrome }, () => {
+  const inner = 'app.querySelector(".arc2").getAttribute("stroke-dasharray").split(" ")[0]';
+  assert.equal(turned(DAY, turn([0.5, 0.1], 3), inner), '0.0', 'no inner trail inside the first turn');
+  assert.ok(+turned(DAY, turn([0.5, 0.1], 6), inner) > 0, 'an inner trail on the second turn');
+  assert.equal(turned(DAY, turn([0.5, 0.1], 10)), '7 pm tomorrow');
 });
 
 test('turning the sky dial back from now stays at now', { skip: noChrome }, () => {
