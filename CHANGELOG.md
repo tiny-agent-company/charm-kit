@@ -4,38 +4,28 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+## 0.8.0
+
 - `charm-kit connect` writes the Muse message for glance servers too (`show_glance`, then `glance_act` for each spoken change), says the key goes in Muse's own form when Muse asks for it, and prints the key for that form.
 - The README describes serving glances from your MCP server, and the plan records the run on a Charm.
-
 - The deliver-to-muse skill tells Muse how to show a glance from a connector (`show_glance`, then `glance_act` for each spoken change), and from a Muse space, through an action that returns the space's data as `ck.glance/1`.
-
 - `docs/mcp-servers.md` shows an agent, such as Claude, Codex or Gemini, as a glance's store through `mcpStore` or `apiStore`. The kit adds no store per provider.
-
 - `examples/glances/server.mjs` is a glance server you can run: an errands list in a file, shown with its as-of time and changed by voice through `glance_act`.
 - `glance_act` says a change was kept, with its version, when the store kept it but the glance failed to draw, so the change isn't made twice.
-
 - A glance's store can be your own HTTP API (`apiStore`) or another MCP server (`mcpStore`), such as one in front of Claude, Codex or Gemini. Each turns its answer into `ck.glance/1`, needs an https address off this computer, and leaves keys to the server that runs it.
-
 - A server serves glances with a store behind them: `glanceTools` in `lib/glance-tools.mjs` gives `show_glance`, `glance_read` and `glance_act`, and `fileStore` keeps a glance's data in a JSON file for local work. A store returns `ck.glance/1`, so the glance draws the same whatever holds its data.
-
 - A glance's data has one shape whatever store holds it, `ck.glance/1`: `{ version, asOf, ttl, data }`, checked by `lib/glance.mjs`. `ck.asOf(fn)` reads when a glance's data was read, labels it "As of 10:02", and dims the glance once its `ttl` has passed, so old data never reads as current.
-
 - The README and the deliver-to-muse skill say the Charm shows one Muse thread at a time, picked on its own THREADS screen, and that a widget reaches the Charm only in that thread. They said the Charm shows the main chat; a Charm left on a side chat showed none of the widgets sent to the main chat. They also say a share from `charm-kit phone show` always lands in the main chat, a tap on the Charm stays in the thread it was made in, and a reminder lands in the thread it was set from without waking the Charm.
-
 - Four clock faces, each its own example on ink: `clock-digits.html`, the default, `clock-blocks.html`, `clock-ring.html` and `clock-dial.html`. The day runs midnight to midnight. Each reads the device's time through `ck.clockTime(date, timeZone)`, or a city's time when the seed names one, and a time zone the device does not know falls back to its own. The show skill's faces table picks one by the ask.
 - The ring clock turns like the sky dial: a touch picks the rider up where it is and moves nothing, and turning round the face moves it by the same angle, a quarter turn for six hours. In a phone's chat the drag stays on the face, and if a chat still takes it, the rider follows sideways moves.
-
 - Six weather faces, each its own example on ink: `weather-now.html`, the default, `weather-rain.html`, `weather-week.html`, `weather-answer.html`, `weather-wind.html` and `weather-sky.html`. They read one shape through `ck.weather(seed)`, so Muse fills any of them from one read, and each hides what the source did not give: Muse's own weather has hours but not minutes, no gusts, and often two days, not five.
 - The sky face draws the weather into the sky: rain, snow, fog, sailing clouds and a storm's flash, with stars that twinkle on clear nights. It turns as a 24-hour dial, midnight at the top and the knob at the time now. A touch anywhere picks the dial up where the knob is, and turning round the middle moves it by the same angle, from now to the last hour Muse read; let go and it unwinds back to now, the sky running back through the hours and the sun or moon setting behind the horizon. Hours already past drop off the dial. The knob shows only while the dial is in use, and the faint dotted ring stays as the hint. In a phone's chat the dial keeps the drag from the chat's scrolling; if a chat still takes it, the dial turns with sideways moves. The temperature and the sky in words sit faint above the horizon, under the sun's arc, with the hour's sticker centred in the black below; a tap switches the temperature between F and C. The moon is drawn at its phase for the night shown. Clouds are soft and grey with the weather, the sky greys for rain, storms and snow, and fog rolls in as a textured bank low on the horizon.
 - `ck.needs(what)` is the one line a widget shows when Muse has no source for it: what is missing, and to add a connector that has it. It names no connector. Every weather face shows it when Muse leaves it unfilled.
 - `ck.skyArt(kind)` draws an inked sky, and `ck.skyKind(words)` reads a source's words, such as "Light rain", as a kind of sky.
 - AGENTS.md rule 7 reads Muse's own tools first, then a connector the person added, and says what has no source with `ck.needs`. The show skill gains "Faces": which weather face an ask picks, and the default.
-
 - Ink, a new look: `class="ck ck-field ck-ink"` is true black, with a big number edged in ink on an orange plate. `ck-sticker` sets a word on paper, edged in ink, a little askew; `ck-piece` and `ck-plated` edge a shape in ink and set it on a plate; `ck-pop` with `ck.pop(el)` makes a piece spring and buzz when touched. `examples/glance.html` takes `field: 'ink'`.
 - AGENTS.md rule 8 asks for one of the kit's looks, ink or a color field, where it asked for a color field. `check` takes ink as a look.
-
 - The Charm's screen takes the shape set on a device with `examples/calibrate.html`: a superellipse with exponent 4.5, up from 4, and a notch 55 px wide, up from 54, with the box 0 px in. A field's outline, the preview's frame, the emulator, the edge and notch warnings in `shot`, and the gallery all use it, and `calibrate` starts from it.
-
 - Every widget is held to the Charm's square: as tall as it is wide and never taller than 225 px, on the Charm, the phone and the computer. A taller widget scrolls inside the square instead of stretching Muse's frame, and its bottom edge fades, or a field's shades, while there is more below. The preview and the gallery scroll the same square.
 
 ## 0.7.1
