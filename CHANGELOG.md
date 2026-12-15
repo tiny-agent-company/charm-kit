@@ -4,6 +4,9 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- Faces redraw less: the kit's field glow (`ck-drift`, `ck-breathe`) and the sky face's clouds, fog, stars, rain and snow move in small steps instead of sixty times a second, and the sky's rain and snow are two sheets each instead of forty drops. At rest in fog the sky costs 10 ms of drawing a second where it cost 67, the timer 47 where it cost 121.
+- `lib/smooth.mjs` measures what a widget costs to draw, at rest and while a finger turns it, from Chrome's own trace, and a test keeps the sky within its budget.
+
 ## 0.8.0
 
 - `charm-kit connect` writes the Muse message for glance servers too (`show_glance`, then `glance_act` for each spoken change), says the key goes in Muse's own form when Muse asks for it, and prints the key for that form.
