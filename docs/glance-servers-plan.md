@@ -86,6 +86,6 @@ Each step is its own pull request, and each shows the result on the Charm.
 4. **The API and MCP adapters.**
 5. **A worked example in the kit**: an errands glance server, with no product behind it. OpenCommerce's cart glance comes later, in its own repo.
 6. **Agents as stores**, as docs: Claude, Codex or Gemini keep a glance's data behind an MCP server or API, and `mcpStore` or `apiStore` reads it. No store per provider.
-7. **The Muse space adapter**, as instructions in the deliver-to-muse skill.
+7. **A Muse space as a store**, as instructions in the deliver-to-muse skill: Muse reads the space's state action and seeds the glance with it.
 
 **Done when:** a glance served by a connector shows on the Charm with its as-of time, and a spoken change comes back through `glance_act` and shows in the next glance.
