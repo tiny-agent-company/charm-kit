@@ -4,6 +4,9 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- `charm-kit connect` writes the Muse message for glance servers too (`show_glance`, then `glance_act` for each spoken change), says the key goes in Muse's own form when Muse asks for it, and prints the key for that form.
+- The README describes serving glances from your MCP server, and the plan records the run on a Charm.
+
 - The deliver-to-muse skill tells Muse how to show a glance from a connector (`show_glance`, then `glance_act` for each spoken change), and from a Muse space, through an action that returns the space's data as `ck.glance/1`.
 
 - `docs/mcp-servers.md` shows an agent, such as Claude, Codex or Gemini, as a glance's store through `mcpStore` or `apiStore`. The kit adds no store per provider.

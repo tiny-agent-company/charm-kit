@@ -51,6 +51,11 @@ A glance whose data lives somewhere else reaches the Charm the same way as any w
 
 > To show my errands, call show_glance with name errands and render what it returns exactly as written. When I change the list, such as "add stamps" or "2 is done", call glance_act with that change and render what it returns. If glance_act says the change was kept, don't make it again.
 
+`charm-kit connect URL` prints that message for any server built with the kit, widgets and glances alike. Two things the person sees the first time (seen 2026-12-15):
+
+- Muse keeps a custom server's key in its own form, not in the address. When it shows the form, paste the key `connect` printed.
+- Muse asks the person to approve each call to a custom server, with "Allow for this task" or "Always allow this site". Until they pick always, a glance changed by voice on the Charm waits for a tap on the phone.
+
 Each glance ends on "As of" and the time its data was read, and dims once that is older than the server's ttl. A glance on the Charm never fetches anything itself, so a fresh one comes only from the next call.
 
 **From a Muse space.** A space is an app Muse runs on its own servers, with storage of its own. It can be a glance's store, wired from Muse's side, since a space can't call your connector: a space takes only connectors from Muse's own list, never a custom one.

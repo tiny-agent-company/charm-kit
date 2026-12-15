@@ -2,7 +2,7 @@
 
 Charm Kit builds MCP connectors that serve glances. A glance is a widget Muse shows on the Charm and in the Muse app, static or with live data. The connector holds or fetches the data, fills a glance checked by the kit, and returns it finished. Muse passes it to the Charm in a chat turn.
 
-This plan sets out the layers, the one contract they share, and what is built and what is new. It extends [Stage 3 and Stage 5 of the design plan](design-plan.md): a tool returns data and the kit draws it, and a tap becomes a tool call.
+This plan sets out the layers and the one contract they share. All seven steps below are built, and a glance served this way ran on a Charm on 2026-12-15. It extends [Stage 3 and Stage 5 of the design plan](design-plan.md): a tool returns data and the kit draws it, and a tap becomes a tool call.
 
 ## Why connectors, measured on a Charm
 
@@ -33,10 +33,10 @@ Muse can change any of this. Each layer below keeps one part of it, so a change 
 | Layer | What it is | Today |
 |---|---|---|
 | Glance | The HTML kit: components, `charm-kit build`, the screen, haptics | Built |
-| Server library | Adds glance tools to any MCP server, fills and checks a glance, returns it ready for `widget.create_html_widget` | Partly built: `lib/mcp.mjs`, `lib/widget-tools.mjs` (`list_widgets`, `show_widget` with seeds and states), `charm-kit bundle`, `serve`, `connect` |
-| State contract | `ck.glance/1`, below | New |
-| Store adapters | Where a glance's data lives: MCP or API only | New |
-| Muse instructions | Which tool to call, which thread a glance lands in | Built: the deliver-to-muse skill, extended |
+| Server library | Adds glance tools to any MCP server, fills and checks a glance, returns it ready for `widget.create_html_widget` | Built: `lib/glance-tools.mjs` on top of `lib/widget-tools.mjs` |
+| State contract | `ck.glance/1`, below | Built: `lib/glance.mjs` and `ck.asOf` |
+| Store adapters | Where a glance's data lives: MCP or API only | Built: `lib/stores/` (file, API, MCP) |
+| Muse instructions | Which tool to call, which thread a glance lands in | Built: the deliver-to-muse skill |
 
 ## The contract: `ck.glance/1`
 
@@ -47,7 +47,7 @@ Every store answers in one shape:
 ```
 
 - `version` rises with every change, so an older glance can tell it is stale.
-- `asOf` is when the data was read. `ttl` is how many seconds it stays fresh. A glance shows its as-of time and dims once `asOf + ttl` has passed, through a new `ck.asOf` helper.
+- `asOf` is when the data was read. `ttl` is how many seconds it stays fresh. A glance shows its as-of time and dims once `asOf + ttl` has passed, through `ck.asOf`.
 - `data` is whatever the glance draws. A glance reads it as its seed, as it reads `CK_SEED` today.
 
 ## The tools a connector serves
@@ -72,9 +72,9 @@ Stores are for agents, so an adapter speaks MCP or an HTTP API. There is no dire
 | A file | Local development and tests only |
 | A Muse space | Wired from Muse's side, not inside the connector: Muse reads the space's state action and passes it as the seed. A space is the one store where a tap on the Charm saves directly. |
 
-## Who uses it first
+## Who uses it
 
-OpenCommerce's MCP connector adds glance tools built with the kit, a cart glance and an order tracker, with data from OpenCommerce's own API. Its glances live in its own repo. Nothing OpenCommerce-specific lands in Charm Kit.
+The errands example in `examples/glances/` is the worked example. A product's glances, such as a cart or an order tracker, live in that product's own repo, and nothing product-specific lands in Charm Kit.
 
 ## Order of work
 
@@ -84,8 +84,10 @@ Each step is its own pull request, and each shows the result on the Charm.
 2. **`ck.glance/1` and `ck.asOf`.** The contract, the freshness helper, and a test that a stale glance dims.
 3. **The server library.** `show_glance`, `glance_read` and `glance_act` on top of `widget-tools`, with the file adapter.
 4. **The API and MCP adapters.**
-5. **A worked example in the kit**: an errands glance server, with no product behind it. OpenCommerce's cart glance comes later, in its own repo.
+5. **A worked example in the kit**: an errands glance server, with no product behind it.
 6. **Agents as stores**, as docs: Claude, Codex or Gemini keep a glance's data behind an MCP server or API, and `mcpStore` or `apiStore` reads it. No store per provider.
 7. **A Muse space as a store**, as instructions in the deliver-to-muse skill: Muse reads the space's state action and seeds the glance with it.
 
 **Done when:** a glance served by a connector shows on the Charm with its as-of time, and a spoken change comes back through `glance_act` and shows in the next glance.
+
+**Done on 2026-12-15.** The errands example, served over HTTPS and added to Muse as a connector, showed on the phone and on the Charm with its as-of time. "Add stamps" and "1 is done", typed and then spoken on the Charm, each reached `glance_act`, and the next glance showed the change. Two things to know from that run: Muse keeps the server's key in its own form rather than in the address, and Muse asks the person to approve each call to a custom server unless they choose to always allow it.

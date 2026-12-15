@@ -181,6 +181,7 @@ async function main() {
     if (f.publicUrl) {
       const { museSetup } = await import('../lib/connect.mjs');
       console.log('\nPaste this into Muse:\n\n' + museSetup(f.publicUrl, { token, name: f.name }) + '\n');
+      if (token) console.error('If Muse asks for the key in its own form, paste: ' + token);
     } else {
       console.error('Give your https address with --public-url, or run charm-kit connect URL, for the message to paste into Muse.');
     }
@@ -188,7 +189,9 @@ async function main() {
     const { museSetup } = await import('../lib/connect.mjs');
     if (!file) throw new Error('Give your server\'s https address, such as charm-kit connect https://widgets.example.com');
     const { serverToken } = await import('../lib/token.mjs');
-    console.log(museSetup(file, { token: serverToken(), name: f.name }));
+    const token = serverToken();
+    console.log(museSetup(file, { token, name: f.name }));
+    if (token) console.error('\nIf Muse asks for the key in its own form, paste: ' + token);
   } else if (cmd === 'flow') {
     const { playFlow } = await import('../lib/flow.mjs');
     const r = playFlow(file, { out: f.out, phone: f.phone });

@@ -93,22 +93,24 @@ Your widgets stay in `~/workspace/widgets`. Ask Muse to delete that folder too i
 
 What the quick start sets up. Muse keeps each widget in `~/workspace/widgets/NAME.html`, so you can ask it to change one later.
 
-### B. Your MCP server answers with widgets
+### B. Your MCP server serves glances
 
-Your tools can answer with a widget as well as data. Muse calls the tool through the connector you added, and shows the widget that comes back.
+A glance is a widget with live data behind it: a cart, an order, a balance, a list. Your MCP server serves it with three tools from the kit, `show_glance`, `glance_read` and `glance_act`, and reads the data from a store you choose: your own API, another MCP server, or an agent such as Claude, Codex or Gemini behind one.
 
 ```
-You: "Find me a desk lamp"
-  → Muse calls your tool, signed in through its connector
-  → the tool returns its results and a widget filled with them
-  → Muse shows the widget on the Charm
-You tap "Buy"
-  → the widget tells Muse, and Muse calls your tool again
+You: "Show my errands"
+  → Muse calls show_glance through the connector you added
+  → the server reads the store and returns a checked glance, with the time it read the data
+  → Muse shows it on the Charm: "As of 11:29 AM"
+You: "1 is done"
+  → Muse calls glance_act, the store keeps the change
+  → the next glance shows it
 ```
 
-The secret stays in Muse's connector. A widget holds no token and calls no server: its taps go back to Muse as a message, and Muse calls the tool. Two cases:
+The key stays in Muse's connector. A glance holds no token and calls no server: a widget has no network, and a tap in it saves nothing, so a change is something you say. A glance dims once its data is older than the server said it stays fresh.
 
-- **A server you control.** Build the widget with the kit, then `charm-kit bundle widget.html --out widget.mjs` writes a module with no imports. Your tool calls `fill(data)` and returns the result as `widget.html`. Muse passes it to `widget.create_html_widget` unchanged. See [docs/mcp-servers.md](docs/mcp-servers.md).
+- **Try one.** `node examples/glances/server.mjs` serves an errands list kept in a file. See [docs/mcp-servers.md](docs/mcp-servers.md), "Glances with a store behind them".
+- **A widget without a store.** `charm-kit bundle widget.html --out widget.mjs` writes a module your tool calls with `fill(data)`, and it returns the result as `widget.html`.
 - **A server you can only connect to.** Ask Muse for a widget that shows what one of its connectors returns, such as "show my open tickets as a widget". Muse calls the tool and builds the widget the same way as in A.
 
 Writing a server's widgets is work for your computer and a coding agent, such as Claude Code or Codex: see [docs/build-on-your-computer.md](docs/build-on-your-computer.md).
@@ -119,14 +121,11 @@ Writing a server's widgets is work for your computer and a coding agent, such as
 |---|---|
 | [The screen](docs/screen.md) | The Charm's 233 px screen, the 225 px widget box, the notch, the corners, touch and type |
 | [Components](docs/components.md) | Every component, the examples to copy, the field colors and the gallery |
-| [Widgets from an MCP server](docs/mcp-servers.md) | Slots, `template`, `bundle`, and testing a whole conversation with `flow` |
+| [Widgets from an MCP server](docs/mcp-servers.md) | Glances with a store behind them, slots, `template`, `bundle`, and testing a whole conversation with `flow` |
+| [Glance servers plan](docs/glance-servers-plan.md) | Why glances come from a connector, the layers, `ck.glance/1`, and what a run on a Charm showed |
 | [Build on your computer](docs/build-on-your-computer.md) | Install, your first widget, the Charm's emulator, working with a coding agent, and every command |
 
 ## Who uses it
-
-| Project | By | What it uses |
-|---|---|---|
-| [opencommerce](https://opencommerce.sh) | Agentcard | its shopping list, cart and order widgets, built and checked with the kit and drawn with live data by its MCP server through `charm-kit bundle` |
 
 Using Charm Kit? Open a pull request to add your project.
 
