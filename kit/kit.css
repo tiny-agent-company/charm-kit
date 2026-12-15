@@ -259,11 +259,10 @@ body{margin:0;padding:0}
 /* The glow fills the whole field, so each change redraws all of it: it moves in small steps, about twenty a second, which reads as smooth
    for a soft glow and costs a small device a third of the drawing that sixty a second does. */
 .ck-drift::after{animation:ck-drift 28s steps(560) infinite}
-.ck-breathe::after{animation:ck-breathe 8s infinite}
+.ck-breathe::after{animation:ck-breathe 8s steps(22) infinite}
 @keyframes ck-drift{to{transform:rotate(1turn)}}
-/* Breathe eases in and out through its own stops, each segment stepped. */
-@keyframes ck-breathe{0%,100%{transform:scale(1);animation-timing-function:steps(18)}15%{transform:scale(1.045);animation-timing-function:steps(26)}35%{transform:scale(1.205);animation-timing-function:steps(18)}
-  50%{transform:scale(1.25);opacity:1;animation-timing-function:steps(18)}65%{transform:scale(1.205);animation-timing-function:steps(26)}85%{transform:scale(1.045);animation-timing-function:steps(18)}}
+/* Breathe eases in and out through its own stops; steps apply to each stretch between them. */
+@keyframes ck-breathe{15%,85%{transform:scale(1.045)}35%,65%{transform:scale(1.205)}50%{transform:scale(1.25);opacity:1}}
 
 /* Ring: progress around a number */
 .ck-ring{display:block}
