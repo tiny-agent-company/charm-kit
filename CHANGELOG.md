@@ -4,6 +4,10 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- The deliver-to-muse skill tells Muse how to show a glance from a connector (`show_glance`, then `glance_act` for each spoken change), and from a Muse space, through an action that returns the space's data as `ck.glance/1`.
+
+- `docs/mcp-servers.md` shows an agent, such as Claude, Codex or Gemini, as a glance's store through `mcpStore` or `apiStore`. The kit adds no store per provider.
+
 - `examples/glances/server.mjs` is a glance server you can run: an errands list in a file, shown with its as-of time and changed by voice through `glance_act`.
 - `glance_act` says a change was kept, with its version, when the store kept it but the glance failed to draw, so the change isn't made twice.
 
