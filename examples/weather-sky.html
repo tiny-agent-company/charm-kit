@@ -7,11 +7,13 @@
 .band .body svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .band .body{position:absolute;overflow:hidden;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;will-change:transform;border-radius:50%;box-shadow:0 0 0 1.5px var(--ck-ink),3px 3px 0 1.5px rgba(0,0,0,.45)}
 .stars{position:absolute;inset:0;transition:opacity .4s}
-.band .star{position:absolute;width:2px;height:2px;margin:-1px 0 0 -1px;border-radius:1px;background:var(--ck-paper);animation:twinkle var(--d) ease-in-out var(--w) infinite}
-.band .spark{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;fill:var(--ck-paper);animation:sparkle var(--d) ease-in-out var(--w) infinite}
-@keyframes twinkle{0%,100%{opacity:var(--o);transform:scale(1)}50%{opacity:calc(var(--o) * .25);transform:scale(.6)}}
+/* Slow motion moves in whole steps: a cloud drifting nine pixels a second is redrawn nine times a second, not sixty, and looks the same. */
+.stars b{position:absolute;inset:0;animation:twinkle var(--d) steps(14) var(--w) infinite}
+.band .star{position:absolute;width:2px;height:2px;margin:-1px 0 0 -1px;border-radius:1px;background:var(--ck-paper);opacity:var(--o)}
+.band .spark{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;fill:var(--ck-paper);animation:sparkle var(--d) steps(18) var(--w) infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.3}}
 @keyframes sparkle{0%,100%{opacity:var(--o);transform:scale(1) rotate(0)}45%{opacity:calc(var(--o) * .35);transform:scale(.55) rotate(20deg)}}
-@media (prefers-reduced-motion:reduce){.band .star,.band .spark{animation:none}}
+@media (prefers-reduced-motion:reduce){.stars b,.band .spark{animation:none}}
 .band .ck-sky{position:absolute;width:84px;height:68px}
 /* The hour sits in the middle of the black below the horizon. */
 .foot{position:absolute;left:0;right:0;top:64%;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
@@ -23,14 +25,13 @@
 .band[data-k=storm] .dim{background:rgba(38,43,56,.72)}
 .band[data-k=snow] .dim{background:rgba(214,219,227,.55)}
 .band[data-k=fog] .dim{background:rgba(206,211,218,.3)}
-.rain i{position:absolute;top:-16px;width:1.5px;height:13px;border-radius:1px;background:var(--ck-paper);opacity:.55;animation:fall var(--d) linear var(--w) infinite}
-@keyframes fall{from{transform:translate(0,0) rotate(14deg)}to{transform:translate(-30px,190px) rotate(14deg)}}
-.snow i{position:absolute;top:-8px;width:4px;height:4px;border-radius:50%;background:var(--ck-paper);opacity:.85;animation:drift var(--d) linear var(--w) infinite}
-@keyframes drift{0%{transform:translate(0,0)}25%{transform:translate(6px,45px)}50%{transform:translate(-4px,95px)}75%{transform:translate(5px,140px)}100%{transform:translate(0,190px)}}
-.fog svg{position:absolute;left:-50%;width:200%;height:100%;animation:roll var(--d) ease-in-out var(--w) infinite alternate;-webkit-mask-image:linear-gradient(transparent 8%,#000 62%);mask-image:linear-gradient(transparent 8%,#000 62%)}
-.fog b{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(214,220,228,.78),rgba(214,220,228,.4) 45%,rgba(214,220,228,0) 70%);animation:roll var(--d) ease-in-out var(--w) infinite alternate}
+/* Rain and snow are sheets drawn once, a tile repeated across the sky, slid down by exactly one tile so the loop never shows. */
+.rain i,.snow i{position:absolute;left:0;top:calc(var(--h) * -1);width:calc(100% + var(--x));height:calc(100% + var(--h));background-repeat:repeat;will-change:transform;animation:fall var(--d) steps(var(--n)) infinite}
+@keyframes fall{from{transform:translate(0,0)}to{transform:translate(calc(var(--x) * -1),var(--h))}}
+.fog svg{position:absolute;left:-50%;width:200%;height:100%;will-change:transform;animation:roll var(--d) steps(260) var(--w) infinite alternate}
+.fog b{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(214,220,228,.78),rgba(214,220,228,.4) 45%,rgba(214,220,228,0) 70%);animation:roll var(--d) steps(16) var(--w) infinite alternate}
 @keyframes roll{from{transform:translateX(-14%)}to{transform:translateX(14%)}}
-.clouds span,.more span{position:absolute;left:0;animation:sail var(--d) linear var(--w) infinite}
+.clouds span,.more span{position:absolute;left:0;animation:sail var(--d) steps(420) var(--w) infinite}
 .clouds svg,.more svg{display:block;fill:var(--cl,#fff)}
 .band[data-k=cloud]{--cl:#e4e8ee}.band[data-k=rain]{--cl:#b4bcc8}.band[data-k=storm]{--cl:#717a89}.band[data-k=snow]{--cl:#eef1f5}
 @keyframes sail{from{transform:translateX(-90px)}to{transform:translateX(330px)}}
@@ -38,7 +39,9 @@
 .flash.on{opacity:1}
 @keyframes flash{0%,91%,95%,100%{opacity:0}92%,94%{opacity:.5}93%{opacity:.1}}
 /* Hidden layers stop moving, so only what shows costs the screen anything. */
-.wx:not(.on) i,.wx:not(.on) span,.flash:not(.on),.stars.off .star,.stars.off .spark{animation-play-state:paused}
+.wx:not(.on) i,.wx:not(.on) span,.wx:not(.on) svg,.wx:not(.on) b,.flash:not(.on),.stars.off b,.stars.off .spark{animation-play-state:paused}
+.wx:not(.on),.stars.off{visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+.wx.on{transition:opacity .6s,visibility 0s}
 @media (prefers-reduced-motion:reduce){.wx i,.wx span,.flash{animation:none}}
 .air{text-shadow:0 1px 8px rgba(0,0,0,.18);position:absolute;left:0;right:0;bottom:calc(36% + 7px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:none;color:var(--ck-paper);opacity:.6;transition:opacity .35s}
 .air b{font-size:52px;line-height:1;font-weight:200;letter-spacing:-2px;font-variant-numeric:tabular-nums}
@@ -83,18 +86,42 @@ function look(t) {
   /* At sunrise and sunset the sun or moon sits below the band's bottom edge, so it sinks behind the horizon. */
 }
 
+/* A sheet of rain or snow: n marks drawn once into a tile, as a picture the sheet repeats. x is how far the tile leans,
+   so a drop falling one tile down also moves one tile across and the loop meets itself. */
+function sheet(x, h, n, secs, mark, seed) {
+  var W = x || 80, c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = W * 2; c.height = h * 2; g.scale(2, 2);
+  g.fillStyle = g.strokeStyle = getComputedStyle(app).getPropertyValue('--ck-paper').trim() || '#fff';
+  for (var k = 0; k < n; k++) { mark(g, rnd(k + seed * 40) * W, rnd(k + seed * 40 + 17) * h, x / h, seed); }
+  /* Rain steps about thirty times a second, snow a pixel at a time. */
+  var steps = x ? Math.round(secs * 32) : h;
+  return '<i style="--x:' + x + 'px;--h:' + h + 'px;--n:' + steps + ';--d:' + secs + 's;background-image:url(' + c.toDataURL() + ');background-size:' + W + 'px ' + h + 'px"></i>';
+}
+function rainDrop(g, px, py, lean, seed) {
+  /* A drop that crosses the tile's edge is drawn on both sides, so the tile wraps without a seam. */
+  g.globalAlpha = seed === 1 ? 0.55 : 0.35; g.lineWidth = seed === 1 ? 1.5 : 1; g.lineCap = 'round';
+  [0, -60, 60].forEach(function (dx) { [0, -240, 240].forEach(function (dy) { g.beginPath(); g.moveTo(px + dx, py + dy); g.lineTo(px + dx - 13 * lean, py + dy + 13); g.stroke(); }); });
+}
+function snowFlake(g, px, py, lean, seed) {
+  var r = seed === 3 ? 2 : 1.4; g.globalAlpha = seed === 3 ? 0.85 : 0.6;
+  [0, -80, 80].forEach(function (dx) { [0, -200, 200].forEach(function (dy) { g.beginPath(); g.arc(px + dx, py + dy, r, 0, 7); g.fill(); }); });
+}
+
 /* Built once; turning the dial only repaints the sky, the sun or moon, the clouds and the words. */
 var big, band, body, layers, label, cue, starsEl, ring, arc, knob;
 var CX = 0, CY = 0, R = 0, LEN = 0;
 function build() {
   if (w.none) { app.innerHTML = ck.needs('the weather here'); return false; }
-  var st = '';
+  /* The stars sit still in three groups, and each group twinkles as one, so the night sky moves three layers, not twenty. */
+  var groups = ['', '', ''], sparks = '';
   for (var i = 0; i < 26; i++) {
     var r1 = rnd(i), r2 = rnd(i + 99), r3 = rnd(i + 7);
-    var at = 'left:' + (12 + r1 * 76).toFixed(1) + '%;top:' + (22 + r2 * 66).toFixed(1) + '%;--o:' + (0.35 + r3 * 0.65).toFixed(2) + ';--d:' + (2.4 + r2 * 3).toFixed(1) + 's;--w:-' + (r1 * 5).toFixed(1) + 's';
+    var at = 'left:' + (12 + r1 * 76).toFixed(1) + '%;top:' + (22 + r2 * 66).toFixed(1) + '%;--o:' + (0.35 + r3 * 0.65).toFixed(2);
     /* One star in five is a storybook sparkle that turns as it fades. */
-    st += i % 5 === 2 ? '<svg class="spark" viewBox="0 0 10 10" style="' + at + '"><path d="M5 0L6 4L10 5L6 6L5 10L4 6L0 5L4 4Z"/></svg>' : '<i class="star" style="' + at + '"></i>';
+    if (i % 5 === 2) { sparks += '<svg class="spark" viewBox="0 0 10 10" style="' + at + ';--d:' + (2.4 + r2 * 3).toFixed(1) + 's;--w:-' + (r1 * 5).toFixed(1) + 's"><path d="M5 0L6 4L10 5L6 6L5 10L4 6L0 5L4 4Z"/></svg>'; }
+    else { groups[i % 3] += '<i class="star" style="' + at + '"></i>'; }
   }
+  var st = groups.map(function (g, k) { return '<b style="--d:' + [3.1, 4.3, 5.2][k] + 's;--w:-' + [0, 1.7, 3.4][k] + 's">' + g + '</b>'; }).join('') + sparks;
   function bits(n, f) { var o = ''; for (var k = 0; k < n; k++) { o += f(k, rnd(k + 31), rnd(k + 57)); } return o; }
   /* Soft clouds with no outline. They keep to the sky above the temperature, so they never cross it. */
   var cloud = function (w) { return '<svg width="' + w + '" height="' + Math.round(w * 0.42) + '" viewBox="0 0 80 34"><circle cx="20" cy="22" r="12"/><circle cx="36" cy="15" r="15"/><circle cx="55" cy="19" r="13"/><circle cx="67" cy="25" r="9"/><rect x="8" y="22" width="62" height="12" rx="6"/></svg>'; };
@@ -103,10 +130,13 @@ function build() {
   var wx = '<div class="wx dim"></div>' +
     '<div class="wx clouds">' + bits(3, function (k, a) { return sail(k * 2, 3, a); }) + '</div><div class="wx more">' + bits(5, function (k, a) { return sail(k, 5, a); }) + '</div>' +
     /* Fog the way it rolls into San Francisco: a textured bank low on the horizon, billows along its top, torn patches above it. */
-    '<div class="wx fog">' + bits(2, function (k) { return '<svg style="--d:' + (46 + k * 17) + 's;--w:-' + (k * 23) + 's;opacity:' + (k ? 0.7 : 0.95) + '" viewBox="0 0 466 150" preserveAspectRatio="none"><filter id="fz' + k + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (k ? '0.008 0.03' : '0.012 0.045') + '" numOctaves="4" seed="' + (k * 7 + 3) + '"/><feColorMatrix values="0 0 0 0 0.84  0 0 0 0 0.86  0 0 0 0 0.89  0 0 0 1.9 -0.55"/></filter><rect width="466" height="150" filter="url(#fz' + k + ')"/></svg>'; }) +
-      bits(9, function (k, a, b) { var size = 60 + a * 70; return '<b style="left:' + (-15 + k * 13 + b * 6).toFixed(0) + '%;top:' + (40 + b * 18).toFixed(0) + '%;width:' + size.toFixed(0) + 'px;height:' + (size * 0.7).toFixed(0) + 'px;--d:' + (30 + a * 25).toFixed(0) + 's;--w:-' + (b * 30).toFixed(0) + 's"></b>'; }) + '</div>' +
-'<div class="wx rain">' + bits(22, function (k, a, b) { return '<i style="left:' + (a * 110).toFixed(1) + '%;--d:' + (0.6 + b * 0.4).toFixed(2) + 's;--w:-' + (a * 1.2).toFixed(2) + 's"></i>'; }) + '</div>' +
-    '<div class="wx snow">' + bits(20, function (k, a, b) { return '<i style="left:' + (a * 100).toFixed(1) + '%;--d:' + (4 + b * 3).toFixed(1) + 's;--w:-' + (a * 7).toFixed(1) + 's"></i>'; }) + '</div>' +
+    '<div class="wx fog">' + bits(2, function (k) { return '<svg style="--d:' + (46 + k * 17) + 's;--w:-' + (k * 23) + 's;opacity:' + (k ? 0.7 : 0.95) + '" viewBox="0 0 466 150" preserveAspectRatio="none"><filter id="fz' + k + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (k ? '0.008 0.03' : '0.012 0.045') + '" numOctaves="4" seed="' + (k * 7 + 3) + '"/><feColorMatrix values="0 0 0 0 0.84  0 0 0 0 0.86  0 0 0 0 0.89  0 0 0 1.9 -0.55"/></filter>' +
+        /* The fade to clear sky at the top is part of the drawing, so the bank is drawn once and only slides. */
+        '<linearGradient id="fg' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset=".08" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff"/></linearGradient><mask id="fm' + k + '"><rect width="466" height="150" fill="url(#fg' + k + ')"/></mask>' +
+        '<g mask="url(#fm' + k + ')"><rect width="466" height="150" filter="url(#fz' + k + ')"/></g></svg>'; }) +
+      bits(5, function (k, a, b) { var size = 70 + a * 70; return '<b style="left:' + (-15 + k * 24 + b * 6).toFixed(0) + '%;top:' + (40 + b * 18).toFixed(0) + '%;width:' + size.toFixed(0) + 'px;height:' + (size * 0.7).toFixed(0) + 'px;--d:' + (30 + a * 25).toFixed(0) + 's;--w:-' + (b * 30).toFixed(0) + 's"></b>'; }) + '</div>' +
+'<div class="wx rain">' + sheet(60, 240, 7, 0.75, rainDrop, 1) + sheet(60, 240, 6, 0.5, rainDrop, 2) + '</div>' +
+    '<div class="wx snow">' + sheet(0, 200, 7, 7, snowFlake, 3) + sheet(0, 200, 9, 11, snowFlake, 4) + '</div>' +
     '<div class="wx flash"></div>';
   app.innerHTML = '<div class="band"><div class="stars">' + st + '</div><i class="body"></i>' + wx + '</div>' +
     '<div class="air"><b></b><span></span></div><div class="foot"><p class="ck-sticker"></p></div>' + ringSvg();
@@ -207,13 +237,14 @@ function paint() {
    by the same angle, a full turn for 24 hours. It stops at now and at the last hour Muse read. The sky follows minute by minute,
    the words snap to the nearest hour. */
 var down = false, spin = 0, hide = 0, lastA = 0, acc = 0;
+var rect = null;
 function angle(e) {
-  var r = app.getBoundingClientRect();
+  var r = rect || app.getBoundingClientRect();
   var a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI;
   return (a + 360) % 360;
 }
 function nearMiddle(e) {
-  var r = app.getBoundingClientRect();
+  var r = rect || app.getBoundingClientRect();
   return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 14;
 }
 /* If the chat around the face still takes a drag for its own scrolling, the face turns the dial with sideways moves from then on:
@@ -247,7 +278,8 @@ app.addEventListener('pointerdown', function (e) {
   clearTimeout(back); cancelAnimationFrame(spin); down = true; app.classList.add('dialing'); showKnob(true);
   try { app.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the page cannot hold still turns the dial */ }
   /* Picked up where the knob is: a fresh touch moves nothing, and a touch before the unwind carries on from there. */
-  x0 = e.clientX; off0 = off; lastA = angle(e); acc = 0;
+  /* The face does not move under a finger, so where it sits is read once per touch, not on every move. */
+  rect = app.getBoundingClientRect(); x0 = e.clientX; off0 = off; lastA = angle(e); acc = 0;
   ck.buzz(8);
 });
 app.addEventListener('pointermove', function (e) { if (down) { follow(e); } });
