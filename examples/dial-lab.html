@@ -10,15 +10,15 @@ var PAGES = [
   ['size', 'Size', [1, 2, 3, 4, 5, 6, 7, 8, 9]],
   ['show', 'Shows', ['ring', 'knob', 'none']],
   ['letGo', 'Let go', ['stay', 'snap', 'back']],
-  ['perTurn', 'Steps a turn', [8, 12, 24, 60]],
+  ['perTurn', 'Steps', [8, 12, 24, 60]],
   ['tick', 'Tick', [0, 2, 4, 6, 8, 12, 16, 24]],
   ['ends', 'Stops', ['none', 'one turn', 'two turns']],
-  ['zone', 'Touch band', [8, 12, 16, 24, 32, 40]]
+  ['zone', 'Band', [8, 12, 16, 24, 32, 40]]
 ];
 var app = document.getElementById('app');
-app.innerHTML = '<div class="lab-mid"><p class="ck-sticker" id="page"></p><p class="ck-display lab-n" id="n"></p>' +
-  '<div class="lab-row"><button class="ck-btn lab-btn" data-d="-1">−</button><span id="set"></span><button class="ck-btn lab-btn" data-d="1">+</button></div>' +
-  '<p class="ck-cue lab-hint">tap the middle for the next</p></div>';
+app.innerHTML = '<div class="lab-mid"><p class="ck-display lab-n" id="n"></p>' +
+  '<div class="lab-row"><button class="ck-btn lab-btn" data-d="-1">−</button><p class="ck-sticker" id="set"></p><button class="ck-btn lab-btn" data-d="1">+</button></div>' +
+  '<p class="ck-cue lab-hint" id="page"></p></div>';
 var n = document.getElementById('n'), dial = null, turn = null;
 
 /* Size 1 runs small and round in the middle; each step out brings it nearer the edge. Size 5 is the sky face's dial, 33 px
@@ -28,8 +28,9 @@ function inset() { return INSETS[S.size - 1]; }
 function words(v) { n.textContent = String(Math.round(v)); }
 function draw() {
   var p = PAGES[S.page];
-  document.getElementById('page').textContent = p[1] + ' · ' + (S.page + 1) + '/' + PAGES.length;
-  document.getElementById('set').textContent = (p[0] === 'size' ? 'size ' : '') + S[p[0]] + (p[0] === 'tick' ? ' ms' : p[0] === 'zone' ? ' px' : '');
+  /* The sticker is the indicator: the setting and its value, which minus and plus change. */
+  document.getElementById('set').textContent = p[1] + ' ' + S[p[0]] + (p[0] === 'tick' ? ' ms' : p[0] === 'zone' ? ' px' : '');
+  document.getElementById('page').textContent = (S.page + 1) + '/' + PAGES.length + ' · tap the middle for the next';
 }
 /* Built again from the settings whenever one changes, so each try is the dial a widget would get with those options. */
 function build() {
@@ -86,10 +87,9 @@ build();
 #app .ck-dial-arc{stroke:var(--ck-signal)}
 #app .ck-dial-knob{fill:var(--ck-signal);stroke:var(--ck-ink);stroke-width:1.5}
 .lab-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
-.lab-mid .ck-sticker{align-self:center;margin:0 0 2px}
+.lab-mid .ck-sticker{align-self:center;margin:0;min-width:60px;white-space:nowrap}
 .lab-n{margin:0;font-size:46px}
 .lab-row{display:flex;align-items:center;gap:8px;margin-top:6px}
-.lab-row span{min-width:76px;color:var(--ck-paper);font-size:15px;font-weight:700;white-space:nowrap}
 .lab-btn{width:40px;min-height:40px;height:40px;padding:0;border-radius:50%;background:var(--ck-paper);color:var(--ck-ink);font-size:22px;font-weight:800}
 .lab-hint{font-size:12px;margin-top:6px}
 </style>
