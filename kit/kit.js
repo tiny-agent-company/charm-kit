@@ -271,7 +271,8 @@ var ck = (function () {
                             read on every move, for an end that moves, such as the last hour of a forecast
        perTurn              how much one whole trip round the path moves the value (default 24)
        step                 a tick every this much (default 1); detent(v) instead names the step a value is in
-       mark(id)             true for a step that is a landmark, felt firmer
+       mark(id)             true for a step that is a landmark, felt firmer, or a buzz length in ms for that step alone,
+                            so a clock can tick lightly on each hour and firmer at 3, 6, 9 and 12
        path                 'fit' (a circle well inside the screen that rounds into the screen's outline as inset brings
                             it nearer the edge: a true circle from 33 px in, the sky face's size, the screen's outline at 10), 'circle',
                             'rounded' (a rounded square, between a circle and the edge), 'oval' (a circle
@@ -402,7 +403,7 @@ var ck = (function () {
       value = c;
       var k = detent(value), l = Math.floor(Math.abs(value - home) / perTurn);
       if (l !== lap) { if (touching && laps > 1 && Math.min(l, laps) !== Math.min(lap, laps)) { nudge(l > lap ? 'lap' : 'unlap'); } lap = l; }
-      if (k !== id) { id = k; if (touching) { nudge(opts.mark && opts.mark(k) ? 'mark' : 'tick'); } }
+      if (k !== id) { id = k; if (touching) { var mk = opts.mark && opts.mark(k); if (typeof mk === 'number') { if (mk) { feel('mark', mk); } } else { nudge(mk ? 'mark' : 'tick'); } } }
       paint();
       if (opts.onTurn && !quiet) { opts.onTurn(value, id, lap); }
       return c;

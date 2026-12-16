@@ -65,7 +65,8 @@ test('rain soon reads the hours and says when the rain starts', { skip: noChrome
   assert.match(words('weather-rain.html', { hours: [{ at: '3 pm', rain: 20 }, { at: '4 pm', rain: 60 }, { at: '5 pm', rain: 80 }] }), /Rain at 4 pm/);
 });
 
-/* Turns the sky face's dial with a finger, as on the Charm, and reads the hour its sticker names after each move.
+/* Turns the sky face's dial with a finger, as on the Charm, and reads the hour named beside the knob, and the day above the
+   temperature when it is a later one, after each move.
    Each move is [x, y] as a share of the face, or 'down' and 'up'. */
 function turned(seed, moves, read) {
   const dir = mkdtempSync(join(tmpdir(), 'ck-dial-'));
@@ -73,7 +74,7 @@ function turned(seed, moves, read) {
   const play = 'var app=document.getElementById("app"),r=app.getBoundingClientRect(),seen=[],at=[0.5,0.1];' +
     'function ev(t){app.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,clientX:r.left+at[0]*r.width,clientY:r.top+at[1]*r.height}))}' +
     JSON.stringify(moves) + '.forEach(function(m){if(m==="down"){ev("pointerdown")}else if(m==="up"){ev("pointerup")}else{at=m;ev("pointermove")}});' +
-    'setTimeout(function(){document.body.setAttribute("data-t",' + (read || 'app.querySelector(".ck-sticker").textContent') + ')},100)';
+    'setTimeout(function(){document.body.setAttribute("data-t",' + (read || '(app.querySelector(".when").textContent+" "+app.querySelector(".day").textContent).trim()') + ')},100)';
   writeFileSync(page, '<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;width:225px">' +
     '<script>window.CK_SEED=' + JSON.stringify(seed) + '</script>' + build(readWidget(EX('weather-sky.html'))).html +
     '<script>setTimeout(function(){' + play.replace(/<\//g, '<\\/') + '},200)</script></body></html>');
@@ -89,7 +90,7 @@ const DAY = { place: 'San Francisco', asOf: '7:34 pm', at: '2026-12-08T19:34:00'
   hours: Array.from({ length: 24 }, (_, i) => { const h = (20 + i) % 24; return { at: (h % 12 || 12) + (h < 12 ? ' am' : ' pm'), temp: 50, rain: 1, sky: 'Clear' }; }) };
 
 test('a touch on the sky dial picks it up where the knob is, and moves nothing', { skip: noChrome }, () => {
-  assert.equal(turned(DAY, [[0.5, 0.9], 'down', [0.5, 0.9]]), 'Now');
+  assert.equal(turned(DAY, [[0.5, 0.9], 'down', [0.5, 0.9]]), '', 'at now no hour shows beside the knob');
 });
 
 /* A finger that starts at `from` and turns clockwise round the middle through `quarters` quarter turns. */
@@ -104,18 +105,42 @@ test('a quarter turn clockwise looks three hours ahead, wherever the finger star
 });
 
 test('a full turn looks twelve hours ahead and names the next day', { skip: noChrome }, () => {
-  assert.equal(turned(DAY, turn([0.5, 0.1], 4)), '8 am tomorrow');
+  assert.equal(turned(DAY, turn([0.5, 0.1], 4)), '8 am Tomorrow');
 });
 
 test('a second turn draws its trail inside the ring and stops at the last hour Muse read', { skip: noChrome }, () => {
   const inner = 'app.querySelector(".arc2").getAttribute("stroke-dasharray").split(" ")[0]';
   assert.equal(turned(DAY, turn([0.5, 0.1], 3), inner), '0.0', 'no inner trail inside the first turn');
   assert.ok(+turned(DAY, turn([0.5, 0.1], 6), inner) > 0, 'an inner trail on the second turn');
-  assert.equal(turned(DAY, turn([0.5, 0.1], 10)), '7 pm tomorrow');
+  assert.equal(turned(DAY, turn([0.5, 0.1], 10)), '7 pm Tomorrow');
 });
 
 test('turning the sky dial back from now stays at now', { skip: noChrome }, () => {
-  assert.equal(turned(DAY, [[0.5, 0.1], 'down', [0.3, 0.15], [0.15, 0.3], [0.1, 0.5]]), 'Now');
+  assert.equal(turned(DAY, [[0.5, 0.1], 'down', [0.3, 0.15], [0.15, 0.3], [0.1, 0.5]]), '');
+});
+
+test('the sky fills the whole face, with no horizon below it', { skip: noChrome }, () => {
+  const fill = 'Math.round(app.querySelector(".band").getBoundingClientRect().height)+"/"+Math.round(app.getBoundingClientRect().height)+"/"+!!app.querySelector(".foot")';
+  const [band, face, foot] = turned(DAY, [], fill).split('/');
+  assert.equal(band, face);
+  assert.equal(foot, 'false');
+});
+
+test('the clock\'s hour marks and numerals stay on the outer ring on the second turn', { skip: noChrome }, () => {
+  const ring = '[].map.call(app.querySelectorAll(".marks line, .marks text"),function(e){return (e.getAttribute("y1")||e.getAttribute("y"))}).join(",")+"|"+app.querySelectorAll(".marks").length';
+  const first = turned(DAY, turn([0.5, 0.1], 1), ring), second = turned(DAY, turn([0.5, 0.1], 6), ring);
+  assert.equal(first.split('|')[1], '1');
+  assert.equal(second, first);
+});
+
+test('the hour beside the knob never covers the temperature, its words or the knob, at any hour of either turn', { skip: noChrome }, () => {
+  const hit = '(function(){function q(x){return app.querySelector(x).getBoundingClientRect()}var w=q(".when");return [".air b",".air span",".knob"].filter(function(x){var b=q(x);return Math.min(w.right,b.right)>Math.max(w.left,b.left)&&Math.min(w.bottom,b.bottom)>Math.max(w.top,b.top)}).join(" ")||"clear"})()';
+  /* A finger turning clockwise from the top through `hours` hours, two moves an hour. */
+  const hours = (n) => [[0.5, 0.1], 'down'].concat(Array.from({ length: n * 2 }, (_, i) => {
+    const a = (i + 1) / 2 * Math.PI / 6;
+    return [0.5 + 0.4 * Math.sin(a), 0.5 - 0.4 * Math.cos(a)];
+  }));
+  for (let n = 1; n <= 23; n++) { assert.equal(turned(DAY, hours(n), hit), 'clear', n + ' hours ahead'); }
 });
 
 test('a tap on the sky face switches the temperature between F and C', { skip: noChrome }, () => {
