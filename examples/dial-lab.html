@@ -64,14 +64,17 @@ function list() {
   w.innerHTML = '<p class="lab-near">' + above + '</p>' +
     '<div class="lab-card' + (t ? ' edit' : '') + '"><small>' + big[0] + '</small><b>' + big[1] + '</b></div>' +
     '<p class="lab-near">' + below + '</p>' +
-    '<p class="lab-dots">' + [0].concat(SETTINGS).map(function (x, i) { return '<i' + (i === row ? ' class="on"' : '') + '></i>'; }).join('') + '</p>';
+    '<p class="lab-dots">' + [0].concat(SETTINGS).map(function (x, i) { return '<i' + (i === row ? ' class="on"' : '') + '></i>'; }).join('') + '</p>' +
+    /* While a setting changes, a column of dots at the side counts its values and marks the one it is on. */
+    (t ? '<p class="lab-vdots">' + t[2].map(function (v) { return '<i' + (v === S[t[0]] ? ' class="on"' : '') + '></i>'; }).join('') + '</p>' : '');
 }
 function tune() {
   app.innerHTML = '<div class="lab-wheel"></div>';
   list();
   var s = editing && SETTINGS[row - 1], values = s && s[2];
   dial = ck.dial(app, {
-    show: 'none', zone: 'all', perTurn: 12, step: 1, letGo: 'snap',
+    /* The ring and its knob stay in sight here, so it is plain that turning drives the wheel. */
+    show: 'ring', path: 'fit', inset: 10, home: 0, zone: 'all', perTurn: 12, step: 1, letGo: 'snap',
     value: s ? values.indexOf(S[s[0]]) : row, min: 0, max: s ? values.length - 1 : SETTINGS.length,
     feel: { settle: 0, stop: 10 },
     onTurn: function (v) {
@@ -137,6 +140,11 @@ show();
 .lab-card b{font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lab-card.edit{background:var(--ck-signal)}
 .lab-dots{display:flex;gap:5px;margin:2px 0 0}
+.lab-vdots{position:absolute;right:26px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px;margin:0}
+.lab-vdots i{width:5px;height:5px;border-radius:50%;background:var(--ck-paper);opacity:.35}
+.lab-vdots i.on{background:var(--ck-signal);opacity:1}
+.lab-tuning>.ck-dial .ck-dial-knob{opacity:1}
+.lab-tuning>.ck-dial .ck-dial-arc{opacity:.55}
 .lab-dots i{width:5px;height:5px;border-radius:50%;background:var(--ck-paper);opacity:.35}
 .lab-dots i.on{background:var(--ck-signal);opacity:1}
 </style>
