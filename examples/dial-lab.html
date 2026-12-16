@@ -131,6 +131,8 @@ function tune() {
     /* The ring and its knob stay in sight here, so it is plain that turning drives the wheel. */
     show: 'ring', path: 'fit', inset: 10, home: 0, zone: 'all', perTurn: 12, step: 1, letGo: 'snap',
     value: s ? values.indexOf(S[s[0]]) : row, min: 0, max: s ? values.length - 1 : R.length + 1,
+    /* A list longer than a turn goes on inside the last turn, the knob stepping in, so where it is still reads true. */
+    laps: Math.ceil(((s ? values.length - 1 : R.length + 1) + 1) / 12),
     feel: { settle: 0, stop: 10 },
     onTurn: function (v) {
       var k = Math.round(v);
