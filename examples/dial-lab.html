@@ -50,12 +50,18 @@ function build() {
       var t = Date.now(), dt = (t - turn.t) / 1000;
       if (dt > 0.03) { turn.fast = Math.max(turn.fast, Math.abs(v - turn.v) / S.perTurn * 360 / dt); turn.t = t; turn.v = v; }
       turn.far = Math.max(turn.far, Math.abs(v - turn.v0));
-    },
-    onTap: tap
+    }
   });
   words(0);
 }
-/* The dial holds the finger, so a tap is read from where it landed: on − or + it changes the setting, anywhere else it moves on. */
+/* A tap is read here, not by the dial, so it counts anywhere on the face, inside the touch band or out: on minus or plus it
+   changes the setting, anywhere else it moves on to the next. */
+var down0 = null;
+app.addEventListener('pointerdown', function (e) { down0 = { x: e.clientX, y: e.clientY, v: dial.value() }; }, true);
+app.addEventListener('pointerup', function (e) {
+  var d = down0; down0 = null;
+  if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6 && dial.value() === d.v) { tap(e); }
+}, true);
 function tap(e) {
   var b = document.elementFromPoint(e.clientX, e.clientY), btn = b && b.closest('.lab-btn');
   var p = PAGES[S.page], next = {};
