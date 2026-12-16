@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+## 0.10.0
+
 - `ck.dial(el, opts)` is one dial for every widget: a finger turning round the face steps a value, as a watch's crown or bezel does. Its path is `fit`, a circle that rounds into the screen's outline as it nears the edge, or a circle, rounded square, oval or the edge itself; it shows as a ring, a knob alone or nothing; it stops at ends that can move, runs past a turn with `laps`, each turn drawn inside the last, and on letting go stays, snaps to a step or glides back home. Only a touch within `zone` of its line turns it, and `showZone` draws that band.
 - `ck.feel(kind)` plays the kit's buzz for each thing a dial does: a tick, a mark, a new turn and leaving it, an end, a settle and a return home, with ticks held to one every 40 ms and nothing on touch-down. A dial's `feel` option sets any of them for that dial alone, and 0 turns one off.
 - `ck.carousel` takes `dial`: a finger round the screen steps through the cards as a swipe does, a card a step, settling on the nearest. `examples/carousel-dial.html`.
