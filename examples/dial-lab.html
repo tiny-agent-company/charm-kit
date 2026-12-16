@@ -1,7 +1,7 @@
 <!-- charm-kit -->
 <!-- A dial lab for the Charm: try ck.dial on the device itself, and tune it with the same turn. It has two modes.
      Try: the face is the dial alone, as a widget would get it; turn anywhere and feel it.
-     Tune: a tap opens the list of settings. Turn to move through it, tap a setting, turn to change its value, tap to keep it.
+     Tune: a tap opens the settings on a wheel, one big in the middle. Turn to roll it, tap a setting, turn to change its value, tap to keep it.
      "Try it" at the top goes back to the dial, built again with the new settings. The settings are its size, which shapes it
      too (a true circle small, the screen's own outline at the edge), what it shows, what it does on letting go, how many steps
      a turn holds, how long a tick buzzes, where it stops, and the band round its line that a touch turns it in.
@@ -49,16 +49,25 @@ function tryIt() {
   });
 }
 
-/* Tune: every setting in one list. The turn moves through it, or, once a setting is tapped, steps that setting's value. */
+/* Tune: the settings on a wheel, like a watch's picker: the one the turn is on big in the middle, the one before and after
+   small and faint, so the screen holds one thing a thumb works on. Once a setting is tapped the wheel holds its values
+   instead, and the big card wears the orange signal. */
+function item(i) { if (i === 0) { return ['Try it', '\u2192']; } var t = SETTINGS[i - 1]; return [t[1], S[t[0]] + unit(t[0])]; }
 function list() {
-  app.querySelector('.lab-list').innerHTML = '<li' + (row === 0 ? ' class="at"' : '') + '><b>Try it</b><span>→</span></li>' +
-    SETTINGS.map(function (s, i) {
-      var cls = row === i + 1 ? (editing ? 'at edit' : 'at') : '';
-      return '<li class="' + cls + '"><b>' + s[1] + '</b><span>' + S[s[0]] + unit(s[0]) + '</span></li>';
-    }).join('');
+  var w = app.querySelector('.lab-wheel'), t = editing && SETTINGS[row - 1], above = '', below = '', big = item(row);
+  if (t) {
+    var vs = t[2], k = vs.indexOf(S[t[0]]);
+    above = k > 0 ? vs[k - 1] + unit(t[0]) : ''; below = k < vs.length - 1 ? vs[k + 1] + unit(t[0]) : '';
+  } else {
+    above = row > 0 ? item(row - 1).join(' ') : ''; below = row < SETTINGS.length ? item(row + 1).join(' ') : '';
+  }
+  w.innerHTML = '<p class="lab-near">' + above + '</p>' +
+    '<div class="lab-card' + (t ? ' edit' : '') + '"><small>' + big[0] + '</small><b>' + big[1] + '</b></div>' +
+    '<p class="lab-near">' + below + '</p>' +
+    '<p class="lab-dots">' + [0].concat(SETTINGS).map(function (x, i) { return '<i' + (i === row ? ' class="on"' : '') + '></i>'; }).join('') + '</p>';
 }
 function tune() {
-  app.innerHTML = '<ul class="lab-list"></ul>';
+  app.innerHTML = '<div class="lab-wheel"></div>';
   list();
   var s = editing && SETTINGS[row - 1], values = s && s[2];
   dial = ck.dial(app, {
@@ -119,11 +128,15 @@ show();
 /* A heartbeat in the number's orange shadow, two beats and a rest, says a tap opens the settings; the number stays still. */
 @keyframes lab-beat{0%,30%,100%{filter:drop-shadow(4px 5px 0 var(--ck-signal))}7%,21%{filter:drop-shadow(6px 8px 0 var(--ck-signal))}14%{filter:drop-shadow(4px 5px 0 var(--ck-signal))}}
 @media (prefers-reduced-motion:reduce){.lab-n{animation:none}}
-.lab-list{position:absolute;inset:0;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1px;pointer-events:none}
-.lab-list li{display:flex;justify-content:space-between;align-items:center;margin:0 38px;padding:2px 9px;border-radius:8px;font-size:14px;line-height:1.35;color:var(--ck-muted)}
-.lab-list li b{font-weight:600}.lab-list li span{font-variant-numeric:tabular-nums}
-/* The row the turn is on is a sticker; a setting being changed wears the orange signal. */
-.lab-list li.at{background:var(--ck-paper);color:var(--ck-ink);box-shadow:0 0 0 1.5px var(--ck-ink),2px 3px 0 1.5px var(--ck-plate);transform:rotate(-1.5deg)}
-.lab-list li.edit{background:var(--ck-signal);color:var(--ck-ink)}
-.lab-list li.edit span{font-weight:800}
+.lab-wheel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}
+.lab-near{margin:0;height:18px;font-size:14px;font-weight:600;color:var(--ck-muted);opacity:.7;white-space:nowrap}
+/* The setting the turn is on is a sticker card, its value big; a setting being changed wears the orange signal. */
+.lab-card{display:flex;flex-direction:column;align-items:center;min-width:116px;padding:7px 16px 9px;border-radius:14px;background:var(--ck-paper);color:var(--ck-ink);
+  box-shadow:0 0 0 2px var(--ck-ink),3px 4px 0 2px var(--ck-plate);transform:rotate(-2deg)}
+.lab-card small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.lab-card b{font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lab-card.edit{background:var(--ck-signal)}
+.lab-dots{display:flex;gap:5px;margin:2px 0 0}
+.lab-dots i{width:5px;height:5px;border-radius:50%;background:var(--ck-paper);opacity:.35}
+.lab-dots i.on{background:var(--ck-signal);opacity:1}
 </style>
