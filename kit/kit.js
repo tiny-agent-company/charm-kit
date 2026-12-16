@@ -285,6 +285,7 @@ var ck = (function () {
                             or a function that answers it, for a dial whose 0 moves, such as now on a clock
        zone                 'all' to turn from anywhere, or a width in px: only a touch that near the path turns, so a
                             swipe across the middle stays the page's
+       showZone             draw the band a touch turns the dial in, faintly, for tuning a dial (default false)
        laps                 how many turns are drawn: past a whole turn the arc goes on inside the last one and the knob
                             steps in onto it, felt firmer as it crosses (default 1); min and max still set the stops
        feel                 the buzz for any kind, to set it for this dial alone: { lap: 18, unlap: 10, home: 0 },
@@ -340,18 +341,25 @@ var ck = (function () {
       return [pts[k - 1][0] + u * (pts[k][0] - pts[k - 1][0]), pts[k - 1][1] + u * (pts[k][1] - pts[k - 1][1])];
     }
     function draw() {
-      if (show === 'none') { return; }
+      if (show === 'none' && !opts.showZone) { return; }
       var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z';
       if (!svg) {
         svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('class', show === 'knob' ? 'ck-dial ck-dial-bare' : 'ck-dial');
+        svg.setAttribute('class', show === 'knob' ? 'ck-dial ck-dial-bare' : show === 'none' ? 'ck-dial ck-dial-hidden' : 'ck-dial');
         svg.setAttribute('aria-hidden', 'true');
-        svg.innerHTML = '<path class="ck-dial-track" pathLength="72"/><path class="ck-dial-arc" pathLength="1"/><circle class="ck-dial-knob" r="4"/>';
+        svg.innerHTML = (opts.showZone ? '<path class="ck-dial-zone"/>' : '') +
+          '<path class="ck-dial-track" pathLength="72"/><path class="ck-dial-arc" pathLength="1"/><circle class="ck-dial-knob" r="4"/>';
         el.appendChild(svg);
         arc = svg.querySelector('.ck-dial-arc'); knob = svg.querySelector('.ck-dial-knob');
       }
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       [].forEach.call(svg.querySelectorAll('.ck-dial-track,.ck-dial-arc'), function (p) { p.setAttribute('d', d); });
+      /* The band a touch turns the dial in: the whole face but its dead middle, or the zone's width either side of the path. */
+      var z = opts.showZone && svg.querySelector('.ck-dial-zone');
+      if (z) {
+        if (zone === 'all') { z.setAttribute('d', 'M0 0H' + W + 'V' + H + 'H0Z' + 'M' + (W / 2 + 14) + ' ' + H / 2 + 'a14 14 0 1 0 -28 0a14 14 0 1 0 28 0Z'); z.setAttribute('class', 'ck-dial-zone ck-dial-zone-all'); }
+        else { z.setAttribute('d', d); z.setAttribute('class', 'ck-dial-zone'); z.style.strokeWidth = 2 * zone + 'px'; }
+      }
       /* Each lap past the first runs on a path LAP px inside the one before it. */
       if (laps > 1 && !lapArc) {
         lapArc = [];
