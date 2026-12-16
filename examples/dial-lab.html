@@ -4,15 +4,18 @@
      Tune: a tap opens the settings on a wheel, one big in the middle. Turn to roll it, tap a setting, turn to change its value, tap to keep it.
      "Try it" at the top goes back to the dial, built again with the new settings. The settings are its size, which shapes it
      too (a true circle small, the screen's own outline at the edge), what it shows, what it does on letting go, how many steps
-     a turn holds, which steps buzz harder, how long a tick buzzes, how many turns it takes before it stops, each drawn inside
-     the last, and the band round its line that a touch turns it in. A setting that only matters with another shows only then:
+     a turn holds, which steps buzz harder, how long a tick buzzes, where it stops, at a count of steps or after a number of
+     turns, each turn drawn inside the last, and the band round its line that a touch turns it in. A setting that only matters with another shows only then:
      how long "back" waits, how fast a glide goes, and the buzzes at a new turn and at the end.
      The last card is the ck.dial options for what is set, to carry into a widget's code. -->
 <div class="ck ck-field ck-ink" id="app"></div>
 <script>
 var S = ck.state({ mode: 'try', size: 5, show: 'ring', letGo: 'stay', backAfter: 1200, glide: 'auto', perTurn: 24, mark: 6, tick: 4,
-  turns: 'none', lapBuzz: 16, stopBuzz: 14, zone: 24, last: null });
-function ends() { return S.turns !== 'none'; }
+  stops: 'none', turns: 'none', lapBuzz: 16, stopBuzz: 14, zone: 24, last: null });
+/* Where it stops: at a set count of steps, or else after a whole number of turns, or nowhere. */
+function ends() { return S.stops !== 'none' || S.turns !== 'none'; }
+function laps() { return S.stops !== 'none' ? Math.max(1, Math.ceil(S.stops / S.perTurn)) : S.turns !== 'none' ? S.turns : 1; }
+function end() { return S.stops !== 'none' ? S.stops : S.perTurn * laps(); }
 /* Each setting is its key, its name, its values, and, for one that only matters with another, when it shows. */
 var SETTINGS = [
   ['size', 'Size', [1, 2, 3, 4, 5, 6, 7, 8, 9]],
@@ -24,9 +27,11 @@ var SETTINGS = [
   ['perTurn', 'Steps', [8, 12, 24, 60]],
   ['mark', 'Mark', ['off', 2, 3, 4, 6, 12]],
   ['tick', 'Tick', [0, 2, 4, 6, 8, 12, 16, 24]],
-  /* How many whole turns before it stops; each turn past the first is drawn inside the last, any number of them. */
-  ['turns', 'Turns', ['none', 1, 2, 3, 4, 5, 6, 7, 8]],
-  ['lapBuzz', 'Lap buzz', [0, 8, 12, 16, 20, 24], function () { return ends() && S.turns > 1; }],
+  /* A stop at a set count of steps, such as the last result or the most allowed; past a turn it goes on inside. */
+  ['stops', 'Stops at', ['none', 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 36, 48]],
+  /* With no count, how many whole turns before it stops; each turn past the first is drawn inside the last. */
+  ['turns', 'Turns', ['none', 1, 2, 3, 4, 5, 6, 7, 8], function () { return S.stops === 'none'; }],
+  ['lapBuzz', 'Lap buzz', [0, 8, 12, 16, 20, 24], function () { return laps() > 1; }],
   ['stopBuzz', 'Stop buzz', [0, 6, 10, 14, 20, 24], ends],
   ['zone', 'Band', [8, 12, 16, 24, 32, 40]]
 ];
@@ -43,6 +48,7 @@ function inset() { return INSETS[S.size - 1]; }
 function fmt(k, v) {
   if (k === 'tick' || k === 'lapBuzz' || k === 'stopBuzz') { return v + ' ms'; }
   if (k === 'zone') { return v + ' px'; }
+  if (k === 'stops') { return v === 'none' ? 'none' : v + ' steps'; }
   if (k === 'backAfter') { return v / 1000 + ' s'; }
   if (k === 'mark') { return v === 'off' ? 'off' : 'every ' + v; }
   return String(v);
@@ -50,12 +56,12 @@ function fmt(k, v) {
 
 /* The ck.dial options for what is set: the try dial is built from them, and the code card prints them. */
 function opts() {
-  var laps = ends() ? S.turns : 1,
+  var n = laps(),
     o = { path: 'fit', inset: inset(), perTurn: S.perTurn, show: S.show, letGo: S.letGo, zone: S.zone, feel: { tick: S.tick } };
   if (S.letGo === 'back') { o.backAfter = S.backAfter; }
   if (S.letGo !== 'stay' && S.glide !== 'auto') { o.glideMs = function () { return GLIDE[S.glide]; }; }
-  if (laps > 1) { o.laps = laps; o.feel.lap = S.lapBuzz; }
-  if (ends()) { o.min = 0; o.max = S.perTurn * laps; o.feel.stop = S.stopBuzz; }
+  if (n > 1) { o.laps = n; o.feel.lap = S.lapBuzz; }
+  if (ends()) { o.min = 0; o.max = end(); o.feel.stop = S.stopBuzz; }
   if (S.mark !== 'off') { o.mark = function (k) { return k % S.mark === 0; }; }
   return o;
 }
