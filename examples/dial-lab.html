@@ -20,9 +20,9 @@ app.innerHTML = '<div class="lab-mid"><p class="ck-cue" id="page"></p><p class="
   '<p class="ck-cue lab-hint">tap the middle for the next</p></div>';
 var n = document.getElementById('n'), dial = null, turn = null;
 
-/* Size 1 runs small and round in the middle; each step out brings it nearer the edge, and from size 6 it rounds into the
-   screen's outline, which size 9 follows. */
-var INSETS = [64, 56, 49, 44, 38, 30, 22, 15, 10];
+/* Size 1 runs small and round in the middle; each step out brings it nearer the edge. Size 5 is the sky face's dial, 33 px
+   in and the biggest true circle; from there it rounds into the screen's outline, which size 9 follows. */
+var INSETS = [65, 57, 49, 41, 33, 27, 21, 15, 10];
 function inset() { return INSETS[S.size - 1]; }
 function words(v) { n.textContent = String(Math.round(v)); }
 function draw() {

@@ -273,7 +273,7 @@ var ck = (function () {
        step                 a tick every this much (default 1); detent(v) instead names the step a value is in
        mark(id)             true for a step that is a landmark, felt firmer
        path                 'fit' (a circle well inside the screen that rounds into the screen's outline as inset brings
-                            it nearer the edge: a true circle from 44 px in, the screen's outline at 10), 'circle',
+                            it nearer the edge: a true circle from 33 px in, the sky face's size, the screen's outline at 10), 'circle',
                             'rounded' (a rounded square, between a circle and the edge), 'oval' (a circle
                             stretched to el's box, so on the Charm's square screen it is a circle) or 'edge' (the screen's
                             own outline); a turn counts
@@ -305,7 +305,7 @@ var ck = (function () {
     var value = opts.value || 0, home = opts.home == null ? value : opts.home, letGo = opts.letGo || 'stay';
     var detent = opts.detent || function (v) { return Math.round(v / step); };
     var pts = [], lens = [], total = 0, angs = [], W = 0, H = 0, svg = null, arc = null, knob = null;
-    var laps = Math.max(1, opts.laps || 1), LAP = 7, lapArc = null, lap = 0, FIT_ROUND = 44, FIT_EDGE = 10;
+    var laps = Math.max(1, opts.laps || 1), LAP = 7, lapArc = null, lap = 0, FIT_ROUND = 33, FIT_EDGE = 10;
 
     /* The path as 360 points round the middle, clockwise from the top: a superellipse, n 2 for a circle or an oval, 3 for
        a rounded square and 4.5 for the screen's outline, with the length run so far at each point and the angle each sits at from the middle. */
