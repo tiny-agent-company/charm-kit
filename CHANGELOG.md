@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+## 0.9.1
+
 - The rule `charm-kit muse` saves tells Muse to build each widget into a file and show it with `widget.create_html_file_widget` by its path. It no longer asks Muse to copy the built code into `widget.create_html_widget`, which garbled a 28 KB widget on 2026-12-16 so it showed black. Run `charm-kit muse` again, or say "Update Charm Kit", to save the new rule.
 
 ## 0.9.0
