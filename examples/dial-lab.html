@@ -4,18 +4,19 @@
      Tune: a tap opens the settings on a wheel, one big in the middle. Turn to roll it, tap a setting, turn to change its value, tap to keep it.
      "Try it" at the top goes back to the dial, built again with the new settings. The settings are its size, which shapes it
      too (a true circle small, the screen's own outline at the edge), what it shows, what it does on letting go, how many steps
-     a turn holds, how long a tick buzzes, where it stops, and the band round its line that a touch turns it in.
+     a turn holds, how long a tick buzzes, how many turns it takes before it stops, each drawn inside the last, and the band round its line that a touch turns it in.
      Then ask Muse "What is the widget's state?" to read the settings and the last turn. -->
 <div class="ck ck-field ck-ink" id="app"></div>
 <script>
-var S = ck.state({ mode: 'try', size: 5, show: 'ring', letGo: 'stay', perTurn: 24, tick: 4, ends: 'none', zone: 24, last: null });
+var S = ck.state({ mode: 'try', size: 5, show: 'ring', letGo: 'stay', perTurn: 24, tick: 4, turns: 'none', zone: 24, last: null });
 var SETTINGS = [
   ['size', 'Size', [1, 2, 3, 4, 5, 6, 7, 8, 9]],
   ['show', 'Shows', ['ring', 'knob', 'none']],
   ['letGo', 'Let go', ['stay', 'snap', 'back']],
   ['perTurn', 'Steps', [8, 12, 24, 60]],
   ['tick', 'Tick', [0, 2, 4, 6, 8, 12, 16, 24]],
-  ['ends', 'Stops', ['none', 'one turn', 'two turns']],
+  /* How many whole turns before it stops; each turn past the first is drawn inside the last, any number of them. */
+  ['turns', 'Turns', ['none', 1, 2, 3, 4, 5, 6, 8]],
   ['zone', 'Band', [8, 12, 16, 24, 32, 40]]
 ];
 var app = document.getElementById('app'), dial = null, turn = null;
@@ -31,7 +32,7 @@ function unit(k) { return k === 'tick' ? ' ms' : k === 'zone' ? ' px' : ''; }
 /* Try: the dial a widget would get with these settings, and the number it has turned to. */
 function tryIt() {
   app.innerHTML = '<div class="lab-mid"><p class="ck-display lab-n" id="n">0</p></div>';
-  var n = document.getElementById('n'), laps = S.ends === 'two turns' ? 2 : 1, ends = S.ends !== 'none';
+  var n = document.getElementById('n'), ends = S.turns !== 'none', laps = ends ? S.turns : 1;
   dial = ck.dial(app, {
     value: 0, home: 0, perTurn: S.perTurn, path: 'fit', show: S.show, letGo: S.letGo, laps: laps,
     min: ends ? 0 : null, max: ends ? S.perTurn * laps : null,
