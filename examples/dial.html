@@ -1,0 +1,24 @@
+<!-- charm-kit -->
+<!-- A dial (ck.dial): turn a finger round the face to set a number, the way a watch's crown or bezel turns. Each minute ticks,
+     every fifth is a firmer mark, and it knocks once at 0 and at 60. The path can be a circle, an oval stretched to the box,
+     or the screen's own edge, and the dial can show as a ring, a knob alone, or nothing. Here the minutes for a timer. -->
+<div class="ck ck-field ck-night" id="app"></div>
+<script>
+var S = ck.state({ minutes: 25, path: 'circle', show: 'ring' });
+var app = document.getElementById('app');
+app.innerHTML = '<div class="mid"><p class="ck-display" id="n"></p><p class="ck-cue" id="sub"></p></div>';
+var n = document.getElementById('n'), sub = document.getElementById('sub');
+function words(v) { n.textContent = Math.round(v) + ' min'; sub.textContent = 'Turn to set · ' + S.path + ', ' + S.show; }
+words(S.minutes);
+ck.dial(app, {
+  value: S.minutes, min: 0, max: 60, home: 0, perTurn: 60, path: S.path, show: S.show, inset: S.path === 'edge' ? 10 : 22,
+  mark: function (k) { return k % 5 === 0; },
+  letGo: 'snap',
+  onTurn: words,
+  onEnd: function (v) { ck.set({ minutes: Math.round(v) }); }
+});
+</script>
+<style>
+#app{touch-action:none;user-select:none;-webkit-user-select:none}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+</style>

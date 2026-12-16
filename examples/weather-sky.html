@@ -47,22 +47,25 @@
 .air b{font-size:52px;line-height:1;font-weight:200;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 .air b small{font-size:20px;font-weight:300;letter-spacing:0;vertical-align:top;margin-left:2px;line-height:1.9}
 .air span{font-size:12px;font-weight:500;margin-top:2px}
-.dialing .air{opacity:.85}
+.ck-dialing .air{opacity:.85}
 .ring{position:absolute;inset:0;pointer-events:none}
 .ring .track{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:.16;transition:opacity .35s}
-.ring .arc,.ring .arc2{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .35s}
-.ring .knob{fill:var(--ck-paper);opacity:0;transition:opacity .5s,r .25s;transform-box:view-box;will-change:transform}
-.dialing .ring .track{opacity:.45}
-.turning .ring .arc,.turning .ring .arc2{opacity:.35}
-.dialing .ring .arc,.dialing .ring .arc2{opacity:.6}
-.turning .ring .knob{opacity:.6}
-.dialing .ring .knob{opacity:1;r:5.5px}
+/* Back at now, the knob and its trail wait half a second before they fade. */
+.ring .arc,.ring .arc2{fill:none;stroke:var(--ck-paper);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .35s .5s}
+.ring .knob{fill:var(--ck-paper);opacity:0;transition:opacity .5s .5s,r .25s;transform-box:view-box;will-change:transform}
+.ck-turning .ring .arc,.ck-turning .ring .arc2{transition-delay:0s}
+.ck-turning .ring .knob{transition:opacity .5s,r .25s}
+.ck-dialing .ring .track{opacity:.45}
+.ck-turning .ring .arc,.ck-turning .ring .arc2{opacity:.35}
+.ck-dialing .ring .arc,.ck-dialing .ring .arc2{opacity:.6}
+.ck-turning .ring .knob{opacity:.6}
+.ck-dialing .ring .knob{opacity:1;r:5.5px}
 </style>
 <script>
 /* Muse fills these from the weather it read this turn (ck.weather in the kit gives the shape). Left empty, the face says it has no source. */
 var S = ck.state({ place: '', asOf: '', unit: '', speed: '', now: null, hours: [], days: [], sun: null, hour: -1, at: '', shown: '' });
 var KEYS = [[0, '#02030a', '#0a0f2a'], [300, '#04051a', '#141a40'], [390, '#2a1f5a', '#e0705a'], [450, '#3a6fb0', '#f2b880'], [600, '#1d5fa8', '#8fd6ef'], [900, '#2a6cb5', '#a6dcf0'], [990, '#3b2a6a', '#ff9a52'], [1050, '#1a1440', '#c2456a'], [1140, '#05061a', '#1b2350'], [1440, '#02030a', '#0a0f2a']];
-var app = document.getElementById('app'), w = ck.weather(S), picked = S.hour, back = 0;
+var app = document.getElementById('app'), w = ck.weather(S), picked = S.hour;
 
 function mins(t) {
   var m = /(\d+)(?::(\d+))?\s*(am|pm)?/i.exec(String(t || ''));
@@ -227,7 +230,7 @@ function paint() {
   var ph = v.day ? -1 : Math.round(moonPhase(ck.now().getTime() + off * 60000) * 60) / 60;
   if (ph !== was.ph) { was.ph = ph; body.innerHTML = ph < 0 ? '' : moonSvg(ph); }
   if (clear !== was.clear) { was.clear = clear; starsEl.style.opacity = clear ? '1' : '0'; starsEl.classList.toggle('off', !clear); }
-  if (i !== picked) { if (down) { ck.buzz(4); } picked = i; }
+  picked = i;
   var temp = h ? h.temp : w.now.temp, rain = h ? h.rain : null;
   var words = (h ? h.at + dayOf(ahead(h)) : 'Now') + '|' + [h ? h.sky : w.now.sky, rain != null ? rain + '% rain' : ''].filter(Boolean).join(', ') + '|' + temps(temp);
   if (words !== was.words) { was.words = words; var p = words.split('|'); label.textContent = p[0]; cue.textContent = p[1]; big.innerHTML = p[2]; }
@@ -238,93 +241,33 @@ function paint() {
     arc.setAttribute('transform', turn);
     arc2.setAttribute('stroke-dasharray', (Math.max(0, off - TURN) / TURN * LEN2).toFixed(1) + ' ' + LEN2.toFixed(1));
     arc2.setAttribute('transform', turn);
-    /* Into the second turn the knob steps in onto the inner trail, with a firmer buzz, so a finger feels the lap. */
-    if (lap !== was.lap) { if (down && was.lap != null) { ck.buzz(lap ? 18 : 10); } was.lap = lap; knob.setAttribute('cy', CY - (lap ? R2 : R)); }
+    /* Into the second turn the knob steps in onto the inner trail; the dial buzzes firmer there, so a finger feels the lap. */
+    if (lap !== was.lap) { was.lap = lap; knob.setAttribute('cy', CY - (lap ? R2 : R)); }
   }
 }
 
 /* The dial turns like a real one: a touch anywhere picks it up where the knob is, and turning round the middle moves the knob
-   by the same angle, a full turn for 12 hours. It stops at now and at the last hour Muse read. The sky follows minute by minute,
-   the words snap to the nearest hour. */
-var down = false, spin = 0, hide = 0, lastA = 0, acc = 0;
-var rect = null;
-function angle(e) {
-  var r = rect || app.getBoundingClientRect();
-  var a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI;
-  return (a + 360) % 360;
+   by the same angle, a full turn for 12 hours and a second turn for the 12 after. It stops at now and at the last hour Muse
+   read. The sky follows minute by minute, the words snap to the nearest hour, and each hour ticks under the finger. Let go
+   and, after a breath, it unwinds back to now, the sky running back through the hours with it. A tap switches F and C. */
+function turnable() { return !w.none && w.hours.length > 1; }
+function dial() {
+  ck.dial(app, {
+    show: 'none', value: off, home: 0, min: 0, max: lastAhead, perTurn: TURN, laps: 2,
+    detent: hourAt, letGo: 'back', backAfter: 1200,
+    feel: { lap: 18, unlap: 10, stop: 0, home: 0 },
+    glideMs: function (from, to) { return 900 + Math.abs(from - to) / 1440 * 1300; },
+    onTurn: function (v) { off = v; paint(); },
+    onTap: function () { ck.set({ shown: (S.shown || base) === 'F' ? 'C' : 'F' }); was.words = ''; paint(); ck.buzz(6); }
+  });
+  /* A touch picks the dial up with a buzz of its own. */
+  app.addEventListener('pointerdown', function () { ck.buzz(8); });
 }
-function nearMiddle(e) {
-  var r = rect || app.getBoundingClientRect();
-  return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 14;
-}
-/* If the chat around the face still takes a drag for its own scrolling, the face turns the dial with sideways moves from then on:
-   right turns it forward, and a drag across the whole face runs through every hour Muse read. */
-var sideways = false, x0 = 0, off0 = 0;
-/* Finger moves come faster than the screen draws; keep the newest and draw it once a frame. */
-var want = null, frame = 0, tm = 0;
-function follow(e) {
-  var last = lastAhead();
-  if (sideways) { want = off0 + (e.clientX - x0) / Math.max(1, app.clientWidth - 40) * last; }
-  else {
-    /* Near the middle the angle swings wildly, so a finger there turns nothing. */
-    var a = angle(e), d = ((a - lastA + 540) % 360) - 180;
-    lastA = a;
-    if (!nearMiddle(e)) { acc += d; }
-    want = off0 + acc / 360 * TURN;
-  }
-  want = Math.max(0, Math.min(last, want));
-  /* At a stop the turn past it is dropped, so turning back moves the knob at once. */
-  if (!sideways) { acc = (want - off0) / TURN * 360; }
-  if (!frame) {
-    /* A web view that holds frames back still draws: a short timer stands in for the frame. */
-    var go = function () { cancelAnimationFrame(frame); clearTimeout(tm); frame = 0; if (want != null) { off = want; want = null; paint(); } };
-    frame = requestAnimationFrame(go); tm = setTimeout(go, 34);
-  }
-}
-/* The knob shows only while the dial is in use: it fades in at a touch and out once it is back at now. The dotted ring stays, faint. */
-function showKnob(on) { clearTimeout(hide); app.classList.toggle('turning', on); }
-app.addEventListener('pointerdown', function (e) {
-  if (w.none || w.hours.length < 2) { return; }
-  clearTimeout(back); cancelAnimationFrame(spin); down = true; app.classList.add('dialing'); showKnob(true);
-  try { app.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the page cannot hold still turns the dial */ }
-  /* Picked up where the knob is: a fresh touch moves nothing, and a touch before the unwind carries on from there. */
-  /* The face does not move under a finger, so where it sits is read once per touch, not on every move. */
-  rect = app.getBoundingClientRect(); x0 = e.clientX; off0 = off; lastA = angle(e); acc = 0;
-  ck.buzz(8);
-});
-app.addEventListener('pointermove', function (e) { if (down) { follow(e); } });
-/* In a phone's chat the page scrolls when a drag runs up or down; while a finger is on the dial, the face keeps the drag for itself. */
-['touchstart', 'touchmove'].forEach(function (t) {
-  app.addEventListener(t, function (e) { if (!w.none && w.hours.length > 1) { e.preventDefault(); } }, { passive: false });
-});
-/* Let go and, after a breath, the dial unwinds back to now, the sky running back through the hours with it. */
-function unwind() {
-  var from = off, t0 = 0, ms = 900 + from / 1440 * 1300;
-  function step(ts) {
-    if (!t0) { t0 = ts; }
-    var k = Math.min(1, (ts - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    off = from * (1 - e); paint();
-    if (k < 1) { spin = requestAnimationFrame(step); } else { off = 0; paint(); hide = setTimeout(function () { showKnob(false); }, 500); }
-  }
-  if (from <= 0) { off = 0; paint(); hide = setTimeout(function () { showKnob(false); }, 500); return; }
-  spin = requestAnimationFrame(step);
-}
-function done(e) {
-  if (!down) { return; }
-  down = false; app.classList.remove('dialing');
-  /* A tap that turned nothing switches the temperature between F and C. */
-  if (e && e.type === 'pointerup' && Math.abs(acc) < 4 && Math.abs(e.clientX - x0) < 6) {
-    ck.set({ shown: (S.shown || base) === 'F' ? 'C' : 'F' }); was.words = ''; paint(); ck.buzz(6);
-  }
-  if (e && e.type === 'pointercancel') { sideways = true; }
-  back = setTimeout(unwind, 1200);
-}
-app.addEventListener('pointerup', done);
-app.addEventListener('pointercancel', done);
 
 if (build()) {
-  if (picked >= 0 && w.hours[picked]) { off = ahead(w.hours[picked]) || 0; showKnob(off > 0); }
+  if (picked >= 0 && w.hours[picked]) { off = ahead(w.hours[picked]) || 0; }
   paint();
-  ck.tick(function () { if (!down && off === 0) { paint(); } }, 60000);
+  if (turnable()) { dial(); }
+  ck.tick(function () { if (off === 0 && !app.classList.contains('ck-dialing')) { paint(); } }, 60000);
 }
 </script>

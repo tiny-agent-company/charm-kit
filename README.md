@@ -11,8 +11,8 @@ Build widgets for the Meta Muse Charm.
 
 | | | |
 |:-:|:-:|:-:|
-| <img src="gallery/face-sky.webp" width="240" alt="The sky through every hour of the forecast, from now to the next afternoon"> | <img src="gallery/face-answer.webp" width="240" alt="Do I need an umbrella? Yes, and a tap shows the hours it rests on"> | <img src="gallery/face-rain.webp" width="240" alt="Rain at 4 pm, and a tap turns it to dry by 7 pm"> |
-| **Sky** (T3.5): every hour of the forecast, then back to now | **The answer** (W1.5): a tap shows the hours behind it | **Rain soon** (W1.3): a tap turns "Rain at" to "Dry by" |
+| <img src="gallery/face-sky.webp" width="240" alt="The sky through every hour of the forecast, a second turn inside the first, from now to the next afternoon"> | <img src="gallery/face-answer.webp" width="240" alt="Do I need an umbrella? Yes, and a tap shows the hours it rests on"> | <img src="gallery/face-rain.webp" width="240" alt="Rain at 4 pm, and a tap turns it to dry by 7 pm"> |
+| **Sky** (T3.5): every hour of the forecast over two turns, then back to now | **The answer** (W1.5): a tap shows the hours behind it | **Rain soon** (W1.3): a tap turns "Rain at" to "Dry by" |
 | <img src="gallery/face-dial.webp" width="240" alt="The dial runs a whole minute, a tick a second, then the minute hand steps on"> | <img src="gallery/face-blocks.webp" width="240" alt="The day left in blocks: the hour now drains, then the next hour turns orange"> | <img src="gallery/face-ring.webp" width="240" alt="The line round the screen's edge runs from midnight to midnight"> |
 | **Dial** (T3.6): a whole minute, then the minute hand steps on | **The day left** (T3.2): the hour now drains, then the next takes over | **The edge is the day** (T3.3): midnight to midnight round the edge |
 
@@ -22,6 +22,7 @@ A widget is a small HTML card Muse draws in its chat: a timer, the weather at a 
 
 - **Components** sized for the Charm's 225 px widget box: amounts, cards, lists, a deck of cards to swipe through, status marks, buttons and full-screen color fields. See [docs/components.md](docs/components.md).
 - **The Charm's own screen.** A field takes the screen's outline, measured on a Charm, under a domed crystal like a fine watch's glass: the edge darkens all the way round and a soft reflection lies across the top.
+- **A dial lab for developers.** A widget that runs on the Charm itself: turn to feel a dial, tap to tune it, and read off the `ck.dial` options for what feels right. See [The dial lab](#the-dial-lab).
 - **Haptics you write as math or music.** `ck.wave` shapes a vibration with any curve, and `ck.rhythm` plays one from a line of notes.
 - **An emulator.** `charm-kit emulator widget.html` runs a widget on an Android emulator shaped like the Charm, inside the page Muse builds round it, and shows each save. `--ask "Make me a timer"` first plays the ask spoken to the Charm, for a demo. See [docs/build-on-your-computer.md](docs/build-on-your-computer.md).
 - **Design validation.** `charm-kit build` checks every widget against Muse's limits and the Charm's screen before it is shown, and prints the one line Muse renders. A widget that fails never reaches the Charm.
@@ -86,6 +87,26 @@ Keep ~/workspace/widgets. When both are done, answer in one line.
 ```
 
 Your widgets stay in `~/workspace/widgets`. Ask Muse to delete that folder too if you want them gone.
+
+## The dial lab
+
+<img src="gallery/face-dial-lab.webp" width="240" alt="The dial lab: a turn, a tap into Tune, Let go set to back, and a turn that now glides home" align="right">
+
+A dial is felt as much as seen: how far a step is, how firm its buzz, what it does when the finger lets go. The desktop plays no haptics, so `examples/dial-lab.html` is a widget for tuning `ck.dial` on the Charm itself.
+
+- **Try.** The face is the dial alone, as a widget would have it. Turn anywhere and feel it. The faint band either side of its line is where a touch turns it.
+- **Tune.** A tap opens the settings on a wheel, one big card in the middle. Turn to roll it, tap a setting, turn to change it, tap to keep it. "Try it" goes back to the dial, built with the new settings.
+- **The settings** are the dial's own options: its size, which shapes it too (a true circle small, the screen's outline at the edge), what it shows, what it does on letting go, the steps in a turn, a firmer mark every few steps, the tick's buzz, where it stops (at a count of steps, or after a number of turns, each drawn inside the last) and the band a touch turns it in. A setting that only matters with another shows only then: how long "back" waits, how fast a glide goes, and the buzzes at a new turn and at the end.
+- **The code.** The last card is the `ck.dial` options for what is set, only those that differ from the kit's defaults, to carry into your widget.
+
+To put it on your Charm, build it and share it into Muse from an Android phone:
+
+```console
+$ charm-kit build examples/dial-lab.html -o dial-lab.html
+$ charm-kit phone show dial-lab.html
+```
+
+`charm-kit preview examples/dial-lab.html` runs it on your computer, without the buzzes.
 
 ## Two ways to use it
 

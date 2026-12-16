@@ -1,0 +1,4 @@
+{
+  "oval": { "i": 0, "path": "oval", "show": "knob" },
+  "edge": { "i": 2, "path": "edge", "show": "ring" }
+}

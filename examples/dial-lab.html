@@ -1,0 +1,219 @@
+<!-- charm-kit -->
+<!-- A dial lab for the Charm: try ck.dial on the device itself, and tune it with the same turn. It has two modes.
+     Try: the face is the dial alone, as a widget would get it; turn anywhere and feel it.
+     Tune: a tap opens the settings on a wheel, one big in the middle. Turn to roll it, tap a setting, turn to change its value, tap to keep it.
+     "Try it" at the top goes back to the dial, built again with the new settings. The settings are its size, which shapes it
+     too (a true circle small, the screen's own outline at the edge), what it shows, what it does on letting go, how many steps
+     a turn holds, which steps buzz harder, how long a tick buzzes, where it stops, at a count of steps or after a number of
+     turns, each turn drawn inside the last, and the band round its line that a touch turns it in. A setting that only matters with another shows only then:
+     how long "back" waits, how fast a glide goes, and the buzzes at a new turn and at the end.
+     The last card is the ck.dial options for what is set, to carry into a widget's code. -->
+<div class="ck ck-field ck-ink" id="app"></div>
+<script>
+var S = ck.state({ mode: 'try', size: 5, show: 'ring', letGo: 'stay', backAfter: 1200, glide: 'auto', perTurn: 24, mark: 6, tick: 4,
+  stops: 'none', turns: 'none', lapBuzz: 16, stopBuzz: 14, zone: 24, last: null });
+/* Where it stops: at a set count of steps, or else after a whole number of turns, or nowhere. */
+function ends() { return S.stops !== 'none' || S.turns !== 'none'; }
+function laps() { return S.stops !== 'none' ? Math.max(1, Math.ceil(S.stops / S.perTurn)) : S.turns !== 'none' ? S.turns : 1; }
+function end() { return S.stops !== 'none' ? S.stops : S.perTurn * laps(); }
+/* Each setting is its key, its name, its values, and, for one that only matters with another, when it shows. */
+var SETTINGS = [
+  ['size', 'Size', [1, 2, 3, 4, 5, 6, 7, 8, 9]],
+  ['show', 'Shows', ['ring', 'knob', 'none']],
+  ['letGo', 'Let go', ['stay', 'snap', 'back']],
+  ['backAfter', 'Back after', [600, 1200, 2000, 4000], function () { return S.letGo === 'back'; }],
+  /* How long a glide to a step or home takes; auto is the kit's own, longer the further it goes. */
+  ['glide', 'Glide', ['auto', 'slow', 'medium', 'fast'], function () { return S.letGo !== 'stay'; }],
+  ['perTurn', 'Steps', [8, 12, 24, 60]],
+  ['mark', 'Mark', ['off', 2, 3, 4, 6, 12]],
+  ['tick', 'Tick', [0, 2, 4, 6, 8, 12, 16, 24]],
+  /* A stop at a set count of steps, such as the last result or the most allowed; past a turn it goes on inside. */
+  ['stops', 'Stops at', ['none', 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 36, 48]],
+  /* With no count, how many whole turns before it stops; each turn past the first is drawn inside the last. */
+  ['turns', 'Turns', ['none', 1, 2, 3, 4, 5, 6, 7, 8], function () { return S.stops === 'none'; }],
+  ['lapBuzz', 'Lap buzz', [0, 8, 12, 16, 20, 24], function () { return laps() > 1; }],
+  ['stopBuzz', 'Stop buzz', [0, 6, 10, 14, 20, 24], ends],
+  ['zone', 'Band', [8, 12, 16, 24, 32, 40]]
+];
+function rows() { return SETTINGS.filter(function (t) { return !t[3] || t[3](); }); }
+var app = document.getElementById('app'), dial = null, turn = null;
+/* In Tune, the row the turn is on (0 is "Try it", the last is the code) and whether its value is being changed. */
+var row = 1, editing = false;
+
+/* Size 1 runs small and round in the middle; each step out brings it nearer the edge. Size 5 is the sky face's dial, 33 px
+   in and the biggest true circle; from there it rounds into the screen's outline, which size 9 follows. */
+var INSETS = [65, 57, 49, 41, 33, 27, 21, 15, 10];
+var GLIDE = { slow: 1600, medium: 900, fast: 400 };
+function inset() { return INSETS[S.size - 1]; }
+function fmt(k, v) {
+  if (k === 'tick' || k === 'lapBuzz' || k === 'stopBuzz') { return v + ' ms'; }
+  if (k === 'zone') { return v + ' px'; }
+  if (k === 'stops') { return v === 'none' ? 'none' : v + ' steps'; }
+  if (k === 'backAfter') { return v / 1000 + ' s'; }
+  if (k === 'mark') { return v === 'off' ? 'off' : 'every ' + v; }
+  return String(v);
+}
+
+/* The ck.dial options for what is set: the try dial is built from them, and the code card prints them. */
+function opts() {
+  var n = laps(),
+    o = { path: 'fit', inset: inset(), perTurn: S.perTurn, show: S.show, letGo: S.letGo, zone: S.zone, feel: { tick: S.tick } };
+  if (S.letGo === 'back') { o.backAfter = S.backAfter; }
+  if (S.letGo !== 'stay' && S.glide !== 'auto') { o.glideMs = function () { return GLIDE[S.glide]; }; }
+  if (n > 1) { o.laps = n; o.feel.lap = S.lapBuzz; }
+  if (ends()) { o.min = 0; o.max = end(); o.feel.stop = S.stopBuzz; }
+  if (S.mark !== 'off') { o.mark = function (k) { return k % S.mark === 0; }; }
+  return o;
+}
+/* Only what differs from the kit's own defaults is printed, so the card stays short enough to read at Charm size. */
+var KIT = { perTurn: 24, show: 'ring', letGo: 'stay', backAfter: 1200, tick: 4, lap: 16, stop: 14 };
+function code() {
+  var o = opts(), L = ["path:'fit', inset:" + o.inset], pair = [];
+  if (o.perTurn !== KIT.perTurn) { pair.push('perTurn:' + o.perTurn); }
+  if (o.show !== KIT.show) { pair.push("show:'" + o.show + "'"); }
+  if (pair.length) { L.push(pair.join(', ')); }
+  if (o.letGo !== KIT.letGo) { L.push("letGo:'" + o.letGo + "'"); }
+  if (o.backAfter && o.backAfter !== KIT.backAfter) { L.push('backAfter:' + o.backAfter); }
+  if (o.glideMs) { L.push('glideMs:()=>' + GLIDE[S.glide]); }
+  if (ends()) { L.push((o.laps ? 'laps:' + o.laps + ', ' : '') + 'min:0, max:' + o.max); }
+  if (o.mark) { L.push('mark:k=>k%' + S.mark + '===0'); }
+  L.push('zone:' + o.zone);
+  var f = Object.keys(o.feel).filter(function (k) { return o.feel[k] !== KIT[k]; }).map(function (k) { return k + ':' + o.feel[k]; });
+  if (f.length) { L.push('feel:{' + f.slice(0, 2).join(', ') + (f.length > 2 ? ',\n  ' + f.slice(2).join(', ') : '') + '}'); }
+  return L.join(',\n');
+}
+
+/* Try: the dial a widget would get with these settings, and the number it has turned to. */
+function tryIt() {
+  app.innerHTML = '<div class="lab-mid"><p class="ck-display lab-n" id="n">0</p></div>';
+  var n = document.getElementById('n'), o = opts();
+  o.value = 0; o.home = 0; o.showZone = true;
+  o.onTurn = function (v, id) {
+    n.textContent = String(Math.round(v));
+    if (!turn) { return; }
+    if (id !== turn.id) { turn.steps++; turn.id = id; }
+    var t = Date.now(), dt = (t - turn.t) / 1000;
+    if (dt > 0.03) { turn.fast = Math.max(turn.fast, Math.abs(v - turn.v) / S.perTurn * 360 / dt); turn.t = t; turn.v = v; }
+    turn.far = Math.max(turn.far, Math.abs(v - turn.v0));
+  };
+  dial = ck.dial(app, o);
+}
+
+/* Tune: the settings on a wheel, like a watch's picker: the one the turn is on big in the middle, the one before and after
+   small and faint, so the screen holds one thing a thumb works on. Once a setting is tapped the wheel holds its values
+   instead, and the big card wears the orange signal. */
+function item(i, R) {
+  if (i === 0) { return ['Try it', '→']; }
+  if (i > R.length) { return ['Code', '']; }
+  var t = R[i - 1]; return [t[1], fmt(t[0], S[t[0]])];
+}
+function list() {
+  var w = app.querySelector('.lab-wheel'), R = rows(), t = editing && R[row - 1], above = '', below = '', big = item(row, R), card;
+  if (t) {
+    var vs = t[2], k = vs.indexOf(S[t[0]]);
+    above = k > 0 ? fmt(t[0], vs[k - 1]) : ''; below = k < vs.length - 1 ? fmt(t[0], vs[k + 1]) : '';
+  } else {
+    above = row > 0 ? item(row - 1, R).join(' ') : ''; below = row <= R.length ? item(row + 1, R).join(' ') : '';
+  }
+  if (row > R.length) {
+    /* The code card takes the room of the rows round it. */
+    card = '<div class="lab-card lab-code"><small>ck.dial options</small><pre>' + code() + '</pre></div>';
+  } else {
+    card = '<p class="lab-near">' + above + '</p>' +
+      '<div class="lab-card' + (t ? ' edit' : '') + '"><small>' + big[0] + '</small><b>' + big[1] + '</b></div>' +
+      '<p class="lab-near">' + below + '</p>';
+  }
+  var dots = [];
+  for (var i = 0; i <= R.length + 1; i++) { dots.push('<i' + (i === row ? ' class="on"' : '') + '></i>'); }
+  w.innerHTML = card + '<p class="lab-dots">' + dots.join('') + '</p>' +
+    /* While a setting changes, a column of dots at the side counts its values and marks the one it is on. */
+    (t ? '<p class="lab-vdots">' + t[2].map(function (v) { return '<i' + (v === S[t[0]] ? ' class="on"' : '') + '></i>'; }).join('') + '</p>' : '');
+}
+function tune() {
+  app.innerHTML = '<div class="lab-wheel"></div>';
+  list();
+  var R = rows(), s = editing && R[row - 1], values = s && s[2];
+  dial = ck.dial(app, {
+    /* The ring and its knob stay in sight here, so it is plain that turning drives the wheel. */
+    show: 'ring', path: 'fit', inset: 10, home: 0, zone: 'all', perTurn: 12, step: 1, letGo: 'snap',
+    value: s ? values.indexOf(S[s[0]]) : row, min: 0, max: s ? values.length - 1 : R.length + 1,
+    /* A list longer than a turn goes on inside the last turn, the knob stepping in, so where it is still reads true. */
+    laps: Math.ceil(((s ? values.length - 1 : R.length + 1) + 1) / 12),
+    feel: { settle: 0, stop: 10 },
+    onTurn: function (v) {
+      var k = Math.round(v);
+      if (s) { if (S[s[0]] !== values[k]) { S[s[0]] = values[k]; list(); } }
+      else if (row !== k) { row = k; list(); }
+    }
+  });
+}
+function show() {
+  if (dial) { dial.destroy(); dial = null; }
+  app.classList.toggle('lab-tuning', S.mode === 'tune');
+  if (S.mode === 'tune') { tune(); } else { tryIt(); }
+}
+
+/* A tap is read here, not by the dial, so it counts anywhere on the face, inside the touch band or out. In Try it opens Tune;
+   in Tune it picks the row the turn is on: "Try it" goes back, a setting starts or ends changing its value, the code stays. */
+var down0 = null;
+app.addEventListener('pointerdown', function (e) { down0 = { x: e.clientX, y: e.clientY, v: dial.value() }; }, true);
+app.addEventListener('pointerup', function (e) {
+  var d = down0; down0 = null;
+  if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6 && dial.value() === d.v) { tap(); }
+}, true);
+function tap() {
+  var R = rows();
+  if (S.mode === 'tune' && row > R.length) { return; }
+  ck.buzz(6);
+  if (S.mode === 'try') { row = 1; editing = false; ck.set({ mode: 'tune' }); }
+  else if (row === 0) { editing = false; ck.set({ mode: 'try' }); }
+  else if (editing) { var k = R[row - 1][0], keep = {}; keep[k] = S[k]; editing = false; ck.set(keep); }
+  else { editing = true; }
+  show();
+}
+/* Each touch on the dial is a turn: how many steps it crossed, its fastest speed and how far it went, kept for Muse to read. */
+app.addEventListener('pointerdown', function () { turn = S.mode === 'try' ? { t: Date.now(), v: dial.value(), v0: dial.value(), id: null, steps: 0, fast: 0, far: 0 } : null; }, true);
+/* The heartbeat rests while a finger is on the face and for a few seconds after, so it never fights a turn. */
+var quiet = 0;
+app.addEventListener('pointerdown', function () { clearTimeout(quiet); app.classList.add('lab-quiet'); }, true);
+app.addEventListener('pointerup', function () {
+  clearTimeout(quiet); quiet = setTimeout(function () { app.classList.remove('lab-quiet'); }, 4000);
+  var t = turn; turn = null;
+  if (t && t.steps) { ck.set({ last: { steps: t.steps, degrees: Math.round(t.far / S.perTurn * 360), fastest: Math.round(t.fast) + ' deg/s' } }); }
+});
+show();
+</script>
+<style>
+#app{touch-action:none;user-select:none;-webkit-user-select:none}
+/* The clocks' look: true black, white paper, one orange signal for what the dial is doing, pieces edged in ink. */
+/* A lab shows what it is tuning: the path's dots brighter at rest than a widget's. */
+#app .ck-dial-track{opacity:.42}
+#app .ck-dial-arc{stroke:var(--ck-signal)}
+#app .ck-dial-knob{fill:var(--ck-signal);stroke:var(--ck-ink);stroke-width:1.5}
+.lab-mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.lab-n{margin:0;font-size:46px;animation:lab-beat 3.2s steps(48) infinite}
+.lab-quiet .lab-n{animation:none}
+/* A heartbeat in the number's orange shadow, two beats and a rest, says a tap opens the settings; the number stays still. */
+@keyframes lab-beat{0%,30%,100%{filter:drop-shadow(4px 5px 0 var(--ck-signal))}7%,21%{filter:drop-shadow(6px 8px 0 var(--ck-signal))}14%{filter:drop-shadow(4px 5px 0 var(--ck-signal))}}
+@media (prefers-reduced-motion:reduce){.lab-n{animation:none}}
+.lab-wheel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}
+.lab-near{margin:0;height:18px;font-size:14px;font-weight:600;color:var(--ck-muted);opacity:.7;white-space:nowrap}
+/* The setting the turn is on is a sticker card, its value big; a setting being changed wears the orange signal. */
+.lab-card{display:flex;flex-direction:column;align-items:center;min-width:116px;padding:7px 16px 9px;border-radius:14px;background:var(--ck-paper);color:var(--ck-ink);
+  box-shadow:0 0 0 2px var(--ck-ink),3px 4px 0 2px var(--ck-plate);transform:rotate(-2deg)}
+.lab-card small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.lab-card b{font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lab-card.edit{background:var(--ck-signal)}
+/* The code card: the options in small mono type, set flat so they read. */
+.lab-code{align-items:flex-start;min-width:0;padding:6px 10px 8px;transform:none}
+.lab-code small{font-size:12px}
+.lab-code pre{margin:3px 0 0;font:600 12px/1.3 ui-monospace,Menlo,monospace;white-space:pre}
+.lab-dots{display:flex;gap:5px;margin:2px 0 0}
+.lab-vdots{position:absolute;right:26px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px;margin:0}
+.lab-vdots i{width:5px;height:5px;border-radius:50%;background:var(--ck-paper);opacity:.35}
+.lab-vdots i.on{background:var(--ck-signal);opacity:1}
+.lab-tuning>.ck-dial .ck-dial-knob{opacity:1}
+.lab-tuning>.ck-dial .ck-dial-arc{opacity:.55}
+.lab-dots i{width:5px;height:5px;border-radius:50%;background:var(--ck-paper);opacity:.35}
+.lab-dots i.on{background:var(--ck-signal);opacity:1}
+</style>

@@ -57,6 +57,19 @@ var ck = (function () {
     try { if (navigator.vibrate) { navigator.vibrate(pattern || 10); } } catch (e) { }
   }
 
+  /* A control's touch, tuned like a fine watch's crown: short ticks of one length, firmer marks at the places that matter.
+     The Charm sets a buzz's length, not its strength, so a lighter feel is a shorter one. A tick comes at most once every
+     40 ms, so a fast turn skips ticks instead of running them together into a hum; a mark, a stop or a settle always plays.
+     kind: tick (a step), mark (a landmark such as now or midnight), lap and unlap (a dial passing a whole turn, out and back), stop (an end the control will not pass),
+     settle (the control comes to rest), home (it lands back where it started). Returns whether the device took it. */
+  var FEEL = { tick: 4, mark: 9, lap: 16, unlap: 10, stop: 14, settle: 5, home: [4, 46, 7] }, felt = 0;
+  function feel(kind, own) {
+    var p = own != null ? own : FEEL[kind] || FEEL.tick, t = Date.now();
+    if (kind === 'tick' && t - felt < 40) { return false; }
+    felt = t;
+    try { return navigator.vibrate ? navigator.vibrate(p) : false; } catch (e) { return false; }
+  }
+
   /* An inked piece springs when touched: it grows a little past its size, settles back, and buzzes once. */
   function pop(el) {
     if (!el) return;
@@ -173,7 +186,8 @@ var ck = (function () {
     return { go: go, index: function () { return i; } };
   }
 
-  /* A swipeable list. opts: { auto: ms between moves, onChange: function (i) }. Returns { go, index, stop }. */
+  /* A swipeable list. opts: { auto: ms between moves, onChange: function (i), dial: true or ck.dial's options }.
+     Returns { go, index, stop, dial }. */
   function carousel(el, opts) {
     opts = opts || {};
     var track = el.querySelector('.ck-track');
@@ -191,7 +205,7 @@ var ck = (function () {
     }
     function go(k, smooth) {
       k = Math.max(0, Math.min(n - 1, k));
-      track.scrollTo({ left: k * track.clientWidth, behavior: smooth === false ? 'auto' : 'smooth' });
+      track.scrollTo({ left: track.children[k].offsetLeft - track.children[0].offsetLeft, behavior: smooth === false ? 'auto' : 'smooth' });
       show(k);
       plan();
     }
@@ -226,7 +240,281 @@ var ck = (function () {
     }
     if (!auto && bar) { bar.parentNode.classList.add('ck-hide'); }
     go(opts.start || 0, false);
-    return { go: go, index: function () { return i; }, stop: stop };
+    /* With opts.dial, a finger turning round the screen moves through the cards as well as a swipe does: the cards follow
+       the turn, each one ticks as it lands, and letting go settles on the nearest. opts.dial is true or ck.dial's own
+       options; by default the path is an oval round the widget, shown as a knob while turning, and only a touch near it
+       turns, so a swipe across the cards stays a swipe. */
+    var turner = null, turning = false;
+    if (opts.dial) {
+      var d = opts.dial === true ? {} : opts.dial;
+      turner = dial(d.el || el.closest('.ck') || el, Object.assign({ path: 'oval', show: 'knob', zone: 30, perTurn: 8, inset: 12 }, d, {
+        value: i, min: 0, max: n - 1, home: 0, step: 1, letGo: 'snap',
+        onTurn: function (v) {
+          if (!turning) { turning = true; if (auto) { stop(); } track.style.scrollSnapType = 'none'; }
+          var k = Math.floor(v), c = track.children, a = c[k].offsetLeft - c[0].offsetLeft, b = c[Math.min(n - 1, k + 1)].offsetLeft - c[0].offsetLeft;
+          track.scrollTo({ left: a + (b - a) * (v - k), behavior: 'auto' });
+          show(Math.round(v));
+        },
+        onEnd: function (v) { turning = false; track.style.scrollSnapType = ''; go(Math.round(v), false); }
+      }));
+      var shown = show;
+      show = function (k) { shown(k); if (turner && !turning && turner.value() !== k) { turner.set(k); } };
+    }
+    return { go: go, index: function () { return i; }, stop: stop, dial: turner };
+  }
+
+  /* A dial: a finger turning round the middle of el steps a value, the way a watch's crown or bezel does. The dial is the
+     gesture, not a picture: what a step means is the widget's (an hour of the forecast, a card, a minute), and it can show
+     as a ring, as a knob alone, or not at all.
+     opts: {
+       value, min, max      where it starts and the ends it stops at (default 0, no ends); an end can be a function,
+                            read on every move, for an end that moves, such as the last hour of a forecast
+       perTurn              how much one whole trip round the path moves the value (default 24)
+       step                 a tick every this much (default 1); detent(v) instead names the step a value is in
+       mark(id)             true for a step that is a landmark, felt firmer
+       path                 'fit' (a circle well inside the screen that rounds into the screen's outline as inset brings
+                            it nearer the edge: a true circle from 33 px in, the sky face's size, the screen's outline at 10), 'circle',
+                            'rounded' (a rounded square, between a circle and the edge), 'oval' (a circle
+                            stretched to el's box, so on the Charm's square screen it is a circle) or 'edge' (the screen's
+                            own outline); a turn counts
+                            the distance along the path, so every part of an oval or the edge turns at the same rate
+       inset                how far inside el the path runs, in px (default 24); with path 'fit' it sets the shape too
+       show                 'ring' (a faint dotted path, the arc turned and a knob), 'knob' (the knob alone, while turning)
+                            or 'none'
+       at                   where on the path the value 0 sits, as a share of the way round from the top (default 0),
+                            or a function that answers it, for a dial whose 0 moves, such as now on a clock
+       zone                 'all' to turn from anywhere, or a width in px: only a touch that near the path turns, so a
+                            swipe across the middle stays the page's
+       showZone             draw the band a touch turns the dial in, faintly, for tuning a dial (default false)
+       laps                 how many turns are drawn: past a whole turn the arc goes on inside the last one and the knob
+                            steps in onto it, felt firmer as it crosses (default 1); min and max still set the stops
+       feel                 the buzz for any kind, to set it for this dial alone: { lap: 18, unlap: 10, home: 0 },
+                            0 for none (kinds: tick, mark, lap and unlap, stop, settle, home)
+       glideMs(from, to)    how long a glide back or to a step takes (default a quick one, longer the further it goes)
+       letGo                'stay', 'snap' (to the nearest step) or 'back' (to home, after backAfter ms; default 1200)
+       home                 where 'back' returns to (default the starting value)
+       onTurn(v, id, lap)   as the value moves, with the lap it is on, 0 for the first; onTap(e) for a touch that turned nothing; onEnd(v) when it comes to rest
+     }
+     Returns { value, set(v, smooth), paint, destroy }. */
+  function dial(el, opts) {
+    opts = opts || {};
+    var lo = opts.min == null ? -Infinity : opts.min, hi = opts.max == null ? Infinity : opts.max, min = lo, max = hi;
+    function ends() { min = typeof lo === 'function' ? lo() : lo; max = typeof hi === 'function' ? hi() : hi; }
+    function nudge(kind) { var o = opts.feel; if (o && kind in o) { if (o[kind]) { feel(kind, o[kind]); } return; } feel(kind); }
+    var perTurn = opts.perTurn || 24, step = opts.step || 1, inset = opts.inset == null ? 24 : opts.inset;
+    var show = opts.show || 'ring', shape = opts.path || 'circle', zone = opts.zone == null ? 'all' : opts.zone;
+    var value = opts.value || 0, home = opts.home == null ? value : opts.home, letGo = opts.letGo || 'stay';
+    var detent = opts.detent || function (v) { return Math.round(v / step); };
+    var pts = [], lens = [], total = 0, angs = [], W = 0, H = 0, svg = null, arc = null, knob = null;
+    var laps = Math.max(1, opts.laps || 1), LAP = 7, lapArc = null, lap = 0, FIT_ROUND = 33, FIT_EDGE = 10;
+
+    /* The path as 360 points round the middle, clockwise from the top: a superellipse, n 2 for a circle or an oval, 3 for
+       a rounded square and 4.5 for the screen's outline, with the length run so far at each point and the angle each sits at from the middle. */
+    function measure() {
+      W = el.clientWidth || 233; H = el.clientHeight || 233;
+      var cx = W / 2, cy = H / 2, a = cx - inset, b = cy - inset, n = shape === 'edge' ? 4.5 : shape === 'rounded' ? 3 : 2;
+      if (shape === 'circle' || shape === 'rounded' || shape === 'fit') { a = b = Math.min(a, b); }
+      /* Fit: a circle while the path keeps well inside the screen, rounding into the screen's own outline as it nears the
+         edge, so one setting, its size, decides its shape too. */
+      if (shape === 'fit') { var t = Math.max(0, Math.min(1, (FIT_ROUND - inset) / (FIT_ROUND - FIT_EDGE))); n = 2 + 2.5 * t * t * (3 - 2 * t); }
+      pts = []; lens = []; angs = []; total = 0;
+      for (var k = 0; k <= 360; k++) {
+        var t = k / 360 * 2 * Math.PI, s = Math.sin(t), c = Math.cos(t);
+        var x = cx + a * (s < 0 ? -1 : 1) * Math.pow(Math.abs(s), 2 / n), y = cy - b * (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), 2 / n);
+        if (k) { total += Math.hypot(x - pts[k - 1][0], y - pts[k - 1][1]); }
+        pts.push([x, y]); lens.push(total);
+        angs.push(k === 360 ? 360 : (Math.atan2(x - cx, cy - y) * 180 / Math.PI + 360) % 360);
+      }
+    }
+    /* How far round the path a point is, 0 to 1, read from its angle about the middle. */
+    function share(x, y) {
+      var g = (Math.atan2(x - W / 2, H / 2 - y) * 180 / Math.PI + 360) % 360, k = 1;
+      while (k < 360 && angs[k] < g) { k++; }
+      var f = (g - angs[k - 1]) / Math.max(1e-6, angs[k] - angs[k - 1]);
+      return (lens[k - 1] + f * (lens[k] - lens[k - 1])) / total;
+    }
+    function at(f) {
+      f = ((f % 1) + 1) % 1;
+      var want = f * total, k = 1;
+      while (k < 360 && lens[k] < want) { k++; }
+      var u = (want - lens[k - 1]) / Math.max(1e-6, lens[k] - lens[k - 1]);
+      return [pts[k - 1][0] + u * (pts[k][0] - pts[k - 1][0]), pts[k - 1][1] + u * (pts[k][1] - pts[k - 1][1])];
+    }
+    function draw() {
+      if (show === 'none' && !opts.showZone) { return; }
+      var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z';
+      if (!svg) {
+        svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', show === 'knob' ? 'ck-dial ck-dial-bare' : show === 'none' ? 'ck-dial ck-dial-hidden' : 'ck-dial');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = (opts.showZone ? '<path class="ck-dial-zone"/>' : '') +
+          '<path class="ck-dial-track" pathLength="72"/><path class="ck-dial-arc" pathLength="1"/><circle class="ck-dial-knob" r="4"/>';
+        el.appendChild(svg);
+        arc = svg.querySelector('.ck-dial-arc'); knob = svg.querySelector('.ck-dial-knob');
+      }
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      [].forEach.call(svg.querySelectorAll('.ck-dial-track,.ck-dial-arc'), function (p) { p.setAttribute('d', d); });
+      /* The band a touch turns the dial in: the whole face but its dead middle, or the zone's width either side of the path. */
+      var z = opts.showZone && svg.querySelector('.ck-dial-zone');
+      if (z) {
+        if (zone === 'all') { z.setAttribute('d', 'M0 0H' + W + 'V' + H + 'H0Z' + 'M' + (W / 2 + 14) + ' ' + H / 2 + 'a14 14 0 1 0 -28 0a14 14 0 1 0 28 0Z'); z.setAttribute('class', 'ck-dial-zone ck-dial-zone-all'); }
+        else { z.setAttribute('d', d); z.setAttribute('class', 'ck-dial-zone'); z.style.strokeWidth = 2 * zone + 'px'; }
+      }
+      /* Each lap past the first runs on a path LAP px inside the one before it. */
+      if (laps > 1 && !lapArc) {
+        lapArc = [];
+        for (var l = 1; l < laps; l++) {
+          var q = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          q.setAttribute('class', 'ck-dial-arc ck-dial-lap'); q.setAttribute('pathLength', '1');
+          svg.insertBefore(q, knob); lapArc.push(q);
+        }
+      }
+      (lapArc || []).forEach(function (q, l) { q.setAttribute('d', inward((l + 1) * LAP)); });
+    }
+    /* The path drawn px nearer the middle, each point moved in along its line to the middle. */
+    function inward(px) {
+      var cx = W / 2, cy = H / 2;
+      return 'M' + pts.map(function (p) { var dx = p[0] - cx, dy = p[1] - cy, r = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - px / r); return (cx + dx * k).toFixed(1) + ' ' + (cy + dy * k).toFixed(1); }).join('L') + 'Z';
+    }
+    function origin() { return typeof opts.at === 'function' ? opts.at() : (opts.at || 0); }
+    /* The knob sits as far round the path as the value has turned from 0; the arc runs from home to the knob. */
+    function paint() {
+      if (!knob) { return; }
+      var f0 = origin(), p = at(f0 + value / perTurn), run = Math.abs(value - home), len = Math.min(1, run / perTurn);
+      var l = Math.min(laps - 1, Math.floor(run / perTurn)), cx = W / 2, cy = H / 2, dx = p[0] - cx, dy = p[1] - cy, k = Math.max(0, 1 - l * LAP / (Math.hypot(dx, dy) || 1));
+      knob.setAttribute('cx', (cx + dx * k).toFixed(1)); knob.setAttribute('cy', (cy + dy * k).toFixed(1));
+      (lapArc || []).forEach(function (q, i) {
+        var part = Math.max(0, Math.min(1, run / perTurn - (i + 1)));
+        q.setAttribute('stroke-dasharray', part.toFixed(4) + ' ' + (1 - part + 1e-4).toFixed(4));
+        q.setAttribute('stroke-dashoffset', (-(((f0 + Math.min(home, value) / perTurn) % 1 + 1) % 1)).toFixed(4));
+      });
+      arc.setAttribute('stroke-dasharray', len.toFixed(4) + ' ' + (1 - len + 1e-4).toFixed(4));
+      arc.setAttribute('stroke-dashoffset', (-(((f0 + Math.min(home, value) / perTurn) % 1 + 1) % 1)).toFixed(4));
+    }
+
+    var box = null, down = false, id = detent(value), lastF = 0, acc = 0, v0 = 0, x0 = 0, y0 = 0, moved = 0, sideways = false;
+    var stopped = '', want = null, frame = 0, tm = 0, spin = 0, back = 0, pid = null;
+    function clamp(v) { ends(); return Math.max(min, Math.min(max, v)); }
+    function move(v, touching, quiet) {
+      var c = clamp(v), end = v > max ? 'max' : v < min ? 'min' : '';
+      if (touching && end && end !== stopped) { nudge('stop'); }
+      stopped = end;
+      value = c;
+      var k = detent(value), l = Math.floor(Math.abs(value - home) / perTurn);
+      if (l !== lap) { if (touching && laps > 1 && Math.min(l, laps) !== Math.min(lap, laps)) { nudge(l > lap ? 'lap' : 'unlap'); } lap = l; }
+      if (k !== id) { id = k; if (touching) { nudge(opts.mark && opts.mark(k) ? 'mark' : 'tick'); } }
+      paint();
+      if (opts.onTurn && !quiet) { opts.onTurn(value, id, lap); }
+      return c;
+    }
+    /* Finger moves come faster than the screen draws: keep the newest and draw it once a frame, with a short timer standing
+       in for a web view that holds frames back. */
+    function soon(v) {
+      want = v;
+      if (frame) { return; }
+      var go = function () { cancelAnimationFrame(frame); clearTimeout(tm); frame = 0; if (want != null) { var w = want; want = null; move(w, down); } };
+      frame = requestAnimationFrame(go); tm = setTimeout(go, 34);
+    }
+    /* A glide runs on frames, with a short timer standing in for a web view that holds frames back. */
+    var spinT = 0;
+    function halt() { cancelAnimationFrame(spin); clearTimeout(spinT); }
+    function glide(to, done) {
+      var from = value, t0 = Date.now(), ms = opts.glideMs ? opts.glideMs(from, to) : Math.min(1600, 260 + Math.abs(to - from) / perTurn * 1300);
+      function stepper() {
+        halt();
+        var k = Math.min(1, (Date.now() - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        move(from + (to - from) * e, false);
+        if (k < 1) { spin = requestAnimationFrame(stepper); spinT = setTimeout(stepper, 20); } else { move(to, false); if (done) { done(); } }
+      }
+      if (from === to) { move(to, false); if (done) { done(); } return; }
+      stepper();
+    }
+    function rest(kind) {
+      el.classList.toggle('ck-turning', value !== home);
+      if (kind) { nudge(kind); }
+      if (opts.onEnd) { opts.onEnd(value); }
+    }
+    function near(e) {
+      if (zone === 'all') { return true; }
+      var r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = at(share(x, y));
+      return Math.hypot(x - p[0], y - p[1]) <= zone;
+    }
+
+    function onDown(e) {
+      if (!near(e)) { return; }
+      var r = box = el.getBoundingClientRect();
+      clearTimeout(back); halt();
+      down = true; pid = e.pointerId; moved = 0; acc = 0; v0 = value; stopped = '';
+      x0 = e.clientX; y0 = e.clientY; lastF = share(e.clientX - r.left, e.clientY - r.top);
+      el.classList.add('ck-turning', 'ck-dialing');
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the page cannot hold still turns the dial */ }
+    }
+    function onMove(e) {
+      if (!down || e.pointerId !== pid) { return; }
+      /* The widget does not move under a finger, so its box is read once per touch, not on every move. */
+      var r = box || el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      moved = Math.max(moved, Math.hypot(e.clientX - x0, e.clientY - y0));
+      /* If the chat around the widget takes drags for its own scrolling, the dial turns with sideways moves instead. */
+      if (sideways) {
+        var span = isFinite(max - min) ? max - min : perTurn;
+        soon(v0 + (e.clientX - x0) / Math.max(1, W - 40) * span);
+        return;
+      }
+      /* Near the middle the angle swings wildly, so a finger there turns nothing. */
+      var f = share(x, y), d = ((f - lastF + 1.5) % 1) - .5;
+      lastF = f;
+      if (Math.hypot(x - W / 2, y - H / 2) >= 14) { acc += d; }
+      var v = v0 + acc * perTurn;
+      /* At an end the turn past it is dropped, so turning back moves at once. */
+      if (v > max || v < min) { acc = (clamp(v) - v0) / perTurn; }
+      soon(v);
+    }
+    function onUp(e) {
+      if (!down || (e && e.pointerId !== pid)) { return; }
+      /* A move still waiting for its frame lands now, so it never comes after the dial settles. */
+      cancelAnimationFrame(frame); clearTimeout(tm); frame = 0;
+      if (want != null) { var last = want; want = null; move(last, true); }
+      down = false; box = null; el.classList.remove('ck-dialing');
+      if (e && e.type === 'pointercancel') { sideways = true; }
+      if (e && e.type === 'pointerup' && moved < 6 && opts.onTap) { opts.onTap(e); }
+      if (letGo === 'snap') { glide(Math.round(value / step) * step, function () { rest('settle'); }); }
+      else if (letGo === 'back') { back = setTimeout(function () { var far = value !== home; glide(home, function () { rest(far ? 'home' : ''); }); }, opts.backAfter == null ? 1200 : opts.backAfter); }
+      else { rest(moved >= 6 ? 'settle' : ''); }
+    }
+    function hold(e) { if (down || near(e.touches ? e.touches[0] : e)) { e.preventDefault(); } }
+
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+    /* In a phone's chat the page scrolls when a drag runs up or down; while a finger turns the dial, the dial keeps it. */
+    el.addEventListener('touchstart', hold, { passive: false });
+    el.addEventListener('touchmove', hold, { passive: false });
+    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; }
+    measure(); draw(); paint();
+    /* Muse can draw a widget again while its frame is still opening, so the box a dial first reads can be a sliver of its
+       size (on 2026-12-10 a timer turned in the phone app came back as a ring 16 px wide). It measures again whenever the
+       box changes. */
+    function resize() { if (el.clientWidth !== W || el.clientHeight !== H) { measure(); draw(); paint(); } }
+    var sized = window.ResizeObserver ? new ResizeObserver(resize) : null;
+    if (sized) { sized.observe(el); }
+    window.addEventListener('resize', resize);
+    el.classList.toggle('ck-turning', value !== home);
+    return {
+      value: function () { return value; },
+      paint: paint,
+      set: function (v, smooth) { halt(); if (smooth) { glide(clamp(v)); } else { id = detent(clamp(v)); move(v, false, true); } },
+      destroy: function () {
+        /* A glide or a wait to go home still running would move a dial that is gone, and its classes would stay. */
+        clearTimeout(back); halt(); cancelAnimationFrame(frame); clearTimeout(tm);
+        el.classList.remove('ck-turning', 'ck-dialing');
+        ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (t, k) { el.removeEventListener(t, [onDown, onMove, onUp, onUp][k]); });
+        el.removeEventListener('touchstart', hold); el.removeEventListener('touchmove', hold);
+        if (sized) { sized.disconnect(); }
+        window.removeEventListener('resize', resize);
+        if (svg) { svg.remove(); }
+      }
+    };
   }
 
   /* The check mark used by buttons and the done screen. */
@@ -443,5 +731,5 @@ var ck = (function () {
     if (document.body) { watchFit(); } else { document.addEventListener('DOMContentLoaded', watchFit); }
   }
 
-  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, weather: weather, skyKind: skyKind, skyArt: skyArt, needs: needs, spark: spark, mark: mark, now: now, asOf: asOf, clockTime: clockTime, tick: tick, ring: ring, more: more, fit: fit };
+  return { state: state, set: set, on: on, turns: turns, money: money, buzz: buzz, pop: pop, wave: wave, rhythm: rhythm, carousel: carousel, deck: deck, check: check, esc: esc, weather: weather, skyKind: skyKind, skyArt: skyArt, needs: needs, spark: spark, mark: mark, now: now, asOf: asOf, clockTime: clockTime, tick: tick, ring: ring, more: more, fit: fit, feel: feel, dial: dial };
 })();

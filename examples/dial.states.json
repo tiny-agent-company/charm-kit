@@ -1,0 +1,7 @@
+{
+  "circle": { "minutes": 25, "path": "circle", "show": "ring" },
+  "oval": { "minutes": 40, "path": "oval", "show": "ring" },
+  "edge": { "minutes": 10, "path": "edge", "show": "ring" },
+  "knob": { "minutes": 25, "path": "circle", "show": "knob" },
+  "none": { "minutes": 25, "path": "circle", "show": "none" }
+}
