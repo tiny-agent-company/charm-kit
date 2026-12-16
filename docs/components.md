@@ -35,7 +35,7 @@ The easiest way to start is to copy an example and make it your own:
 | `clock-blocks.html` | The day, midnight to midnight, as 24 blocks: gone, now and to come. A tap names an hour |
 | `clock-ring.html` | The screen's edge is the day, drawn as far as it has gone. A touch picks the rider up where it is, and turning round the face moves it to any time; in a phone's chat the drag stays on the face |
 | `clock-dial.html` | Hands, with the marks along the screen's own outline; hold for the date |
-| `weather-sky.html` | The sky now, from the clock and the day's sunrise and sunset, with the weather in it: rain, snow, fog, clouds and storms. The temperature and the sky in words sit faint above the horizon, and a tap switches F and C. The moon shows its phase. A 24-hour dial picked up where its knob is: turn round the face to look ahead, let go and it unwinds back to now |
+| `weather-sky.html` | The sky now, filling the face with no horizon, from the clock and the day's sunrise and sunset, with the weather in it: rain, snow, fog, clouds and storms. The temperature and the sky in words sit faint in the middle, and a tap switches F and C. The moon shows its phase. The dial is a 12-hour clock with faint hour marks, picked up where its knob is: turn round the face to look ahead, the hour beside the knob and 12, 3, 6 and 9 showing, a tick each hour and firmer at 3, 6, 9 and 12; a second turn runs inside the first; let go and it unwinds back to now |
 | `shop.html` | A shopping flow: browse, a cart that scrolls when it runs long, done |
 | `product-list.html` | A list your agent fills in with live results every turn; opencommerce ships it as is |
 | `hello.html` | The smallest useful widget. Copy it to start |

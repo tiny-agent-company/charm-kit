@@ -57,6 +57,13 @@ test('each step ticks, a landmark is firmer, an end knocks once and holds, and l
   assert.deepEqual(p.sent, [4, 4, 4, 4, 9, 4, 14, 5]);
 });
 
+test('a landmark can name its own buzz, so a clock ticks lightly and firmer at its quarters', () => {
+  const p = page();
+  p.ck.dial(p.el, { value: 0, min: 0, max: 6, perTurn: 60, mark: (k) => (k === 3 ? 9 : k === 6 ? 14 : false) });
+  p.turn(0, 60);
+  assert.deepEqual(p.sent.slice(0, 6), [4, 4, 9, 4, 4, 14]);
+});
+
 test('a touch that turns nothing is a tap, and no buzz comes on touch-down', () => {
   const p = page();
   let tapped = 0;

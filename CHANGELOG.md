@@ -10,6 +10,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 - The sky face and the ring clock turn on `ck.dial`. The sky keeps its feel: 12 hours a turn, a second turn inside the first, its own buzzes and its own unwind back to now.
 - `examples/dial-lab.html` is a widget for tuning a dial on the Charm: turn to try it, tap to tune its options on a wheel, and the last card prints the `ck.dial` options that differ from the defaults. The README's new section "The dial lab" shows it.
 - `charm-kit gallery` records a face live when its paused clock cannot (the sky's second turn holds its screenshots), and draws SVG lines without fades in recordings, whose fade after a long turn held them too. The sky's recording now runs its second turn.
+- The sky face fills the whole screen with sky, with no horizon and no black band below it; the sun and moon fade in and out at the ends of their arc. Its dial reads as a 12-hour clock: 12 faint hour marks on the ring, the knob as the hour hand's tip, the hour beside the knob, and 12, 3, 6 and 9 fading in while a finger turns. A later day shows above the temperature, which now sits in the middle. Each hour ticks, firmer at 3, 6 and 9 and firmest at 12. Rain steps twenty times a second, so a storm over the whole face stays within the drawing budget.
+- A dial's `mark(id)` can answer a buzz length in ms instead of true, so one step can be felt lighter or firmer than another.
 
 ## 0.9.1
 
