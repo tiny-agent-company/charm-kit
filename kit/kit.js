@@ -272,7 +272,9 @@ var ck = (function () {
        perTurn              how much one whole trip round the path moves the value (default 24)
        step                 a tick every this much (default 1); detent(v) instead names the step a value is in
        mark(id)             true for a step that is a landmark, felt firmer
-       path                 'circle', 'oval' (stretched to el's box) or 'edge' (the screen's own outline); a turn counts
+       path                 'circle', 'rounded' (a rounded square, between a circle and the edge), 'oval' (a circle
+                            stretched to el's box, so on the Charm's square screen it is a circle) or 'edge' (the screen's
+                            own outline); a turn counts
                             the distance along the path, so every part of an oval or the edge turns at the same rate
        inset                how far inside el the path runs, in px (default 24)
        show                 'ring' (a faint dotted path, the arc turned and a knob), 'knob' (the knob alone, while turning)
@@ -303,12 +305,12 @@ var ck = (function () {
     var pts = [], lens = [], total = 0, angs = [], W = 0, H = 0, svg = null, arc = null, knob = null;
     var laps = Math.max(1, opts.laps || 1), LAP = 7, lapArc = null, lap = 0;
 
-    /* The path as 360 points round the middle, clockwise from the top: a superellipse, n 2 for a circle or an oval and 4.5
-       for the screen's outline, with the length run so far at each point and the angle each sits at from the middle. */
+    /* The path as 360 points round the middle, clockwise from the top: a superellipse, n 2 for a circle or an oval, 3 for
+       a rounded square and 4.5 for the screen's outline, with the length run so far at each point and the angle each sits at from the middle. */
     function measure() {
       W = el.clientWidth || 233; H = el.clientHeight || 233;
-      var cx = W / 2, cy = H / 2, a = cx - inset, b = cy - inset, n = shape === 'edge' ? 4.5 : 2;
-      if (shape === 'circle') { a = b = Math.min(a, b); }
+      var cx = W / 2, cy = H / 2, a = cx - inset, b = cy - inset, n = shape === 'edge' ? 4.5 : shape === 'rounded' ? 3 : 2;
+      if (shape === 'circle' || shape === 'rounded') { a = b = Math.min(a, b); }
       pts = []; lens = []; angs = []; total = 0;
       for (var k = 0; k <= 360; k++) {
         var t = k / 360 * 2 * Math.PI, s = Math.sin(t), c = Math.cos(t);
