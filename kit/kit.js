@@ -60,11 +60,11 @@ var ck = (function () {
   /* A control's touch, tuned like a fine watch's crown: short ticks of one length, firmer marks at the places that matter.
      The Charm sets a buzz's length, not its strength, so a lighter feel is a shorter one. A tick comes at most once every
      40 ms, so a fast turn skips ticks instead of running them together into a hum; a mark, a stop or a settle always plays.
-     kind: tick (a step), mark (a landmark such as now or midnight), stop (an end the control will not pass),
+     kind: tick (a step), mark (a landmark such as now or midnight), lap and unlap (a dial passing a whole turn, out and back), stop (an end the control will not pass),
      settle (the control comes to rest), home (it lands back where it started). Returns whether the device took it. */
-  var FEEL = { tick: 4, mark: 9, stop: 14, settle: 5, home: [4, 46, 7] }, felt = 0;
-  function feel(kind) {
-    var p = FEEL[kind] || FEEL.tick, t = Date.now();
+  var FEEL = { tick: 4, mark: 9, lap: 16, unlap: 10, stop: 14, settle: 5, home: [4, 46, 7] }, felt = 0;
+  function feel(kind, own) {
+    var p = own != null ? own : FEEL[kind] || FEEL.tick, t = Date.now();
     if (kind === 'tick' && t - felt < 40) { return false; }
     felt = t;
     try { return navigator.vibrate ? navigator.vibrate(p) : false; } catch (e) { return false; }
@@ -267,7 +267,8 @@ var ck = (function () {
      gesture, not a picture: what a step means is the widget's (an hour of the forecast, a card, a minute), and it can show
      as a ring, as a knob alone, or not at all.
      opts: {
-       value, min, max      where it starts and the ends it stops at (default 0, no ends)
+       value, min, max      where it starts and the ends it stops at (default 0, no ends); an end can be a function,
+                            read on every move, for an end that moves, such as the last hour of a forecast
        perTurn              how much one whole trip round the path moves the value (default 24)
        step                 a tick every this much (default 1); detent(v) instead names the step a value is in
        mark(id)             true for a step that is a landmark, felt firmer
@@ -280,19 +281,27 @@ var ck = (function () {
                             or a function that answers it, for a dial whose 0 moves, such as now on a clock
        zone                 'all' to turn from anywhere, or a width in px: only a touch that near the path turns, so a
                             swipe across the middle stays the page's
+       laps                 how many turns are drawn: past a whole turn the arc goes on inside the last one and the knob
+                            steps in onto it, felt firmer as it crosses (default 1); min and max still set the stops
+       feel                 the buzz for any kind, to set it for this dial alone: { lap: 18, unlap: 10, home: 0 },
+                            0 for none (kinds: tick, mark, lap and unlap, stop, settle, home)
+       glideMs(from, to)    how long a glide back or to a step takes (default a quick one, longer the further it goes)
        letGo                'stay', 'snap' (to the nearest step) or 'back' (to home, after backAfter ms; default 1200)
        home                 where 'back' returns to (default the starting value)
-       onTurn(v, id)        as the value moves; onTap(e) for a touch that turned nothing; onEnd(v) when it comes to rest
+       onTurn(v, id, lap)   as the value moves, with the lap it is on, 0 for the first; onTap(e) for a touch that turned nothing; onEnd(v) when it comes to rest
      }
      Returns { value, set(v, smooth), paint, destroy }. */
   function dial(el, opts) {
     opts = opts || {};
-    var min = opts.min == null ? -Infinity : opts.min, max = opts.max == null ? Infinity : opts.max;
+    var lo = opts.min == null ? -Infinity : opts.min, hi = opts.max == null ? Infinity : opts.max, min = lo, max = hi;
+    function ends() { min = typeof lo === 'function' ? lo() : lo; max = typeof hi === 'function' ? hi() : hi; }
+    function nudge(kind) { var o = opts.feel; if (o && kind in o) { if (o[kind]) { feel(kind, o[kind]); } return; } feel(kind); }
     var perTurn = opts.perTurn || 24, step = opts.step || 1, inset = opts.inset == null ? 24 : opts.inset;
     var show = opts.show || 'ring', shape = opts.path || 'circle', zone = opts.zone == null ? 'all' : opts.zone;
     var value = opts.value || 0, home = opts.home == null ? value : opts.home, letGo = opts.letGo || 'stay';
     var detent = opts.detent || function (v) { return Math.round(v / step); };
     var pts = [], lens = [], total = 0, angs = [], W = 0, H = 0, svg = null, arc = null, knob = null;
+    var laps = Math.max(1, opts.laps || 1), LAP = 7, lapArc = null, lap = 0;
 
     /* The path as 360 points round the middle, clockwise from the top: a superellipse, n 2 for a circle or an oval and 4.5
        for the screen's outline, with the length run so far at each point and the angle each sits at from the middle. */
@@ -335,30 +344,52 @@ var ck = (function () {
         arc = svg.querySelector('.ck-dial-arc'); knob = svg.querySelector('.ck-dial-knob');
       }
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      [].forEach.call(svg.querySelectorAll('path'), function (p) { p.setAttribute('d', d); });
+      [].forEach.call(svg.querySelectorAll('.ck-dial-track,.ck-dial-arc'), function (p) { p.setAttribute('d', d); });
+      /* Each lap past the first runs on a path LAP px inside the one before it. */
+      if (laps > 1 && !lapArc) {
+        lapArc = [];
+        for (var l = 1; l < laps; l++) {
+          var q = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          q.setAttribute('class', 'ck-dial-arc ck-dial-lap'); q.setAttribute('pathLength', '1');
+          svg.insertBefore(q, knob); lapArc.push(q);
+        }
+      }
+      (lapArc || []).forEach(function (q, l) { q.setAttribute('d', inward((l + 1) * LAP)); });
+    }
+    /* The path drawn px nearer the middle, each point moved in along its line to the middle. */
+    function inward(px) {
+      var cx = W / 2, cy = H / 2;
+      return 'M' + pts.map(function (p) { var dx = p[0] - cx, dy = p[1] - cy, r = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - px / r); return (cx + dx * k).toFixed(1) + ' ' + (cy + dy * k).toFixed(1); }).join('L') + 'Z';
     }
     function origin() { return typeof opts.at === 'function' ? opts.at() : (opts.at || 0); }
     /* The knob sits as far round the path as the value has turned from 0; the arc runs from home to the knob. */
     function paint() {
       if (!knob) { return; }
-      var f0 = origin(), p = at(f0 + value / perTurn), len = Math.min(1, Math.abs(value - home) / perTurn);
-      knob.setAttribute('cx', p[0].toFixed(1)); knob.setAttribute('cy', p[1].toFixed(1));
+      var f0 = origin(), p = at(f0 + value / perTurn), run = Math.abs(value - home), len = Math.min(1, run / perTurn);
+      var l = Math.min(laps - 1, Math.floor(run / perTurn)), cx = W / 2, cy = H / 2, dx = p[0] - cx, dy = p[1] - cy, k = Math.max(0, 1 - l * LAP / (Math.hypot(dx, dy) || 1));
+      knob.setAttribute('cx', (cx + dx * k).toFixed(1)); knob.setAttribute('cy', (cy + dy * k).toFixed(1));
+      (lapArc || []).forEach(function (q, i) {
+        var part = Math.max(0, Math.min(1, run / perTurn - (i + 1)));
+        q.setAttribute('stroke-dasharray', part.toFixed(4) + ' ' + (1 - part + 1e-4).toFixed(4));
+        q.setAttribute('stroke-dashoffset', (-(((f0 + Math.min(home, value) / perTurn) % 1 + 1) % 1)).toFixed(4));
+      });
       arc.setAttribute('stroke-dasharray', len.toFixed(4) + ' ' + (1 - len + 1e-4).toFixed(4));
       arc.setAttribute('stroke-dashoffset', (-(((f0 + Math.min(home, value) / perTurn) % 1 + 1) % 1)).toFixed(4));
     }
 
-    var down = false, id = detent(value), lastF = 0, acc = 0, v0 = 0, x0 = 0, y0 = 0, moved = 0, sideways = false;
+    var box = null, down = false, id = detent(value), lastF = 0, acc = 0, v0 = 0, x0 = 0, y0 = 0, moved = 0, sideways = false;
     var stopped = '', want = null, frame = 0, tm = 0, spin = 0, back = 0, pid = null;
-    function clamp(v) { return Math.max(min, Math.min(max, v)); }
+    function clamp(v) { ends(); return Math.max(min, Math.min(max, v)); }
     function move(v, touching, quiet) {
       var c = clamp(v), end = v > max ? 'max' : v < min ? 'min' : '';
-      if (touching && end && end !== stopped) { feel('stop'); }
+      if (touching && end && end !== stopped) { nudge('stop'); }
       stopped = end;
       value = c;
-      var k = detent(value);
-      if (k !== id) { id = k; if (touching) { feel(opts.mark && opts.mark(k) ? 'mark' : 'tick'); } }
+      var k = detent(value), l = Math.floor(Math.abs(value - home) / perTurn);
+      if (l !== lap) { if (touching && laps > 1 && Math.min(l, laps) !== Math.min(lap, laps)) { nudge(l > lap ? 'lap' : 'unlap'); } lap = l; }
+      if (k !== id) { id = k; if (touching) { nudge(opts.mark && opts.mark(k) ? 'mark' : 'tick'); } }
       paint();
-      if (opts.onTurn && !quiet) { opts.onTurn(value, id); }
+      if (opts.onTurn && !quiet) { opts.onTurn(value, id, lap); }
       return c;
     }
     /* Finger moves come faster than the screen draws: keep the newest and draw it once a frame, with a short timer standing
@@ -373,7 +404,7 @@ var ck = (function () {
     var spinT = 0;
     function halt() { cancelAnimationFrame(spin); clearTimeout(spinT); }
     function glide(to, done) {
-      var from = value, t0 = Date.now(), ms = Math.min(1600, 260 + Math.abs(to - from) / perTurn * 1300);
+      var from = value, t0 = Date.now(), ms = opts.glideMs ? opts.glideMs(from, to) : Math.min(1600, 260 + Math.abs(to - from) / perTurn * 1300);
       function stepper() {
         halt();
         var k = Math.min(1, (Date.now() - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -385,7 +416,7 @@ var ck = (function () {
     }
     function rest(kind) {
       el.classList.toggle('ck-turning', value !== home);
-      if (kind) { feel(kind); }
+      if (kind) { nudge(kind); }
       if (opts.onEnd) { opts.onEnd(value); }
     }
     function near(e) {
@@ -396,7 +427,7 @@ var ck = (function () {
 
     function onDown(e) {
       if (!near(e)) { return; }
-      var r = el.getBoundingClientRect();
+      var r = box = el.getBoundingClientRect();
       clearTimeout(back); halt();
       down = true; pid = e.pointerId; moved = 0; acc = 0; v0 = value; stopped = '';
       x0 = e.clientX; y0 = e.clientY; lastF = share(e.clientX - r.left, e.clientY - r.top);
@@ -405,7 +436,8 @@ var ck = (function () {
     }
     function onMove(e) {
       if (!down || e.pointerId !== pid) { return; }
-      var r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      /* The widget does not move under a finger, so its box is read once per touch, not on every move. */
+      var r = box || el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       moved = Math.max(moved, Math.hypot(e.clientX - x0, e.clientY - y0));
       /* If the chat around the widget takes drags for its own scrolling, the dial turns with sideways moves instead. */
       if (sideways) {
@@ -427,7 +459,7 @@ var ck = (function () {
       /* A move still waiting for its frame lands now, so it never comes after the dial settles. */
       cancelAnimationFrame(frame); clearTimeout(tm); frame = 0;
       if (want != null) { var last = want; want = null; move(last, true); }
-      down = false; el.classList.remove('ck-dialing');
+      down = false; box = null; el.classList.remove('ck-dialing');
       if (e && e.type === 'pointercancel') { sideways = true; }
       if (e && e.type === 'pointerup' && moved < 6 && opts.onTap) { opts.onTap(e); }
       if (letGo === 'snap') { glide(Math.round(value / step) * step, function () { rest('settle'); }); }

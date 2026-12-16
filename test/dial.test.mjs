@@ -94,3 +94,35 @@ test('a dial first drawn in a sliver of a frame redraws at full size once the fr
   p.handlers['window:resize']();
   assert.equal(p.box.viewBox, '0 0 349 225');
 });
+
+test('a dial with two laps says which lap it is on, and buzzes firmer going into the second and lighter coming out', () => {
+  const p = page();
+  const laps = [];
+  p.ck.dial(p.el, { value: 0, home: 0, perTurn: 60, laps: 2, show: 'none', step: 100, onTurn: (v, id, lap) => laps.push(lap) });
+  p.turn(0, 420);
+  assert.equal(laps.at(-1), 1);
+  assert.ok(p.sent.includes(16), JSON.stringify(p.sent));
+  p.sent.length = 0;
+  p.turn(60, -10);
+  assert.equal(laps.at(-1), 0);
+  assert.ok(p.sent.includes(10), JSON.stringify(p.sent));
+});
+
+test('a dial can set its own buzz for any kind, and none at all for a kind set to 0', () => {
+  const p = page();
+  p.ck.dial(p.el, { value: 0, home: 0, max: 80, perTurn: 60, laps: 2, show: 'none', step: 100, feel: { lap: 18, stop: 0 } });
+  p.turn(0, 600);
+  assert.ok(p.sent.includes(18), JSON.stringify(p.sent));
+  assert.ok(!p.sent.includes(14) && !p.sent.includes(16), JSON.stringify(p.sent));
+});
+
+test('an end given as a function is read as the dial turns, so an end that moves holds the dial where it is now', () => {
+  const p = page();
+  let last = 20;
+  const d = p.ck.dial(p.el, { value: 0, min: 0, max: () => last, perTurn: 60 });
+  p.turn(0, 180);
+  assert.equal(d.value(), 20);
+  last = 40;
+  p.turn(0, 180);
+  assert.equal(d.value(), 40);
+});
