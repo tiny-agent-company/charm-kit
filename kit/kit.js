@@ -490,6 +490,9 @@ var ck = (function () {
       paint: paint,
       set: function (v, smooth) { halt(); if (smooth) { glide(clamp(v)); } else { id = detent(clamp(v)); move(v, false, true); } },
       destroy: function () {
+        /* A glide or a wait to go home still running would move a dial that is gone, and its classes would stay. */
+        clearTimeout(back); halt(); cancelAnimationFrame(frame); clearTimeout(tm);
+        el.classList.remove('ck-turning', 'ck-dialing');
         ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (t, k) { el.removeEventListener(t, [onDown, onMove, onUp, onUp][k]); });
         el.removeEventListener('touchstart', hold); el.removeEventListener('touchmove', hold);
         if (sized) { sized.disconnect(); }
