@@ -11,6 +11,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 - `examples/dial-lab.html` is a widget for tuning a dial on the Charm: turn to try it, tap to tune its options on a wheel, and the last card prints the `ck.dial` options that differ from the defaults. The README's new section "The dial lab" shows it.
 - `charm-kit gallery` records a face live when its paused clock cannot (the sky's second turn holds its screenshots), and draws SVG lines without fades in recordings, whose fade after a long turn held them too. The sky's recording now runs its second turn.
 
+## 0.9.1
+
 - The rule `charm-kit muse` saves tells Muse to build each widget into a file and show it with `widget.create_html_file_widget` by its path. It no longer asks Muse to copy the built code into `widget.create_html_widget`, which garbled a 28 KB widget on 2026-12-16 so it showed black. Run `charm-kit muse` again, or say "Update Charm Kit", to save the new rule.
 
 ## 0.9.0
