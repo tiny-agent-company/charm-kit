@@ -291,5 +291,5 @@ body{margin:0;padding:0}
 .ck-dialing>.ck-dial .ck-dial-knob{opacity:1;r:5.5px}
 .ck-dial-bare .ck-dial-track,.ck-dial-bare .ck-dial-arc{display:none}
 .ck-dial-hidden .ck-dial-track,.ck-dial-hidden .ck-dial-arc,.ck-dial-hidden .ck-dial-knob{display:none}
-.ck-dial path.ck-dial-zone{stroke:var(--ck-paper,currentColor);stroke-opacity:.2;stroke-linecap:round;stroke-linejoin:round}
-.ck-dial path.ck-dial-zone-all{fill:var(--ck-paper,currentColor);fill-opacity:.14;fill-rule:evenodd;stroke:none}
+.ck-dial path.ck-dial-zone{stroke:var(--ck-paper,currentColor);stroke-opacity:.09;stroke-linecap:round;stroke-linejoin:round}
+.ck-dial path.ck-dial-zone-all{fill:var(--ck-paper,currentColor);fill-opacity:.05;fill-rule:evenodd;stroke:none}
