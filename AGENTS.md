@@ -48,6 +48,7 @@ A widget is done when every screen it can show passes all of these. Say which sc
 6. **Look before you claim.** Never say a widget works until you have seen its screenshot, and say where it was seen: the preview, a phone, or the Charm. A widget missing from the Charm is first a question of thread: check which thread the Charm has open ([deliver-to-muse](skills/deliver-to-muse/SKILL.md), "Which thread the Charm shows").
 7. **Live data is read, never made up.** Fill a widget's values from a tool or connector you called this turn, and show the time you read them ("As of 9:12 pm"). Read Muse's own tools first, then a connector the person added. A value you have no source for stays blank, and a widget with nothing to show says so with `ck.needs`: one line naming the kind of data and asking for a connector that has it, never naming a connector.
 8. **On the Charm, a widget wears one of the kit's looks, never its own.** Ink, `class="ck ck-field ck-ink"`: true black, every piece edged in ink on a hard shadow plate, one orange signal. Or a color field picked by its subject, `class="ck ck-field ck-sea"` ([design](skills/design/SKILL.md)). A list of products with pictures is the one exception.
+9. **Show a built widget from its file.** Build it with `-o` into a file and call `widget.create_html_file_widget` with that path. Never copy built code into a message or a tool call: a 28 KB copy came out garbled on 2026-12-16 and the widget showed black.
 
 ## Skills
 

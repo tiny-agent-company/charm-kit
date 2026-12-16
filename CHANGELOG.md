@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- The rule `charm-kit muse` saves tells Muse to build each widget into a file and show it with `widget.create_html_file_widget` by its path. It no longer asks Muse to copy the built code into `widget.create_html_widget`, which garbled a 28 KB widget on 2026-12-16 so it showed black. Run `charm-kit muse` again, or say "Update Charm Kit", to save the new rule.
+
 ## 0.9.0
 
 - The sky face's dial is a 12-hour clock with two turns: the knob starts at the time now, one turn looks 12 hours ahead and a second turn runs as an inner trail, with a firmer buzz at the lap. An hour on a later day says so ("8 am tomorrow"), and the dial still stops at the last hour Muse read.
