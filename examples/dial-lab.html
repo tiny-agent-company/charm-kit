@@ -1,0 +1,84 @@
+<!-- charm-kit -->
+<!-- A dial lab for the Charm: try ck.dial on the device itself. Turn a finger anywhere round the face and feel it. A tap in
+     the middle moves to the next setting; − and + change it, and the dial is built again at once: the path it runs on,
+     what it shows, what it does on letting go, how many steps a turn holds, how long a tick buzzes, and where it stops.
+     Then ask Muse "What is the widget's state?" to read the settings and the last turn. -->
+<div class="ck ck-field ck-night" id="app"></div>
+<script>
+var S = ck.state({ page: 0, path: 'circle', show: 'ring', letGo: 'stay', perTurn: 24, tick: 4, ends: 'none', last: null });
+var PAGES = [
+  ['path', 'Path', ['circle', 'oval', 'edge']],
+  ['show', 'Shows', ['ring', 'knob', 'none']],
+  ['letGo', 'Let go', ['stay', 'snap', 'back']],
+  ['perTurn', 'Steps a turn', [8, 12, 24, 60]],
+  ['tick', 'Tick', [0, 2, 4, 6, 8, 12, 16, 24]],
+  ['ends', 'Stops', ['none', 'one turn', 'two turns']]
+];
+var app = document.getElementById('app');
+app.innerHTML = '<div class="lab-mid"><p class="ck-cue" id="page"></p><p class="lab-n" id="n"></p>' +
+  '<div class="lab-row"><button class="lab-btn" data-d="-1">−</button><span id="set"></span><button class="lab-btn" data-d="1">+</button></div>' +
+  '<p class="ck-cue lab-hint">tap the middle for the next</p></div>';
+var n = document.getElementById('n'), dial = null, turn = null;
+
+function words(v) { n.textContent = String(Math.round(v)); }
+function draw() {
+  var p = PAGES[S.page];
+  document.getElementById('page').textContent = p[1] + ' · ' + (S.page + 1) + '/' + PAGES.length;
+  document.getElementById('set').textContent = S[p[0]] + (p[0] === 'tick' ? ' ms' : '');
+}
+/* Built again from the settings whenever one changes, so each try is the dial a widget would get with those options. */
+function build() {
+  if (dial) { dial.destroy(); }
+  var laps = S.ends === 'two turns' ? 2 : 1, ends = S.ends !== 'none';
+  dial = ck.dial(app, {
+    value: 0, home: 0, perTurn: S.perTurn, path: S.path, show: S.show, letGo: S.letGo, laps: laps,
+    min: ends ? 0 : null, max: ends ? S.perTurn * laps : null,
+    inset: S.path === 'edge' ? 10 : 18,
+    mark: function (k) { return k % (S.perTurn / 4 >= 3 ? S.perTurn / 4 : S.perTurn) === 0; },
+    feel: { tick: S.tick },
+    onTurn: function (v, id) {
+      words(v);
+      if (!turn) { return; }
+      if (id !== turn.id) { turn.steps++; turn.id = id; }
+      var t = Date.now(), dt = (t - turn.t) / 1000;
+      if (dt > 0.03) { turn.fast = Math.max(turn.fast, Math.abs(v - turn.v) / S.perTurn * 360 / dt); turn.t = t; turn.v = v; }
+      turn.far = Math.max(turn.far, Math.abs(v - turn.v0));
+    },
+    onTap: tap
+  });
+  words(0);
+}
+/* The dial holds the finger, so a tap is read from where it landed: on − or + it changes the setting, anywhere else it moves on. */
+function tap(e) {
+  var b = document.elementFromPoint(e.clientX, e.clientY), btn = b && b.closest('.lab-btn');
+  var p = PAGES[S.page], next = {};
+  if (btn) {
+    var list = p[2], i = list.indexOf(S[p[0]]), d = +btn.getAttribute('data-d');
+    next[p[0]] = list[Math.max(0, Math.min(list.length - 1, i + d))];
+    ck.pop(btn);
+  } else {
+    next.page = (S.page + 1) % PAGES.length;
+    ck.buzz(6);
+  }
+  ck.set(next);
+  draw();
+  if (btn) { build(); }
+}
+/* Each touch is a turn: how many steps it crossed, its fastest speed and how far it went, kept for Muse to read. */
+app.addEventListener('pointerdown', function () { turn = { t: Date.now(), v: dial.value(), v0: dial.value(), id: null, steps: 0, fast: 0, far: 0 }; }, true);
+app.addEventListener('pointerup', function () {
+  var t = turn; turn = null;
+  if (t && t.steps) { ck.set({ last: { steps: t.steps, degrees: Math.round(t.far / S.perTurn * 360), fastest: Math.round(t.fast) + ' deg/s' } }); }
+});
+draw();
+build();
+</script>
+<style>
+#app{touch-action:none;user-select:none;-webkit-user-select:none}
+.lab-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+.lab-n{margin:0;font-size:40px;font-weight:250;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ck-text)}
+.lab-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.lab-row span{min-width:76px;color:var(--ck-text);font-size:15px;font-weight:500;white-space:nowrap}
+.lab-btn{width:40px;height:40px;border-radius:50%;border:0;background:var(--ck-surface);color:var(--ck-text);font-size:20px}
+.lab-hint{font-size:12px;margin-top:6px}
+</style>
