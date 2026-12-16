@@ -1,13 +1,13 @@
 <!-- charm-kit -->
 <!-- A dial lab for the Charm: try ck.dial on the device itself. Turn a finger anywhere round the face and feel it. A tap in
-     the middle moves to the next setting; − and + change it, and the dial is built again at once: the path it runs on (a circle, a rounded square or the screen's edge),
+     the middle moves to the next setting; − and + change it, and the dial is built again at once: its size, which shapes it too (a true circle small, the screen's own outline at the edge),
      what it shows, what it does on letting go, how many steps a turn holds, how long a tick buzzes, and where it stops.
      Then ask Muse "What is the widget's state?" to read the settings and the last turn. -->
 <div class="ck ck-field ck-night" id="app"></div>
 <script>
-var S = ck.state({ page: 0, path: 'circle', show: 'ring', letGo: 'stay', perTurn: 24, tick: 4, ends: 'none', last: null });
+var S = ck.state({ page: 0, size: 5, show: 'ring', letGo: 'stay', perTurn: 24, tick: 4, ends: 'none', last: null });
 var PAGES = [
-  ['path', 'Path', ['circle', 'rounded', 'edge']],
+  ['size', 'Size', [1, 2, 3, 4, 5, 6, 7, 8, 9]],
   ['show', 'Shows', ['ring', 'knob', 'none']],
   ['letGo', 'Let go', ['stay', 'snap', 'back']],
   ['perTurn', 'Steps a turn', [8, 12, 24, 60]],
@@ -20,20 +20,24 @@ app.innerHTML = '<div class="lab-mid"><p class="ck-cue" id="page"></p><p class="
   '<p class="ck-cue lab-hint">tap the middle for the next</p></div>';
 var n = document.getElementById('n'), dial = null, turn = null;
 
+/* Size 1 runs small and round in the middle; each step out brings it nearer the edge, and from size 6 it rounds into the
+   screen's outline, which size 9 follows. */
+var INSETS = [64, 56, 49, 44, 38, 30, 22, 15, 10];
+function inset() { return INSETS[S.size - 1]; }
 function words(v) { n.textContent = String(Math.round(v)); }
 function draw() {
   var p = PAGES[S.page];
   document.getElementById('page').textContent = p[1] + ' · ' + (S.page + 1) + '/' + PAGES.length;
-  document.getElementById('set').textContent = S[p[0]] + (p[0] === 'tick' ? ' ms' : '');
+  document.getElementById('set').textContent = (p[0] === 'size' ? 'size ' : '') + S[p[0]] + (p[0] === 'tick' ? ' ms' : '');
 }
 /* Built again from the settings whenever one changes, so each try is the dial a widget would get with those options. */
 function build() {
   if (dial) { dial.destroy(); }
   var laps = S.ends === 'two turns' ? 2 : 1, ends = S.ends !== 'none';
   dial = ck.dial(app, {
-    value: 0, home: 0, perTurn: S.perTurn, path: S.path, show: S.show, letGo: S.letGo, laps: laps,
+    value: 0, home: 0, perTurn: S.perTurn, path: 'fit', show: S.show, letGo: S.letGo, laps: laps,
     min: ends ? 0 : null, max: ends ? S.perTurn * laps : null,
-    inset: S.path === 'edge' ? 10 : S.path === 'rounded' ? 14 : 18,
+    inset: inset(),
     mark: function (k) { return k % (S.perTurn / 4 >= 3 ? S.perTurn / 4 : S.perTurn) === 0; },
     feel: { tick: S.tick },
     onTurn: function (v, id) {
