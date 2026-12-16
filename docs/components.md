@@ -55,12 +55,14 @@ $ charm-kit shot examples/components.html --state '{"show":"approve"}'
 | `thing` | `ck-card` | One item to look at |
 | `which` | `ck-carousel` | A set to choose from; can move by itself until touched. With `dial`, a finger round the screen steps through it too. `examples/carousel-dial.html` |
 | `browse` | `ck-deck` | A set to look through one card at a time: swipe to move, tap to unfold details. `examples/deck.html` |
-| `turn` | `ck.dial` | A value set by turning a finger round the face, as a watch's crown or bezel. Circle, oval or the screen's edge; shown as a ring, a knob or nothing. `examples/dial.html` |
+| `turn` | `ck.dial` | A value set by turning a finger round the face, as a watch's crown or bezel. A circle that rounds into the screen's outline near the edge; shown as a ring, a knob or nothing; it can stop at set ends and run past a turn, each turn drawn inside the last. Tune it on the Charm with `examples/dial-lab.html`. `examples/dial.html` |
 | `list` | `ck-rows` | A set to review, such as a cart |
 | `change` | `ck-spark` | One measure over time, word-sized |
 | `status` | `ck-mark` | Where a task stands, read by shape |
 | `approve` | `ck-amount`, `ck-rows`, `ck-btn` | One action waiting for the user's yes |
 | `done` | `ck-done` | A finished action |
+
+A dial buzzes as a watch's crown does: `ck.feel(kind)` plays the kit's buzz for a tick, a mark, a new turn, an end, a settle or a return home, at most one tick every 40 ms, and a dial's `feel` option sets any of them for that dial alone. The dial lab tries each on the Charm and prints the options that match.
 
 `examples/shop.html` uses several of these in one flow across Muse's turns: browse, check out, done.
 

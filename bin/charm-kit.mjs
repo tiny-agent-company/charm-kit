@@ -204,8 +204,8 @@ async function main() {
     process.exitCode = r.ok ? 0 : 1;
   } else if (cmd === 'gallery') {
     const { gallery, faceMotions } = await import('../lib/gallery.mjs');
-    const { FACES } = await import('../lib/gallery.mjs');
-    const one = FACES.some((x) => x.name === f.only) ? f.only : null;
+    const { MOTIONS } = await import('../lib/gallery.mjs');
+    const one = MOTIONS.some((x) => x.name === f.only) ? f.only : null;
     const made = f.only === 'faces' || one ? await faceMotions(f.out || 'gallery', one) : gallery(f.out || 'gallery');
     for (const p of made) console.log(p);
   } else if (cmd === 'emulator') {
