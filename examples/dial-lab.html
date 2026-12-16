@@ -3,7 +3,7 @@
      the middle moves to the next setting; − and + change it, and the dial is built again at once: its size, which shapes it too (a true circle small, the screen's own outline at the edge),
      what it shows, what it does on letting go, how many steps a turn holds, how long a tick buzzes, where it stops, and the band round its line that a touch turns it in, drawn faintly either side of the line.
      Then ask Muse "What is the widget's state?" to read the settings and the last turn. -->
-<div class="ck ck-field ck-night" id="app"></div>
+<div class="ck ck-field ck-ink" id="app"></div>
 <script>
 var S = ck.state({ page: 0, size: 5, show: 'ring', letGo: 'stay', perTurn: 24, tick: 4, ends: 'none', zone: 24, last: null });
 var PAGES = [
@@ -16,8 +16,8 @@ var PAGES = [
   ['zone', 'Touch band', [8, 12, 16, 24, 32, 40]]
 ];
 var app = document.getElementById('app');
-app.innerHTML = '<div class="lab-mid"><p class="ck-cue" id="page"></p><p class="lab-n" id="n"></p>' +
-  '<div class="lab-row"><button class="lab-btn" data-d="-1">−</button><span id="set"></span><button class="lab-btn" data-d="1">+</button></div>' +
+app.innerHTML = '<div class="lab-mid"><p class="ck-sticker" id="page"></p><p class="ck-display lab-n" id="n"></p>' +
+  '<div class="lab-row"><button class="ck-btn lab-btn" data-d="-1">−</button><span id="set"></span><button class="ck-btn lab-btn" data-d="1">+</button></div>' +
   '<p class="ck-cue lab-hint">tap the middle for the next</p></div>';
 var n = document.getElementById('n'), dial = null, turn = null;
 
@@ -80,12 +80,16 @@ build();
 </script>
 <style>
 #app{touch-action:none;user-select:none;-webkit-user-select:none}
+/* The clocks' look: true black, white paper, one orange signal for what the dial is doing, pieces edged in ink. */
 /* A lab shows what it is tuning: the path's dots brighter at rest than a widget's. */
 #app .ck-dial-track{opacity:.42}
-.lab-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
-.lab-n{margin:0;font-size:40px;font-weight:250;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ck-text)}
-.lab-row{display:flex;align-items:center;gap:8px;margin-top:4px}
-.lab-row span{min-width:76px;color:var(--ck-text);font-size:15px;font-weight:500;white-space:nowrap}
-.lab-btn{width:40px;height:40px;border-radius:50%;border:0;background:var(--ck-surface);color:var(--ck-text);font-size:20px}
+#app .ck-dial-arc{stroke:var(--ck-signal)}
+#app .ck-dial-knob{fill:var(--ck-signal);stroke:var(--ck-ink);stroke-width:1.5}
+.lab-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.lab-mid .ck-sticker{align-self:center;margin:0 0 2px}
+.lab-n{margin:0;font-size:46px}
+.lab-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.lab-row span{min-width:76px;color:var(--ck-paper);font-size:15px;font-weight:700;white-space:nowrap}
+.lab-btn{width:40px;min-height:40px;height:40px;padding:0;border-radius:50%;background:var(--ck-paper);color:var(--ck-ink);font-size:22px;font-weight:800}
 .lab-hint{font-size:12px;margin-top:6px}
 </style>
