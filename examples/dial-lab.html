@@ -18,7 +18,7 @@ var PAGES = [
 var app = document.getElementById('app');
 app.innerHTML = '<div class="lab-mid"><p class="ck-display lab-n" id="n"></p>' +
   '<div class="lab-row"><button class="ck-btn lab-btn" data-d="-1">−</button><p class="ck-sticker" id="set"></p><button class="ck-btn lab-btn" data-d="1">+</button></div>' +
-  '<p class="ck-cue lab-hint" id="page"></p></div>';
+  '<div class="lab-dots" id="page"></div></div>';
 var n = document.getElementById('n'), dial = null, turn = null;
 
 /* Size 1 runs small and round in the middle; each step out brings it nearer the edge. Size 5 is the sky face's dial, 33 px
@@ -30,7 +30,8 @@ function draw() {
   var p = PAGES[S.page];
   /* The sticker is the indicator: the setting and its value, which minus and plus change. */
   document.getElementById('set').textContent = p[1] + ' ' + S[p[0]] + (p[0] === 'tick' ? ' ms' : p[0] === 'zone' ? ' px' : '');
-  document.getElementById('page').textContent = (S.page + 1) + '/' + PAGES.length + ' · tap the middle for the next';
+  /* Which setting this is, as a dot among them; the number's heartbeat says the middle can be tapped for the next. */
+  document.getElementById('page').innerHTML = PAGES.map(function (q, i) { return '<i' + (i === S.page ? ' class="on"' : '') + '></i>'; }).join('');
 }
 /* Built again from the settings whenever one changes, so each try is the dial a widget would get with those options. */
 function build() {
@@ -72,7 +73,11 @@ function tap(e) {
 }
 /* Each touch is a turn: how many steps it crossed, its fastest speed and how far it went, kept for Muse to read. */
 app.addEventListener('pointerdown', function () { turn = { t: Date.now(), v: dial.value(), v0: dial.value(), id: null, steps: 0, fast: 0, far: 0 }; }, true);
+/* The heartbeat rests while a finger is on the face and for a few seconds after, so it never fights a turn. */
+var quiet = 0;
+app.addEventListener('pointerdown', function () { clearTimeout(quiet); app.classList.add('lab-quiet'); }, true);
 app.addEventListener('pointerup', function () {
+  clearTimeout(quiet); quiet = setTimeout(function () { app.classList.remove('lab-quiet'); }, 4000);
   var t = turn; turn = null;
   if (t && t.steps) { ck.set({ last: { steps: t.steps, degrees: Math.round(t.far / S.perTurn * 360), fastest: Math.round(t.fast) + ' deg/s' } }); }
 });
@@ -91,5 +96,12 @@ build();
 .lab-n{margin:0;font-size:46px}
 .lab-row{display:flex;align-items:center;gap:8px;margin-top:6px}
 .lab-btn{width:40px;min-height:40px;height:40px;padding:0;border-radius:50%;background:var(--ck-paper);color:var(--ck-ink);font-size:22px;font-weight:800}
-.lab-hint{font-size:12px;margin-top:6px}
+.lab-n{animation:lab-beat 3.2s steps(48) infinite}
+.lab-quiet .lab-n{animation:none}
+/* A heartbeat in the number's orange shadow, two beats and a rest; the white number itself stays still. */
+@keyframes lab-beat{0%,30%,100%{filter:drop-shadow(4px 5px 0 var(--ck-signal))}7%,21%{filter:drop-shadow(6px 8px 0 var(--ck-signal))}14%{filter:drop-shadow(4px 5px 0 var(--ck-signal))}}
+@media (prefers-reduced-motion:reduce){.lab-n{animation:none}}
+.lab-dots{display:flex;gap:5px;margin-top:9px}
+.lab-dots i{width:5px;height:5px;border-radius:50%;background:var(--ck-paper);opacity:.35}
+.lab-dots i.on{background:var(--ck-signal);opacity:1}
 </style>
