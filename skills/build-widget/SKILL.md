@@ -45,7 +45,7 @@ When a widget is one turn of a conversation, test the conversation, not just the
 | `say` | what the person says to Muse before this turn; printed, not checked |
 | `name` | names the step's pictures |
 
-`charm-kit flow NAME.flow.json` plays every step, writes a picture of each (two for a widget taller than the screen) and exits with 1 when any step fails. It stands in for Muse and your agent: it never calls your tools. To test with them, give each step the data your tools returned in a real run.
+`charm-kit flow NAME.flow.json` plays every step on the Charm's emulator, writes a picture of each (two for a widget taller than the screen) and exits with 1 when any step fails, a widget that throws or logs an error included. It stands in for Muse and your agent: it never calls your tools. To test with them, give each step the data your tools returned in a real run.
 
 ## Rules `check` enforces
 

@@ -1,6 +1,6 @@
 # Build on your computer
 
-Install the kit when you write widgets or an MCP server with a coding agent, such as Claude Code or Codex. You need Node 18 or later, and Chrome or Chromium for `shot`, `flow` and `gallery`.
+Install the kit when you write widgets or an MCP server with a coding agent, such as Claude Code or Codex. You need Node 18 or later. `shot` and `flow` take their pictures on the Charm's emulator, which `charm-kit emulator setup` installs on a Mac, or in Chrome or Chromium where it cannot start; `gallery` uses Chrome.
 
 ## Install
 
