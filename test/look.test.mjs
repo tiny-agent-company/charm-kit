@@ -37,11 +37,11 @@ test('--emulator fails with the reason when the emulator cannot start, instead o
   await assert.rejects(looker({ on: 'emulator', emu: noSdk }), /emulator could not start: No Android SDK found/);
 });
 
-test('an emulator with no app built and none on the device is a reason to use Chrome', async () => {
+test('an emulator with no app to install and none on the device is a reason to use Chrome', async () => {
   const notes = [];
   const at = await looker({ emu: { ...device([]), appReady: () => false }, note: (m) => notes.push(m) });
   assert.equal(at.name, 'chrome');
-  assert.match(notes[0], /gradlew assembleDebug/);
+  assert.match(notes[0], /charm-kit emulator setup/);
 });
 
 test('the phone frame is drawn in Chrome, and --emulator with --phone is refused', async () => {

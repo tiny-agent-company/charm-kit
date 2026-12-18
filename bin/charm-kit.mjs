@@ -24,6 +24,7 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
   charm-kit preview FILE [--port N]  open a live preview that reloads when you save
   charm-kit emulator FILE            run the widget on the Charm's emulator (Android), and again each save
         [--ask "WORDS"]              first play the ask spoken to the Charm, then the widget
+  charm-kit emulator setup           install on a Mac what the Charm's emulator needs, and start it once
   charm-kit emulator stop            stop the Charm's emulator, which keeps running between commands
   charm-kit shot FILE [-o OUT.png]   screenshot the widget on the Charm's screen,
                                      once per state in FILE.states.json if there is one
@@ -228,6 +229,10 @@ async function main() {
     const one = MOTIONS.some((x) => x.name === f.only) ? f.only : null;
     const made = f.only === 'faces' || one ? await faceMotions(f.out || 'gallery', one) : gallery(f.out || 'gallery');
     for (const p of made) console.log(p);
+  } else if (cmd === 'emulator' && file === 'setup') {
+    const { setup } = await import('../lib/emulator-setup.mjs');
+    await setup();
+    console.error('The Charm\'s emulator is ready. charm-kit shot FILE now takes its pictures there.');
   } else if (cmd === 'emulator' && file === 'stop') {
     const emu = await import('../lib/emulator.mjs');
     console.error(emu.stop() ? 'Stopped the Charm device.' : 'No Charm device is running.');
@@ -240,7 +245,7 @@ async function main() {
     console.error(from === 'running' ? 'Using the Charm device that is running.'
       : 'Started the Charm device ' + (from === 'snapshot' ? 'from its snapshot' : 'and saved its snapshot for the next start') +
         ' in ' + (ms / 1000).toFixed(1) + ' s. It keeps running after this command: charm-kit emulator stop stops it.');
-    const apk = new URL('../emulator/android/app/build/outputs/apk/debug/app-debug.apk', import.meta.url).pathname;
+    const apk = await (await import('../lib/emulator-setup.mjs')).appFile().catch((e) => { console.error('No emulator app to install: ' + e.message); return null; });
     const send = () => {
       const b = build(load(file, f.data));
       print(b.errors, 'error');
