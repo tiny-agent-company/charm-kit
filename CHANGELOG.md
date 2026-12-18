@@ -4,6 +4,7 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- AGENTS.md sends agents to the Charm's emulator for every picture: `shot` and `flow` take them there, an error stops the loop, and a picture taken in Chrome while the emulator can be set up does not count. `charm-kit emulator setup` now saves the device's snapshot with the emulator app in it, so every start has the app with no install or download.
 - `charm-kit emulator setup` installs on a Mac everything the Charm's emulator needs and starts it once. The emulator app is no longer built by hand: CI builds and signs each version, publishes it as a release, and the kit downloads it the first time it is needed.
 - `charm-kit shot` and `charm-kit flow` fail when the widget throws, lets a promise fail, cannot load an image or file, or calls `console.error`, and print the message; a `console.warn` prints as a warning. Chrome now hears an error the widget throws as it starts, which it missed before. The preview lists them too.
 - `shot` no longer warns about a fill that covers the whole screen, such as the tint the sky face lays over itself for a storm: the screen's edge cuts its corners by design. A fill that reaches the corners without covering the screen still warns.
