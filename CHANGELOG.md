@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- `charm-kit shot` and `charm-kit flow` take their pictures on the Charm's emulator whenever it can start, in Android's own WebView inside the page Muse builds round a widget, and in Chrome when it cannot, saying why. `--emulator` or `--chrome` picks one. A picture on the emulator takes about half a second.
+- The emulator app reloads the moment a page is written and reports what the page read back to the kit. A device with an older app gets the new one on its next picture. Rebuild it once: `cd emulator/android && ./gradlew assembleDebug`.
 - The emulator starts from a snapshot of the booted device, in about 2 s where a boot took 14 s on an M5, and keeps running between commands. `charm-kit emulator stop` stops it. A second run opens no second window.
 
 ## 0.10.0

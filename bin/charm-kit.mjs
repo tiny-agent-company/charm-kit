@@ -28,14 +28,26 @@ const HELP = `charm-kit: build widgets for the Meta Muse Charm
   charm-kit shot FILE [-o OUT.png]   screenshot the widget on the Charm's screen,
                                      once per state in FILE.states.json if there is one
         [--state JSON] [--phone]   start from a state, or use the phone's width
+        [--emulator | --chrome]    take it on the Charm's emulator, the default when it can start, or in Chrome
   charm-kit gallery [-o DIR]         render the component gallery as PNGs (default: gallery/)
         [--only faces|NAME]          only the faces in motion, or one of them: an animated WebP each for the README
   charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone (adb)
   charm-kit flow FILE.flow.json      play a conversation: each widget, its taps and the state
         [-o DIR] [--phone]           it should save, with a picture of every step
+        [--emulator | --chrome]    on the Charm's emulator, the default when it can start, or in Chrome
   charm-kit phone say|read|shot|doctor
 
 Agents: read AGENTS.md first.`;
+
+// Where shot and flow take their pictures: the Charm's emulator when it can start, else Chrome; --emulator or --chrome
+// insists on one. Says where, so a person or an agent knows what the picture shows.
+async function pictures(f, size = null) {
+  const { looker } = await import('../lib/look.mjs');
+  const at = await looker({ on: f.on || 'auto', phone: f.phone, size, note: (m) => console.error(m) });
+  if (at.started) console.error(at.started);
+  console.error('Taking pictures ' + at.where + '.');
+  return at;
+}
 
 function flags(argv) {
   const out = { _: [] };
@@ -45,6 +57,8 @@ function flags(argv) {
     else if (a === '--port') out.port = Number(argv[++i]);
     else if (a === '--state') out.state = argv[++i];
     else if (a === '--phone') out.phone = true;
+    else if (a === '--emulator') out.on = 'emulator';
+    else if (a === '--chrome') out.on = 'chrome';
     else if (a === '-m' || a === '--message') out.message = argv[++i];
     else if (a === '--wait') out.wait = Number(argv[++i]);
     else if (a === '--data') out.data = argv[++i];
@@ -162,8 +176,9 @@ async function main() {
     const b = build(load(file, f.data));
     print(b.errors, 'error');
     const plan = shotPlan(file, { state: f.state ? JSON.parse(f.state) : null, states: statesFor(file), out: f.out, phone: f.phone });
+    const at = await pictures(f);
     for (const p of plan) {
-      const shots = shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm' });
+      const shots = shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm', at });
       console.log((p.name ? p.name + ': ' : '') + shots.join('\n  then the bottom: '));
       for (const c of shots.clipped) console.log('  warning: the Charm\'s rounded edge or camera notch hides ' + c + '. Move it in, or drop the line or fill there.');
     }
@@ -195,7 +210,7 @@ async function main() {
     if (token) console.error('\nIf Muse asks for the key in its own form, paste: ' + token);
   } else if (cmd === 'flow') {
     const { playFlow } = await import('../lib/flow.mjs');
-    const r = playFlow(file, { out: f.out, phone: f.phone });
+    const r = playFlow(file, { out: f.out, phone: f.phone, at: await pictures(f, f.phone ? [400, 680] : [340, 340]) });
     for (const st of r.steps) {
       if (st.say) console.log('  You say: "' + st.say + '"');
       console.log((st.problems.length ? 'FAIL ' : 'ok   ') + st.name + '  ' + st.pictures.join('  '));
