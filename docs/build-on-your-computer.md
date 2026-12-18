@@ -47,6 +47,8 @@ Then attach `widget.txt` (the file itself) to a Muse message that says: "Render 
 
 It needs the Android SDK command-line tools with the emulator and an Android 36 image (`sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;arm64-v8a"`), Java 21 to build the app once (`cd emulator/android && ./gradlew assembleDebug`), and scrcpy for the window (`brew install scrcpy`). The first run makes the device, `charm`, boots Android, and saves a snapshot of the booted device. Every later start begins from that snapshot, in about 2 s on an M5 where a boot takes 14 s, and nothing a run does is saved into it. The device keeps running after the command ends, so the next `charm-kit emulator` uses it at once; `charm-kit emulator stop` stops it. A save shows on the screen in under a second.
 
+`charm-kit shot` and `charm-kit flow` take their pictures on the emulator whenever it can start: Android's own WebView, inside the page Muse builds round a widget, with the screen's outline and notch. Each picture is the Charm's whole 466 px screen, taken about half a second after the widget loads, once each animation that ends has come to rest. When the emulator cannot start, they say why and take the pictures in Chrome, in the kit's drawing of the Charm. `--emulator` insists on the emulator and `--chrome` on Chrome. The phone's frame, `--phone`, is drawn in Chrome alone, and so are the gallery's boards.
+
 ## Working with your agent
 
 Open the folder in any coding agent that reads `AGENTS.md` and ask for what you want, in your own words — for example, "a widget that shows my next three meetings". The agent reads [AGENTS.md](../AGENTS.md), loads the skills it needs, picks components from the codebook, and keeps running `check` and `shot` until every screen fits the Charm, reads at arm's length, and shows what you asked for. [AGENTS.md](../AGENTS.md#what-to-look-for-in-the-picture) has the full list it checks.
@@ -77,8 +79,10 @@ charm-kit bundle FILE --out F.mjs  write a module your server imports to fill th
 charm-kit preview FILE [--port N]  live preview that reloads when you save
 charm-kit shot FILE [-o OUT.png]   screenshot on the Charm's screen
       [--state JSON] [--phone]     start from a state, or use the phone's width
+      [--emulator | --chrome]      on the Charm's emulator, the default when it can start, or in Chrome
 charm-kit flow FILE.flow.json      play a conversation turn by turn: taps, saved state, a picture per step
       [-o DIR] [--phone]
+      [--emulator | --chrome]
 charm-kit gallery [-o DIR]         render the gallery boards as PNGs
 charm-kit emulator FILE            run the widget on the Charm's emulator, and again on each save
 charm-kit emulator stop            stop the Charm's emulator, which keeps running between commands

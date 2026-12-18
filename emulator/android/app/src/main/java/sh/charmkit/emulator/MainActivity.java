@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(false);
         s.setLoadWithOverviewMode(false);
         web.setVerticalScrollBarEnabled(false);
-        web.addJavascriptInterface(new Haptics(), "CharmKitEmulator");
+        web.addJavascriptInterface(new Bridge(), "CharmKitEmulator");
         mask = new Mask(this);
         root.addView(web);
         root.addView(mask);
@@ -70,6 +70,17 @@ public class MainActivity extends Activity {
             bars.hide(WindowInsets.Type.systemBars());
             bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         }
+        watch();
+    }
+
+    /* charm-kit opens the app again after each page it writes: load both files at once, whatever their times say, since
+       two pages written within the same second can carry the same time on the device's storage. */
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        loop.removeCallbacksAndMessages(null);
+        pageSeen = -1;
+        screenSeen = -1;
         watch();
     }
 
@@ -116,8 +127,22 @@ public class MainActivity extends Activity {
         return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
     }
 
-    /* The page passes each vibration here as an on/off list in ms. */
-    private class Haptics {
+    /* What the page tells the app: each vibration, and for charm-kit shot and flow, what it read once the widget settled,
+       which the app writes to report.json for charm-kit to read back. */
+    private class Bridge {
+        @JavascriptInterface
+        public void report(String json) {
+            try {
+                File tmp = new File(page.getParentFile(), "report.json.tmp");
+                Files.write(tmp.toPath(), json.getBytes(StandardCharsets.UTF_8));
+                tmp.renameTo(new File(page.getParentFile(), "report.json"));
+            } catch (Exception e) {
+                android.util.Log.w("charm-kit", "could not write the report", e);
+            }
+        }
+
+
+        /* The page passes each vibration here as an on/off list in ms. */
         @JavascriptInterface
         public void vibrate(String json) {
             try {
