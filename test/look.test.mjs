@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, existsSync } from 'node:fs';
+import { mkdtempSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { looker } from '../lib/look.mjs';
@@ -66,4 +66,12 @@ test('the emulator takes a picture of a widget and reads the state it starts wit
   assert.ok(existsSync(out));
   assert.equal(read.state.turn, 3);
   assert.deepEqual(read.errors, []);
+});
+
+test('the sky\'s storm layer, which covers the whole screen, raises no edge warning on the emulator', { skip: process.env.CHARM_KIT_EMULATOR !== '1' && 'set CHARM_KIT_EMULATOR=1 to run on the emulator' }, async () => {
+  const at = await looker({ on: 'emulator' });
+  const file = new URL('../examples/weather-sky.html', import.meta.url).pathname;
+  const states = JSON.parse(readFileSync(file.replace(/\.html$/, '.states.json'), 'utf8'));
+  const out = join(mkdtempSync(join(tmpdir(), 'ck-emu-')), 'storm.png');
+  assert.deepEqual(at.look(build(readWidget(file)).html, { seed: states.storm, out }).clipped, []);
 });
