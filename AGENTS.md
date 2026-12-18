@@ -23,10 +23,14 @@ Sources: [.maintainers/sources/quotes.md](.maintainers/sources/quotes.md).
 1. Start from `examples/hello.html`. Put `<!-- charm-kit -->` where the kit goes.
 2. Decide what kind of information the screen carries, and pick its component from [skills/show](skills/show/SKILL.md). Never draw from memory.
 3. `charm-kit check widget.html` until it reports no errors.
-4. `charm-kit shot widget.html` and look at the picture, using the list below. `charm-kit preview widget.html` to tap through it.
+4. `charm-kit shot widget.html` and look at the picture, using the list below. `charm-kit preview widget.html` to tap through it. `shot` fails when the widget throws or logs an error, and prints it: fix it before you look.
 5. If the widget is one turn of a longer conversation, write a `.flow.json` that taps through it and the widgets around it, and run `charm-kit flow` until every step passes and every picture passes the list below.
 6. `charm-kit build widget.html > widget.txt`, then follow [skills/deliver-to-muse](skills/deliver-to-muse/SKILL.md).
 7. If your agent fills the widget in every turn, give it slots and hand your MCP server `charm-kit template widget.html` instead. [skills/build-widget](skills/build-widget/SKILL.md) has the how.
+
+## Where the pictures come from
+
+`shot` and `flow` take their pictures on the Charm's emulator: the Charm's screen, its outline and notch, in Android's WebView, as Muse shows a widget. Run `charm-kit emulator setup` once on a Mac; after that the emulator starts in about 2 s and stays running between commands. Each command's first line says where it took the pictures. When it says Chrome because the emulator could not start, run `charm-kit emulator setup` and take them again before you claim the widget is done; `--chrome` is for a machine with no emulator, and `--phone` is drawn in Chrome alone. The emulator is not the Charm: it matches its looks, not its speed, and only the Charm shows how Muse's thread treats a widget.
 
 ## What to look for in the picture
 
@@ -45,7 +49,7 @@ A widget is done when every screen it can show passes all of these. Say which sc
 3. **Show by the codebook.** The kind of information picks the component. A new kind is added to the codebook before any widget shows it.
 4. **Shape first, color second.** Every status reads by its shape alone. Color repeats it and never carries it.
 5. **Each widget stands alone.** Muse renders a new widget every turn. Seeded with any state, a widget draws the right screen at once.
-6. **Look before you claim.** Never say a widget works until you have seen its screenshot, and say where it was seen: the preview, a phone, or the Charm. A widget missing from the Charm is first a question of thread: check which thread the Charm has open ([deliver-to-muse](skills/deliver-to-muse/SKILL.md), "Which thread the Charm shows").
+6. **Look before you claim.** Never say a widget works until you have seen its screenshot, and say where it was seen: the emulator, Chrome, the preview, a phone, or the Charm. A widget missing from the Charm is first a question of thread: check which thread the Charm has open ([deliver-to-muse](skills/deliver-to-muse/SKILL.md), "Which thread the Charm shows").
 7. **Live data is read, never made up.** Fill a widget's values from a tool or connector you called this turn, and show the time you read them ("As of 9:12 pm"). Read Muse's own tools first, then a connector the person added. A value you have no source for stays blank, and a widget with nothing to show says so with `ck.needs`: one line naming the kind of data and asking for a connector that has it, never naming a connector.
 8. **On the Charm, a widget wears one of the kit's looks, never its own.** Ink, `class="ck ck-field ck-ink"`: true black, every piece edged in ink on a hard shadow plate, one orange signal. Or a color field picked by its subject, `class="ck ck-field ck-sea"` ([design](skills/design/SKILL.md)). A list of products with pictures is the one exception.
 9. **Show a built widget from its file.** Build it with `-o` into a file and call `widget.create_html_file_widget` with that path. Never copy built code into a message or a tool call: a 28 KB copy came out garbled on 2026-12-16 and the widget showed black.
