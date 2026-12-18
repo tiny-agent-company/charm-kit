@@ -45,7 +45,7 @@ Then attach `widget.txt` (the file itself) to a Muse message that says: "Render 
 
 `charm-kit emulator widget.html` runs the widget on an Android emulator shaped like the Charm: a 466 px square panel at twice density, the screen's own outline, the notch, and the page Muse builds round a widget, 8 px padding and the `hatchWidget` state API included. Taps work, state is kept between loads, and a vibration lights the screen's edge so it shows on a recording. Each save shows the new build. For a demo, `--ask "Make me a 25 minute focus timer"` first plays the ask as it happens on a Charm: the screen listens, the words come in, Muse works, and the widget arrives.
 
-It needs the Android SDK command-line tools with the emulator and an Android 36 image (`sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;arm64-v8a"`), Java 21 to build the app once (`cd emulator/android && ./gradlew assembleDebug`), and scrcpy for the window (`brew install scrcpy`). The first run makes the device, `charm`, and boots it, which takes about a minute.
+It needs the Android SDK command-line tools with the emulator and an Android 36 image (`sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;arm64-v8a"`), Java 21 to build the app once (`cd emulator/android && ./gradlew assembleDebug`), and scrcpy for the window (`brew install scrcpy`). The first run makes the device, `charm`, boots Android, and saves a snapshot of the booted device. Every later start begins from that snapshot, in about 2 s on an M5 where a boot takes 14 s, and nothing a run does is saved into it. The device keeps running after the command ends, so the next `charm-kit emulator` uses it at once; `charm-kit emulator stop` stops it. A save shows on the screen in under a second.
 
 ## Working with your agent
 
@@ -81,6 +81,7 @@ charm-kit flow FILE.flow.json      play a conversation turn by turn: taps, saved
       [-o DIR] [--phone]
 charm-kit gallery [-o DIR]         render the gallery boards as PNGs
 charm-kit emulator FILE            run the widget on the Charm's emulator, and again on each save
+charm-kit emulator stop            stop the Charm's emulator, which keeps running between commands
 charm-kit phone show FILE          optional: share a built widget into Muse on an Android phone over adb
 ```
 

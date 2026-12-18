@@ -4,6 +4,8 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- The emulator starts from a snapshot of the booted device, in about 2 s where a boot took 14 s on an M5, and keeps running between commands. `charm-kit emulator stop` stops it. A second run opens no second window.
+
 ## 0.10.0
 
 - `ck.dial(el, opts)` is one dial for every widget: a finger turning round the face steps a value, as a watch's crown or bezel does. Its path is `fit`, a circle that rounds into the screen's outline as it nears the edge, or a circle, rounded square, oval or the edge itself; it shows as a ring, a knob alone or nothing; it stops at ends that can move, runs past a turn with `laps`, each turn drawn inside the last, and on letting go stays, snaps to a step or glides back home. Only a touch within `zone` of its line turns it, and `showZone` draws that band.

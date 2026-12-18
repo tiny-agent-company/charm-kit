@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { screenShape, musePage, GPU_MODES, emulatorArgs } from '../lib/emulator.mjs';
+import { screenShape, musePage, GPU_MODES, emulatorArgs, snapshotName } from '../lib/emulator.mjs';
 
 test('the emulator draws the Charm screen the kit measured: a 233 px outline with the widget box 4 px in', () => {
   const s = screenShape();
@@ -41,6 +41,20 @@ test('a spoken ask plays before the widget, and each widget keeps its own state'
 test('the emulator starts drawing on the Mac\'s GPU, and falls back to software drawing when that does not boot', () => {
   assert.deepEqual(GPU_MODES, ['angle_indirect', 'swiftshader_indirect']);
   const args = emulatorArgs(GPU_MODES[0]);
-  assert.deepEqual(args.slice(-2), ['-gpu', 'angle_indirect']);
+  assert.equal(args[args.indexOf('-gpu') + 1], 'angle_indirect');
   assert.ok(args.includes('-no-window'));
+});
+
+test('a device with a snapshot starts from it and saves nothing back, so every start begins from the same clean device', () => {
+  const args = emulatorArgs('angle_indirect', { snapshot: true });
+  assert.equal(args[args.indexOf('-snapshot') + 1], 'charm-kit-angle_indirect');
+  assert.ok(args.includes('-no-snapshot-save'));
+  assert.ok(!args.includes('-no-snapshot-load'));
+});
+
+test('a device with no snapshot boots Android from the start, and each way of drawing keeps a snapshot of its own', () => {
+  const args = emulatorArgs('swiftshader_indirect');
+  assert.ok(args.includes('-no-snapshot-load'));
+  assert.ok(!args.includes('-snapshot'));
+  assert.notEqual(snapshotName('angle_indirect'), snapshotName('swiftshader_indirect'));
 });
