@@ -181,6 +181,9 @@ async function main() {
       const shots = shot(b.html, p.out, { seed: p.seed, frame: f.phone ? 'phone' : 'charm', at });
       console.log((p.name ? p.name + ': ' : '') + shots.join('\n  then the bottom: '));
       for (const c of shots.clipped) console.log('  warning: the Charm\'s rounded edge or camera notch hides ' + c + '. Move it in, or drop the line or fill there.');
+      for (const w of shots.warnings) console.log('  warning: the widget ' + w);
+      for (const e of shots.errors) console.log('  error: the widget ' + e);
+      if (shots.errors.length) process.exitCode = 1;
     }
   } else if ((cmd === 'serve' || cmd === 'connect') && process.env.CHARM_KIT_SERVE !== '1') {
     throw new Error(cmd + ' is not available yet.');
@@ -215,6 +218,7 @@ async function main() {
       if (st.say) console.log('  You say: "' + st.say + '"');
       console.log((st.problems.length ? 'FAIL ' : 'ok   ') + st.name + '  ' + st.pictures.join('  '));
       for (const p of st.problems) console.log('       ' + p);
+      for (const w of st.warnings) console.log('       warning: ' + w);
     }
     console.log((r.ok ? 'Every step passed.' : 'Some steps failed.') + ' Open ' + r.review + ' to review it.');
     process.exitCode = r.ok ? 0 : 1;
