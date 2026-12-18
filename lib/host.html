@@ -56,10 +56,11 @@ var THEME = window.CK_THEME;
 var chat = document.getElementById('chat');
 var widget = window.CK_STATIC || null;
 var widgets = [];
+var WATCH = "/*PAGE-WATCH*/";
 var stamp = 0;
 
 function bridge(w) {
-  return '<script>window.hatchWidget={getState:function(d){parent.charmKit.started(' + w.id + ',d);var s=parent.charmKit.saved(' + w.id + ');return s?JSON.parse(JSON.stringify(s)):d;},setState:function(s){parent.charmKit.save(' + w.id + ',s);}};<\/script>';
+  return '<script>window.CK_LOG_SINK=function(k,t){parent.charmKit.log(k,t);};<\/script>' + WATCH + '<script>window.hatchWidget={getState:function(d){parent.charmKit.started(' + w.id + ',d);var s=parent.charmKit.saved(' + w.id + ');return s?JSON.parse(JSON.stringify(s)):d;},setState:function(s){parent.charmKit.save(' + w.id + ',s);}};<\/script>';
 }
 
 function render(seed) {
@@ -75,7 +76,6 @@ function render(seed) {
     var fit = function () { f.style.height = Math.ceil(doc.documentElement.scrollHeight) + 'px'; place(); };
     fit();
     new ResizeObserver(fit).observe(doc.body);
-    f.contentWindow.addEventListener('error', function (e) { report([{ msg: 'In the widget: ' + e.message }], [], true); document.body.dataset.errors = (document.body.dataset.errors || '') + e.message + '\n'; });
     if (widget.taps) tapThrough(f, w, widget.taps.slice()); else document.body.dataset.ready = '1';
   };
   w.frame = f;
@@ -143,6 +143,12 @@ function showState() {
 
 /* What an agent driving the page with Playwright reads and calls. */
 window.charmKit = {
+  /* What page-watch.js saw go wrong in the widget: shown in the preview, and written on the body for shot and flow. */
+  log: function (kind, text) {
+    var key = kind === 'errors' ? 'errors' : 'warnings';
+    document.body.dataset[key] = (document.body.dataset[key] || '') + text + '\n';
+    report(key === 'errors' ? [{ msg: 'The widget ' + text }] : [], key === 'errors' ? [] : [{ msg: 'The widget ' + text }], true);
+  },
   saved: function (id) { return widgets[id] && widgets[id].state; },
   /* The state a widget starts from, defaults and seed together, as it asks Muse for its saved state. */
   started: function (id, d) { if (widgets[id] && d) widgets[id].start = JSON.parse(JSON.stringify(d)); },

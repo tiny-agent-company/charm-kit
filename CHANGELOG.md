@@ -4,6 +4,7 @@ Charm Kit stays below 1.0.0 while it learns the Charm, so a minor version can ch
 
 ## Unreleased
 
+- `charm-kit shot` and `charm-kit flow` fail when the widget throws, lets a promise fail, cannot load an image or file, or calls `console.error`, and print the message; a `console.warn` prints as a warning. Chrome now hears an error the widget throws as it starts, which it missed before. The preview lists them too.
 - `shot` no longer warns about a fill that covers the whole screen, such as the tint the sky face lays over itself for a storm: the screen's edge cuts its corners by design. A fill that reaches the corners without covering the screen still warns.
 - `charm-kit shot` and `charm-kit flow` take their pictures on the Charm's emulator whenever it can start, in Android's own WebView inside the page Muse builds round a widget, and in Chrome when it cannot, saying why. `--emulator` or `--chrome` picks one. A picture on the emulator takes about half a second.
 - The emulator app reloads the moment a page is written and reports what the page read back to the kit. A device with an older app gets the new one on its next picture. Rebuild it once: `cd emulator/android && ./gradlew assembleDebug`.
